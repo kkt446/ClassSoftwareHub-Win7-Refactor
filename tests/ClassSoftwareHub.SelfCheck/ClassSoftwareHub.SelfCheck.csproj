@@ -27,21 +27,21 @@
     <Compile Include="Stubs.cs" />
     <Compile Include="Stubs.App.cs" />
     <Compile Include="Stubs.Assets.cs" />
-    <Compile Include="../../src/Services/ChemistryBalancer.cs" Link="Sources/ChemistryBalancer.cs" />
-    <Compile Include="../../src/Services/PeriodicTable.cs" Link="Sources/PeriodicTable.cs" />
-    <Compile Include="../../src/Services/EquationSolver.cs" Link="Sources/EquationSolver.cs" />
-    <Compile Include="../../src/Services/MarkdownToHtml.cs" Link="Sources/MarkdownToHtml.cs" />
-    <Compile Include="../../src/Services/ColorMath.cs" Link="Sources/ColorMath.cs" />
-    <Compile Include="../../src/Services/UnitConversion.cs" Link="Sources/UnitConversion.cs" />
-    <Compile Include="../../src/Services/TextDiff.cs" Link="Sources/TextDiff.cs" />
-    <Compile Include="../../src/Services/ExpressionParser.cs" Link="Sources/ExpressionParser.cs" />
-    <Compile Include="../../src/Services/Rational.cs" Link="Sources/Rational.cs" />
-    <Compile Include="../../src/Services/LinearForm.cs" Link="Sources/LinearForm.cs" />
-    <Compile Include="../../src/Services/LinearSolver.cs" Link="Sources/LinearSolver.cs" />
-    <Compile Include="../../src/Services/ElevatedArtifact.cs" Link="Sources/ElevatedArtifact.cs" />
+    <Compile Include="../../src/**/ChemistryBalancer.cs" Link="Sources/ChemistryBalancer.cs" />
+    <Compile Include="../../src/**/PeriodicTable.cs" Link="Sources/PeriodicTable.cs" />
+    <Compile Include="../../src/**/EquationSolver.cs" Link="Sources/EquationSolver.cs" />
+    <Compile Include="../../src/**/MarkdownToHtml.cs" Link="Sources/MarkdownToHtml.cs" />
+    <Compile Include="../../src/**/ColorMath.cs" Link="Sources/ColorMath.cs" />
+    <Compile Include="../../src/**/UnitConversion.cs" Link="Sources/UnitConversion.cs" />
+    <Compile Include="../../src/**/TextDiff.cs" Link="Sources/TextDiff.cs" />
+    <Compile Include="../../src/**/ExpressionParser.cs" Link="Sources/ExpressionParser.cs" />
+    <Compile Include="../../src/**/Rational.cs" Link="Sources/Rational.cs" />
+    <Compile Include="../../src/**/LinearForm.cs" Link="Sources/LinearForm.cs" />
+    <Compile Include="../../src/**/LinearSolver.cs" Link="Sources/LinearSolver.cs" />
+    <Compile Include="../../src/**/ElevatedArtifact.cs" Link="Sources/ElevatedArtifact.cs" />
 
     <!-- 投稿向导的 ID 生成（自上游 dv1.2.2 移植）：中文名转拼音这条链必须有回归断言 -->
-    <Compile Include="../../src/Services/SoftwareSlug.cs" Link="Sources/SoftwareSlug.cs" />
+    <Compile Include="../../src/**/SoftwareSlug.cs" Link="Sources/SoftwareSlug.cs" />
     <Compile Include="../../src/Core/PinyinTable.cs" Link="Sources/PinyinTable.cs" />
     <EmbeddedResource Include="../../src/Assets/Pinyin/pinyin.tsv" Link="Assets/Pinyin/pinyin.tsv" />
   </ItemGroup>
