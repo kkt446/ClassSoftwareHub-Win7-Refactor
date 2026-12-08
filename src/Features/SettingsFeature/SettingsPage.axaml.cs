@@ -21,6 +21,7 @@ using ClassSoftwareHub.Desktop.Views;
 using ClassSoftwareHub.Desktop.Core;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services.Updating;
+using ClassSoftwareHub.Desktop.Services;
 using FluentAvalonia.UI.Controls;
 
 namespace ClassSoftwareHub.Desktop.Pages;
@@ -125,6 +126,9 @@ public sealed partial class SettingsPage : PageBase
             _ => 0
         };
         SyncBackdropImagePanel(s);
+
+        // 课件续页总开关回填（2026-12-08）
+        PptResumeSwitch.IsChecked = s.PptResumeEnabled;
 
         // ClassIsland 联动方式回填（2026-12-08）
         CiLinkModeCombo.SelectedIndex = s.ClassIslandLinkMode switch
@@ -461,6 +465,34 @@ public sealed partial class SettingsPage : PageBase
             Platform.BackdropImage.Invalidate();
 
         App.MainWindow?.SetBackdrop(kind);
+    }
+
+    /// <summary>
+    /// 课件续页总开关（2026-12-08）。老师报「课件续页插件无法关闭」——
+    /// 以前 App 启动时无条件拉起整个服务，用户没有任何开关。
+    ///
+    /// <para>
+    /// 打开 → 立即 EnsureStarted（不必重启）；关闭 → 立即 Shutdown，
+    /// 停掉 worker / 钩子 / 希沃轮询 / 本机 API 并释放卡片与面板。
+    /// </para>
+    /// </summary>
+    private void PptResume_Changed(object? sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        bool on = PptResumeSwitch.IsChecked == true;
+        App.Settings.Current.PptResumeEnabled = on;
+        App.Settings.Save();
+
+        try
+        {
+            if (on) PptResumeService.Current.EnsureStarted();
+            else PptResumeService.Current.Shutdown();
+            Core.AppLog.Info("ppt-resume", "总开关｜启用=" + on);
+        }
+        catch (Exception ex)
+        {
+            Core.AppLog.Catch("ppt-resume", "切换课件续页开关", ex);
+        }
     }
 
     /// <summary>

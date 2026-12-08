@@ -1101,9 +1101,17 @@ public partial class App : Application
 
         // 课件续页（2026-10-31）：后台 STA 线程每隔两秒问一下正在放映的 PPT 停在第几页，
         // 按科目记下来。没有 PPT 在跑时只是一句进程检查，开销可以忽略。
+        //
+        // 2026-12-08：加总开关。以前这里是无条件启动的 —— 只要 CSH 开着，
+        // worker 线程 / 窗口钩子 / 希沃 MCP 轮询 / 本机 API(47822) 就一直在跑，
+        // 用户没有任何办法关掉（老师报的「课件续页插件无法关闭」）。
+        // 现在设置里关掉就整块不启动；改设置时由设置页直接调 EnsureStarted/Shutdown 热生效。
         try
         {
-            Services.PptResumeService.Current.EnsureStarted();
+            if (Services.PptResumeService.Current.IsEnabledBySettings)
+                Services.PptResumeService.Current.EnsureStarted();
+            else
+                Core.AppLog.Info("ppt-resume", "课件续页已关闭｜跳过启动（设置里可重新开启）");
         }
         catch (Exception ex)
         {

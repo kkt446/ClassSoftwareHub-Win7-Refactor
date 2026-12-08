@@ -138,6 +138,19 @@ public sealed class AppSettings
     public string SidebarTopMostMode { get; set; } = "change";
 
     /// <summary>
+    /// 是否启用「课件续页」（2026-12-08）。
+    /// <para>
+    /// 关掉后 CSH 启动时**完全不碰**这套东西：不建 worker 线程、不装窗口钩子、
+    /// 不轮询希沃 MCP、不监听 127.0.0.1:47822 的本机 API，也不会往 ClassIsland 装插件。
+    /// </para>
+    /// <para>
+    /// 以前这里是硬编码无条件的 —— 只要 CSH 一启动就在后台跑，用户没法关。
+    /// 老师报的「课件续页插件无法关闭」就是指这个。
+    /// </para>
+    /// </summary>
+    public bool PptResumeEnabled { get; set; } = true;
+
+    /// <summary>
     /// ClassIsland 联动方式（2026-12-08，随「ClassIsland 移到全局设置」新增）。
     /// <list type="bullet">
     ///   <item><c>auto</c>（默认）：发现 ClassIsland 就自动装精简版插件、自动共用记录；</item>
