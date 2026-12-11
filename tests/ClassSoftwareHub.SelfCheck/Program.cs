@@ -180,6 +180,8 @@ internal static class Program
 
         CheckSettingsRoundTrip();
 
+        CheckVmTooling();
+
         Console.WriteLine(new string('-', 60));
         Console.WriteLine(_failed == 0 ? "全部通过。" : $"失败 {_failed} 项。");
         return _failed == 0 ? 0 : 1;
@@ -533,5 +535,38 @@ internal static class Program
         if (t == typeof(System.Collections.Generic.Dictionary<string, string>))
         { value = new System.Collections.Generic.Dictionary<string, string> { ["k 一"] = "v1", ["k2"] = "v 二" }; return true; }
         return false;
+    }
+
+    /// <summary>
+    /// Mvvm 选型验证：CommunityToolkit.Mvvm 源码生成器在本工具链（net6 / LangVersion 10 / Nullable）
+    /// 是否真的产出可用的属性、命令与变更通知。阶段 2 大量写 ViewModel，这里过了就没工具链惊喜。
+    /// </summary>
+    private static void CheckVmTooling()
+    {
+        var vm = new VmProbe();
+
+        // ① [ObservableProperty] 生成的公开属性可用、初值正确
+        Check("Mvvm：[ObservableProperty] 生成了可读写属性", vm.Hello == "a", $"初始 Hello={vm.Hello}");
+
+        // ② 赋值触发 INotifyPropertyChanged（ObservableObject 基类）
+        string? notified = null;
+        vm.PropertyChanged += (_, e) => notified = e.PropertyName;
+        vm.Hello = "b";
+        Check("Mvvm：属性赋值触发 PropertyChanged", notified == nameof(VmProbe.Hello) && vm.Hello == "b",
+            $"通知属性={notified ?? "(无)"} Hello={vm.Hello}");
+
+        // ③ 同值再赋值不应重复通知（生成器有相等性短路，靠 EqualityComparer）
+        notified = null;
+        vm.Hello = "b";
+        Check("Mvvm：同值赋值不重复通知", notified is null, $"通知={notified ?? "(无，符合预期)"}");
+
+        // ④ changing / changed 钩子被回调
+        vm.Counter = 7;
+        Check("Mvvm：OnXxxChanging/Changed 钩子被回调", vm.HelloChangingCount >= 1 && vm.HelloChangedCount >= 1,
+            $"changing={vm.HelloChangingCount} changed={vm.HelloChangedCount}");
+
+        // ⑤ [RelayCommand] 生成的命令可执行
+        vm.DoItCommand.Execute(null);
+        Check("Mvvm：[RelayCommand] 生成的命令可执行", vm.DoItCount == 1, $"执行次数={vm.DoItCount}");
     }
 }
