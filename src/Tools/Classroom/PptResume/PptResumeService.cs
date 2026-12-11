@@ -852,6 +852,18 @@ public sealed class PptResumeService
             _engine = null;
             panel = _panel;
             _panel = null;
+
+            // 2026-12-11：运行期状态必须一起复位，否则「关掉再打开」会带着上一次的残留。
+            //   ⚠️ _ciWidgetTried 尤其关键：EnsureCiWidgetOnce 看到它已 true 就直接 return，
+            //      于是关开一次开关之后，插件**再也不会被重新安装**。对正在开发插件的人
+            //      就是「改了包、关开开关、以为重装了，其实什么都没发生」。
+            //   _ledger / _theme / _appearance 也置空：下次 EnsureStarted 会重新从磁盘加载，
+            //      留着旧实例等于绕过「共用台账开关改了要重启才生效」的既有约定。
+            _ledger = null;
+            _theme = null;
+            _appearance = null;
+            _lastState = null;
+            _ciWidgetTried = false;
         }
 
         try { settings.PropertyChanged -= OnSettingsPropertyChanged; } catch { }
