@@ -177,7 +177,10 @@
                                         Header="启用课件续页"
                                         Description="关掉后完全不启动：不轮询 PowerPoint、不装窗口钩子、不开本机接口(127.0.0.1:47822)、也不会往 ClassIsland 装插件。">
                         <views:SettingsCard.HeaderIcon>
-                            <fa:FontIcon Glyph="&#xE8A5;" />
+                            <!-- E714 = 播放画面，与 ToolCatalog 里课件续页的图标一致。
+                                 ⚠️ 别用 E8A5：E8A5 是"文件/文档"（AboutPage/DocLibrary/QrCode 都在用），
+                                 和下面「联动方式」卡撞图标，两张相邻卡会分不清。 -->
+                            <fa:FontIcon Glyph="&#xE714;" />
                         </views:SettingsCard.HeaderIcon>
                         <ToggleSwitch x:Name="PptResumeSwitch"
                                       VerticalAlignment="Center"
@@ -207,7 +210,7 @@
                     </views:SettingsCard>
 
                     <views:SettingsCard Header="ClassIsland 位置与插件"
-                                        Description="选择 ClassIsland.exe 所在文件夹、安装/更新精简版插件、打开共用记录。">
+                                        Description="详细的位置选择、插件安装与共用记录开关都在课件续页面板的「ClassIsland」页签里；这里只是入口。">
                         <views:SettingsCard.HeaderIcon>
                             <fa:FontIcon Glyph="&#xE71D;" />
                         </views:SettingsCard.HeaderIcon>

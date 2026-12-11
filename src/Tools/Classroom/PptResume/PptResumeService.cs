@@ -182,6 +182,15 @@ public sealed class PptResumeService
 
     public void EnsureStarted()
     {
+        // 2026-12-11：总开关在**这个唯一入口**收口。之前只在 App 启动路径判了一次
+        //   IsEnabledBySettings（App.axaml.cs），但本服务内部还有 ~15 个按需入口
+        //   （CurrentLesson / Resume / OpenPanel / RecomputeAppearance / Snapshot …）都无条件
+        //   调 EnsureStarted —— 任一被触发（ClassIsland 查当前课、侧边栏卡片、快捷键），
+        //   已被关掉的续播引擎就又活了：本机 API(47822) / 窗口钩子 / 希沃轮询重新起来，
+        //   违反设置卡「关掉后完全不启动」的承诺（老师报的「关不掉」当时只修了一半）。
+        //   放在最前面（连 EnsureCiWidgetOnce 都不走）：关闭时连「往 ClassIsland 装插件」也不做。
+        if (!IsEnabledBySettings) return;
+
         EnsureCiWidgetOnce();
         lock (_gate)
         {
