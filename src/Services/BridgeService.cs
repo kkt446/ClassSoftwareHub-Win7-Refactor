@@ -17,10 +17,10 @@ namespace ClassSoftwareHub.Desktop.Services;
 public sealed class BridgeService
 {
     private readonly MainWindow _window;
-    private readonly SettingsStore _settings;
+    private readonly ISettingsStore _settings;
     private CoreWebView2? _core;
 
-    public BridgeService(MainWindow window, SettingsStore settings)
+    public BridgeService(MainWindow window, ISettingsStore settings)
     {
         _window = window;
         _settings = settings;

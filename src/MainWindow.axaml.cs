@@ -50,7 +50,12 @@ public sealed partial class MainWindow : Window
     private TranslateTransform WebSheetShift =>
         (TranslateTransform)((Avalonia.Controls.Border)WebSheetCard).RenderTransform!;
 
-    private readonly SettingsStore _settings = App.Settings;
+    // 从容器解析接缝（架构第 2 步的第一个真实消费方）：优先拿注入的 ISettingsStore，
+    // 容器尚未就绪时退回 App.Settings —— 两者本就是同一实例（组合根有 ReferenceEquals 自守卫兜底），
+    // 所以无论走哪条，行为一字不变。字段类型从具体 SettingsStore 收成接缝 ISettingsStore，
+    // 正是"依赖抽象而非实现"的第一处落地。
+    private readonly ISettingsStore _settings =
+        (App.Container?.GetService(typeof(ISettingsStore)) as ISettingsStore) ?? App.Settings;
     private readonly BridgeService _bridge;
     private readonly WebViewRuntimeService _runtime = App.WebRuntime;
 
