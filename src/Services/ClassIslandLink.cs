@@ -366,6 +366,37 @@ public static class ClassIslandLink
         return "";
     }
 
+    /// <summary>
+    /// 从随包的 .cipx（zip）里读 manifest.yml 的 version，用于和已装版本比对。
+    /// 只读不展开到磁盘（避免在启动路径上做整包解压）；失败一律返回空串，
+    /// 调用方按「版本未知」处理 —— 会走重装分支，宁可多装一次也不要卡住不更新。
+    /// </summary>
+    private static string ReadManifestVersionInPackage(string packagePath)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(packagePath);
+            // manifest.yml 通常在包根；个别打包工具会塞进一层目录，所以按文件名找。
+            var entry = zip.Entries.FirstOrDefault(e =>
+                string.Equals(e.Name, "manifest.yml", StringComparison.OrdinalIgnoreCase));
+            if (entry is null) return "";
+
+            using var stream = entry.Open();
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8);
+            while (reader.ReadLine() is { } raw)
+            {
+                var line = raw.Trim();
+                if (!line.StartsWith("version:", StringComparison.OrdinalIgnoreCase)) continue;
+                return line.Substring("version:".Length).Trim().Trim('"', '\'');
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Catch("classisland", "读取安装包内插件版本", ex, LogLevel.Debug);
+        }
+        return "";
+    }
+
     // ── 安装 ──────────────────────────────────────────────────────────
 
     public static string AssetName(bool net10) => net10 ? Net10Asset : StandardAsset;
@@ -460,11 +491,7 @@ public static class ClassIslandLink
             if (!ci.Found) { message = "没找到 ClassIsland，跳过精简版插件"; return false; }
 
             var pluginDir = Path.Combine(ci.DataRoot, "Plugins", CiWidgetPluginId);
-            if (File.Exists(Path.Combine(pluginDir, CiWidgetPluginId + ".dll")))
-            {
-                message = "精简版插件已存在｜" + pluginDir;
-                return true;
-            }
+            var installedDll = Path.Combine(pluginDir, CiWidgetPluginId + ".dll");
 
             // CI 1.x 是 WPF 时代，组件必须用 1.7 那份包；
             // 2.x 分两种运行时：2.2+ 跑 net10，2.0/2.1 跑 net8 —— 各用各的包（2026-12-08）。
@@ -474,6 +501,29 @@ public static class ClassIslandLink
                 : ci.UsesNet10 ? CiWidgetPackageNet10
                 : CiWidgetPackageName;
             var package = Path.Combine(AppContext.BaseDirectory, "ci-widget", asset);
+
+            // 2026-12-11：这里原来只判断「dll 存不存在」就 return true，与上面注释承诺的
+            //   「已装且版本不旧就跳过」不符 —— 后果是 CSH 升级带来新版精简插件后，
+            //   老用户永远拿不到更新。对正在开发插件的场景尤其致命：改了插件重装 CSH，
+            //   机器上跑的还是旧版，日志却说「已存在」，看起来一切正常。
+            //
+            //   ⚠️ 但也不能只比版本号：实测三个 .cipx（1.7 / net8 / net10）的 manifest
+            //      version **全是 1.0.0.0**，靠它分不出内容差别。所以只有「已装版本严格大于
+            //      随包版本」才跳过；相等或更旧都重装（幂等覆盖，代价很小，换来「改了就能生效」）。
+            if (File.Exists(installedDll) && File.Exists(package))
+            {
+                var installedVer = ParseVersion(ReadManifestVersion(pluginDir));
+                var packageVer = ParseVersion(ReadManifestVersionInPackage(package));
+                if (installedVer is not null && packageVer is not null && installedVer > packageVer)
+                {
+                    message = "精简版插件已存在且不旧｜" + pluginDir + "｜版本=" + installedVer;
+                    return true;
+                }
+                AppLog.Info("classisland",
+                    "精简版插件将重装｜已装=" + (installedVer?.ToString() ?? "未知")
+                    + "｜随包=" + (packageVer?.ToString() ?? "未知"));
+            }
+
             if (!File.Exists(package))
             {
                 message = "安装包不在： " + package;
@@ -485,6 +535,24 @@ public static class ClassIslandLink
             try
             {
                 ZipFile.ExtractToDirectory(package, temp);
+
+                // 2026-12-11：重装前先清空旧插件目录。
+                //   三份包的内容集不同（1.7 带 README-1.7.md、标准版带 README.md、
+                //   net10 版两者都不带，deps.json 大小也差很多）。只做覆盖式拷贝的话，
+                //   换包（如 CI 从 1.x 升到 2.x）会把上一份包独有的文件留在目录里，
+                //   ClassIsland 加载时可能读到不该存在的 dll/描述文件。
+                //   先清再拷 = 目录内容严格等于当前包，符合「幂等安装」的直觉。
+                if (Directory.Exists(pluginDir))
+                {
+                    try { Directory.Delete(pluginDir, true); }
+                    catch (Exception ex)
+                    {
+                        // 插件目录被占用（CI 正在跑 / 文件被锁）时不强删，
+                        // 退回覆盖式拷贝：功能仍可用，只是可能残留旧文件。
+                        AppLog.Catch("classisland", "清空旧插件目录（将改为覆盖式安装）", ex, LogLevel.Debug);
+                    }
+                }
+
                 Directory.CreateDirectory(pluginDir);
                 CopyTree(temp, pluginDir);
             }
