@@ -1,0 +1,174 @@
+# 重构总账
+
+> 分支 `refactor-preview` · 最后更新 2026-12-11
+> 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
+
+## 一、拆了多少
+
+### 大文件拆分（partial 类，零调用点改动）
+
+| 原文件 | 原行数 | 现行数 | 降幅 | 拆出的文件 |
+|---|---|---|---|---|
+| `ToolSidebarWindow.axaml.cs` | 5042 | **3288** | -35% | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` |
+| `NativeOverlayCard.cs` | 3188 | **1592** | -50% | `.Window.cs`（WndProc + GDI + interop） |
+| `MainWindow.axaml.cs` | 3133 | **2460** | -21% | `.WebSheet.cs` `.TitleBar.cs` `.Bounds.cs` |
+| `HubAiPage.axaml.cs` | 2249 | **1188** | -47% | `.Bubbles.cs` `.Sessions.cs` |
+| `SettingsPage.axaml.cs` | 2170 | **1606** | -26% | `.Versions.cs` `.Storage.cs` |
+| `SessionEngine.cs` | 1866 | **1433** | -23% | `.Seewo.cs` |
+| `ControlPanel.axaml.cs` | 1909 | **1547** | -19% | `.Settings.cs` |
+| `SidebarLibraryPage.axaml.cs` | 1624 | **706** | **-56%** | `.Drag.cs` |
+| `ShellPage.axaml.cs` | 1867 | **1796** | -4% | `.Caption.cs` |
+
+**合计**：9 个文件从 24,048 行降到 15,616 行，拆出 **15 个职责清晰的 partial 文件**。
+单文件最大从 5042 行降到 3288 行。
+
+### 为什么用 partial 而不是拆成独立类
+
+这些方法都要访问窗口/页面的实例成员（`Position`、`ClientSize`、`RenderScaling`、`_edge`、
+`_collapsed`、`_slideTimer`、`_flyout`…）。抽成独立类就得把宿主传进去、几十处调用点全改，
+收益却一样。**partial 只挪代码、不动签名** —— 零调用点改动，风险最低。
+
+### 目录结构（前几轮）
+
+- 48 个功能各自独立文件夹
+- 按导航三层重排：`src/Tabs/<9个大tab>` + `Tools/<分组>/<工具>` + `Global/<能力>`
+- 归属从 `ToolDef.cs` 反推，配 `tools/check-nav-tree.ps1` 防漂移
+
+## 二、干了啥（修掉的 bug）
+
+### 课件续页（用户报的"关不掉"）
+
+| Bug | 根因 | 修法 |
+|---|---|---|
+| 总开关关不掉 | 守卫只在 `App.axaml.cs` 启动路径判了一次，`EnsureStarted()` 自身没有。服务内 ~15 个按需入口（`CurrentLesson`/`Resume`/`OpenPanel`…）全无条件调它 | 守卫下沉到 `EnsureStarted()` 唯一收口，一处覆盖全部调用点 |
+| 关掉再打开后插件永不安装 | `Shutdown()` 漏复位 `_ciWidgetTried`，`EnsureCiWidgetOnce` 看到 true 直接 return | `Shutdown` 一并复位 `_ciWidgetTried`/`_ledger`/`_theme`/`_appearance`/`_lastState` |
+| 插件装了就再不更新 | 注释承诺"版本不旧就跳过"，代码只判 dll 存在 | 从 .cipx 读 manifest version 比对；**相等也重装**（三份包 version 全是 1.0.0.0） |
+| 换包残留旧文件 | 只做覆盖式拷贝，1.7 包的 `README-1.7.md` 会留在 2.x 目录 | 重装前先清空插件目录（被占用时退回覆盖式） |
+| 装错版本的包静默装入 | `Install()` 只校验 id，不校验 apiVersion | 比对 apiVersion 主版本，不匹配直接拒绝并提示该用哪份 |
+| CI 主版本误判 | 只读 `FileVersion`，有些构建把它固定成 1.0.0.0 | 缺失或主版本 ≤1 时退 `ProductVersion` 再判 |
+
+### 本机 API
+
+| Bug | 根因 | 修法 |
+|---|---|---|
+| 端口被占用时静默失败 | `api.Start()` 失败只 dispose，`_api` 保持 null，但开关仍显示"已启用"、令牌照样能复制 | 新增 `ApiStatusText` 暴露真实状态 + 明确日志 + 面板显示 |
+
+### 浮窗小组件
+
+| 组件 | Bug | 修法 |
+|---|---|---|
+| MiniPickNumber | 收起浮窗后滚动动画空转，"抽取中"按钮永不恢复（**完全没接生命周期**） | 补 `Pause()`/`Resume()`，接进 ToolPaletteWindow |
+| MiniMessage | 每敲一个字写一次盘（几十次 JSON 序列化 + 原子替换） | 改 600ms 防抖；`Pause()` 时立刻落盘 |
+| MiniClock | 每次 `Reload()` 重复解码背景图 | 按路径缓存 Bitmap（解不开也缓存 null） |
+| MiniTimer | `_pendingResume` 状态残留，重置后打开仍会自动跑 | `TimeSettingChanged`/`SetPreset`/`Reset_Click` 一并清掉 |
+
+### 设置页
+
+| Bug | 修法 |
+|---|---|
+| 两张 ClassIsland 卡片图标相同（都是 E8A5，文件/文档语义） | 课件续页卡改回 E714（播放画面，与 ToolCatalog 一致） |
+| "位置与插件"卡描述画饼（写了选文件夹/装插件，实际只有跳转按钮） | 改成如实说明：详细操作都在课件续页面板 |
+
+## 三、有啥多的（新增）
+
+### 插件扩展点
+
+**`src/Services/PluginRegistry.cs`** —— 第三方扩展的唯一注册入口。
+
+```csharp
+PluginRegistry.RegisterTool(new ToolDef
+{
+    Id = "plugin.my-tool",              // ⛔ 必须以 plugin. 开头
+    Name = "我的工具",
+    Desc = "一句话说明",
+    Glyph = "\uE8A5",
+    Page = typeof(MyToolPage),          // 必须是 Avalonia 控件
+    Group = ToolGroup.Classroom,
+}, owner: "my-plugin");
+```
+
+设计约束：
+
+| 约束 | 原因 |
+|---|---|
+| **只增不改** | `ToolCatalog.All` 仍是内置工具的**唯一事实源**；插件工具单独存，由 `AllTools` 合并。出问题能一键判定"是不是插件带进来的" |
+| **Id 必须带 `plugin.` 前缀** | 避免与内置 Id 撞车（撞车会让导航按 Id 反查拿到错误页面） |
+| **失败不致命** | 重复/非法只记日志返回 false，绝不抛异常 —— 插件的问题不该让主程序起不来 |
+| **合并顺序固定** | 内置在前、插件在后，导航位置稳定，插件不会把内置项挤走 |
+
+已接入的位置（插件工具会自动出现在这些地方）：
+
+- `NavLayout.Tools` —— 导航子项
+- `NavLayout.All` —— 导航布局
+- `SearchIndex` —— 搜索索引
+- `ShellPage.NavigateTagCore` —— 按 Id 反查页面
+- `ToolsPage` —— 工具索引页卡片
+
+⚠️ **`NavLayout.Tools` / `All` 已从静态初始化器改成惰性属性**。原因是插件在启动早期注册，
+静态初始化器可能在注册之前就求值 —— 那样插件工具永远不会出现在导航里，且表现为
+"注册成功但导航没有"这种极难查的现象。
+
+### 架构接缝（前几轮）
+
+| 文件 | 作用 |
+|---|---|
+| `src/Domain/AppSettings.cs` | 纯数据设置类（149 个可持久化属性） |
+| `src/Domain/ISettingsStore.cs` | 设置读写的可注入接缝 |
+| `src/App/CompositionRoot.cs` | DI 组合根，含 `ReferenceEquals` 自守卫 |
+| `src/App/...` | `App.Container` 容器入口 |
+
+### 测试
+
+| 项 | 说明 |
+|---|---|
+| SelfCheck **107 断言** | 92 基础 + 10 设置往返 + 5 Mvvm 工具链 |
+| 设置往返测试 | 反射枚举 149 个属性，逐个赋探针值往返比对；数量哨兵 ≥149 |
+| Mvvm 探针 | 验证 `[ObservableProperty]`/`[RelayCommand]` 在 net6/LangVersion10 下真的工作 |
+| `--resource-check` | 70 个全局资源键，离屏验证，不弹窗 |
+
+### 工具
+
+| 脚本 | 作用 |
+|---|---|
+| `tools/nav-tree.ps1` | 按导航层级重排功能目录（从 ToolDef 反推归属） |
+| `tools/check-nav-tree.ps1` | 校验目录归属与 ToolCatalog 声明一致（33 条） |
+| `tools/split-features*.ps1` | 功能拆分脚本 |
+| `hide_desktop.ps1` | 隐藏桌面冒烟（**已修 `-Exe` 参数缺失的 bug**） |
+
+## 四、构建验证三铁律
+
+2026-12-11 血的教训：曾因用 `': error '` 过滤输出，而 Avalonia 的错误格式是
+`): Avalonia error AVLN2000`（冒号在 `Avalonia` 之前），过滤器完全抓不到，
+导致导航重排后几次报"0 错误"实为 **build 一直失败、跑的是旧产物**。
+
+以后每次构建判定必须同时满足：
+
+1. **看 exit code**（`$LASTEXITCODE == 0`），不看错误行数 —— 计数会因格式漏检而虚报 0
+2. 错误匹配用宽松 `\berror\b` **且排除** `LastError` 这类属性名误命中
+3. 改了包引用后，**确认 `deps.json` 时间戳是本次新产出且登记了新包**
+
+搬目录后必须全库扫 `avares://` 与相对 `Source="/..."` 的硬编码路径。
+
+另：**别手工把 obj 里的中间 dll 拷到 bin** —— obj 的 dll 未完成 XAML 资源嵌入，
+运行会报 `No precompiled XAML found`。只信 clean build 的 bin 产物。
+
+## 五、当前状态
+
+| 项 | 状态 |
+|---|---|
+| 编译 | exit 0，0 错误 |
+| SelfCheck | 107/107，退出码 0 |
+| 离屏自检 | 70/70 资源键 |
+| 隐藏桌面冒烟 | 136 行日志，0 异常 |
+| 部署 | `dist/win7/app` 已同步 |
+
+## 六、还没做
+
+| 项 | 规模 | 说明 |
+|---|---|---|
+| 空 catch 收口 | 690 处 / 3077 catch | 用户定的：与重写一起做 |
+| `SeewoBridge` / `PptBridge` | 1374 / 1373 行 | 希沃与 PPT COM 桥接，可拆 |
+| `DeckRemap` / `SyncSettings` | 1193 / 1202 行 | 课件续页内部 |
+| 命名空间对齐 | 全库 | `Tabs/Tools/Global` 下的类仍归旧 `Pages.*` 命名空间 |
+| 阶段 3 拆 AppSettings | 149 属性 | 已有往返测试兜底 |
+| 阶段 4 单一事实源 | 待审计 | |

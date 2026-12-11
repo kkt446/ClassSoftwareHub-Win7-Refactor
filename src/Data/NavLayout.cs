@@ -117,9 +117,16 @@ public static class NavLayout
     ///         否则导航里会同时有「实验性功能 → 自动关机」和「系统工具 → 自动关机」两个入口。</item>
     /// </list>
     /// ⚠️ 每次都从 ToolCatalog 现取，不再另存一份清单 —— 工具清单只有一份，抄第二份必然漂移。
+    ///
+    /// <para>
+    /// 2026-12-11：改成**每次访问时现算**（原来是 static 初始化器）。
+    /// 原因：插件在启动早期注册工具，而静态初始化器可能在注册之前就被求值 ——
+    /// 那样插件工具永远不会出现在导航里，且表现为"注册成功但导航没有"这种极难查的现象。
+    /// 改成属性 + 惰性合并，插件注册后导航重建即可见。
+    /// </para>
     /// </summary>
-    public static IReadOnlyList<NavPlaceable> Tools { get; } =
-        ToolCatalog.All
+    public static IReadOnlyList<NavPlaceable> Tools
+        => Services.PluginRegistry.AllTools
             .Where(t => !t.Standalone)
             .Where(t => !ExcludedFromTools(t.Id))
             .Select(t => new NavPlaceable
@@ -138,8 +145,9 @@ public static class NavLayout
         => string.Equals(id, "announce", StringComparison.OrdinalIgnoreCase)
            || string.Equals(id, "autoshutdown", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>全部可移动项（页面项在前、工具在后）。</summary>
-    public static IReadOnlyList<NavPlaceable> All { get; } = Pages.Concat(Tools).ToList();
+    /// <summary>全部可移动项（页面项在前、工具在后）。
+    /// 2026-12-11：同样改成惰性 —— 与 <see cref="Tools"/> 一致，保证插件注册后能进来。</summary>
+    public static IReadOnlyList<NavPlaceable> All => Pages.Concat(Tools).ToList();
 
     /// <summary>按 tag 找可移动项；固定项与实验性项返回 null。</summary>
     public static NavPlaceable? Find(string? tag)

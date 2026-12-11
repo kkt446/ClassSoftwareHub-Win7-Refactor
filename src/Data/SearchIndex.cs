@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ClassSoftwareHub.Desktop.Services.Docs;
@@ -166,7 +166,7 @@ public static class SearchIndex
         var byName = new List<SearchHit>();
         var byDesc = new List<SearchHit>();
 
-        foreach (var tool in ToolCatalog.All)
+        foreach (var tool in Services.PluginRegistry.AllTools)
         {
             var hit = new SearchHit
             {

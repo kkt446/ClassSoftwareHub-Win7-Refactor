@@ -860,7 +860,7 @@ public sealed partial class ShellPage : PageBase
         //    子项选中**覆盖回父项** —— 竖线就压在「内置工具」上不跟页面走了（实测 --page=pick-number）。
         //    「实验性功能」子项没这问题，正是因为它们的页型在上面表里一一映射回子 tag。
         //    按 Page 反查 ToolCatalog（工具清单只有一份，新工具加了这里自动跟上）。
-        var tool = Data.ToolCatalog.All.FirstOrDefault(t => t.Page == pageType);
+        var tool = ClassSoftwareHub.Desktop.Services.PluginRegistry.AllTools.FirstOrDefault(t => t.Page == pageType);
         if (tool is not null) return tool.Id;
 
         // 兜底：不在目录里的 Pages.Tools.* 页型（理论没有）高亮父项总比丢高亮好
@@ -1228,7 +1228,7 @@ public sealed partial class ShellPage : PageBase
         // 内置工具子页：tag 就是 ToolCatalog 里的 Id（导航子项在 ShellPage.axaml 里 XAML 声明，
         // 见该处长注释 —— 必须 XAML 声明，FA 2.4.1 才把选中竖线画到子项上）。
         // 按 Id 反查拿页面类型，工具清单只有一份，不用给每个工具单独写 case。
-        var toolDef = Data.ToolCatalog.All.FirstOrDefault(t => t.Id == tag);
+        var toolDef = ClassSoftwareHub.Desktop.Services.PluginRegistry.AllTools.FirstOrDefault(t => t.Id == tag);
         if (toolDef?.Page is not null)
         {
             // ⭐ 载体选择（上游 2026-10-25 补，与工具窗口 NavigateTo 同一套）：
