@@ -128,10 +128,30 @@
 
     <PackageReference Include="FluentAvaloniaUI" Version="2.4.1" />
 
+    <!--
+      架构接缝（见 ARCHITECTURE.md）：MVVM + DI，绞杀者模式增量迁移的落点。
+
+        · Microsoft.Extensions.DependencyInjection 6.0.0 —— 组合根 + 构造注入，只做注册不做拦截魔法。
+          钉 6.0 而非 8.0：net6.0-windows7.0 原生匹配，8.0 会拉进更高版本的传递依赖。
+        · CommunityToolkit.Mvvm 8.2.1 —— [ObservableProperty]/[RelayCommand] 源码生成器，
+          替代本项目 15 处各写各的手写 INotifyPropertyChanged。VM 的实际落点随阶段 2 拆 god page 引入，
+          这里先把依赖就位。
+
+      ⚠️ 加了包必须同步 deps.json 到部署目录（同 QRCoder 的教训），否则运行时按清单找不到程序集。
+    -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1" />
+
     <!-- Win7 上 WebView2 运行时止于 109.0.1518.x，SDK 必须配套，不能用到更新的 -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1587.40" />
-    <!-- 二维码分享（2026-12-05）：QR 矩阵生成用 QRCoder，与 Win10 版同一版本，别升。
-         ⚠️ 加了包必须同步 deps.json 到部署目录，否则运行时按清单找不到程序集（报 Could not load file or assembly）。 -->
+    <!--
+      二维码生成（2026-12-05 自上游 dv1.2.3-insider1.1 移植，二维码分享 / 软件分享 / 右键菜单三处共用）。
+
+      为什么钉 1.4.3 而不是更新版：这是上游钉住的版本，QRCodeGenerator.ModuleMatrix
+      在这版是 List<BitArray>（matrix.Count / matrix[y][x]）；1.5+ 换了 API 形状，版本跟上游走移植对照才好做。
+      ⚠️ 只用来出像素，**不引任何 System.Drawing 渲染类** —— PngByteQRCode 与 QRCodeData 是纯托管实现，Win7 无额外依赖。
+      ⚠️ 加了包必须同步 deps.json 到部署目录，否则运行时按清单找不到程序集（报 Could not load file or assembly）。
+    -->
     <PackageReference Include="QRCoder" Version="1.4.3" />
 
     <!-- 屏幕亮度：笔记本内屏只认 WMI 的 WmiMonitorBrightnessMethods（与 Windows 自带亮度滑块同源） -->
@@ -139,18 +159,6 @@
 
     <!-- GDI+ 截屏 / 位图处理（Win7 没有 Windows.Graphics.Capture，走 BitBlt + GDI+） -->
     <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
-
-    <!--
-      二维码生成（自上游 dv1.2.3-insider1.1 移植，二维码分享 / 软件分享 / 右键菜单三处共用）。
-
-      为什么用 1.4.3 而不是更新版：这是上游钉住的版本，`QRCodeGenerator.ModuleMatrix`
-      在这版是 `List<BitArray>`（`matrix.Count` / `matrix[y][x]`）；1.5+ 换了 API 形状。
-      版本跟着上游走，移植对照才好做。
-
-      ⚠️ 只用来出像素，**不引任何 System.Drawing 渲染类** —— QRCoder 的 PngByteQRCode
-         与 QRCoder.QRCodeData 是纯托管实现，Win7 上无额外依赖。
-    -->
-    <PackageReference Include="QRCoder" Version="1.4.3" />
   </ItemGroup>
 
   <ItemGroup>

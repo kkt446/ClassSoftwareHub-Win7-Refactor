@@ -24,7 +24,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <!-- 设置卡片主题（插件自带的 SettingsCard，不依赖 FluentAvalonia，见 Ui/SettingsCard.cs）。 -->
-                <ResourceInclude Source="avares://ClassSoftwareHub/Features/PptResume/SlideSync/Ui/SettingsCard.axaml" />
+                <ResourceInclude Source="avares://ClassSoftwareHub/Tools/Classroom/PptResume/SlideSync/Ui/SettingsCard.axaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- 设置里那行「控制面板底色」：Avalonia 的 ColorPicker 只认 Color，
                 而设置字段是 "#AARRGGBB" 字符串，中间靠这个转换器翻译。

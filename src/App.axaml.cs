@@ -65,6 +65,16 @@ public partial class App : Application
     /// <summary>设置存储。对应原版 <c>App.Settings</c>（<c>SettingsStore</c> 静态实例）。</summary>
     public static SettingsStore Settings { get; } = new();
 
+    /// <summary>
+    /// 服务容器（组合根产物）。在 <see cref="OnFrameworkInitializationCompleted"/> 里、
+    /// <c>Settings.Load()</c> 之后构建一次。当前只登记单例、尚无消费方 —— 消费随阶段 2
+    /// 拆 ViewModel 时引入（<c>App.Container.GetRequiredService&lt;ISettingsStore&gt;()</c>）。
+    /// 在此之前它必须已就绪，且其中的 ISettingsStore 与本静态 Settings 指向**同一个实例**。
+    /// 属性叫 <c>Container</c> 而非惯用的 <c>Services</c>：App 类内部大量用 <c>Services.</c>
+    /// 做命名空间限定，同名静态属性会把它遮蔽掉（编译不过）。
+    /// </summary>
+    public static System.IServiceProvider Container { get; private set; } = null!;
+
     /// <summary>软件内容（原生界面用）。启动时 Load 一次，内含容错解析与问题清单。</summary>
     public static Core.ContentStore Content { get; } = new();
 
@@ -715,6 +725,10 @@ public partial class App : Application
 
         // 对应原版 OnLaunched：先读设置，再建主窗口。
         Settings.Load();
+
+        // 组合根：把上面 Load 好的实例登记进容器（必须在 Load 之后、任何建窗口/早退之前）。
+        // 当前只登记不被消费 —— 消费随阶段 2 拆 ViewModel 引入，行为零变化。
+        Container = Bootstrap.CompositionRoot.Build(Settings);
 
         // 调试预览：--oobe-preview 强制预览一次向导，不写 OobeState、不应用设置。
         // ⚠️ 原版只在 DEBUG 构建里有；移植版 Release 也留着（不写任何设置，跑完即退）。

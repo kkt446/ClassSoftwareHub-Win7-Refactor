@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,8 +8,8 @@ namespace ClassSoftwareHub.Desktop.Services;
 
 
 
-/// <summary>设置存储：%LOCALAPPDATA%\ClassSoftwareHub\settings.json</summary>
-public sealed class SettingsStore
+/// <summary>设置存储：%LOCALAPPDATA%\ClassSoftwareHub\settings.json。实现 <see cref="ISettingsStore"/> 供注入（架构接缝）。</summary>
+public sealed class SettingsStore : ISettingsStore
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
