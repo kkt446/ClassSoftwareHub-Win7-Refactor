@@ -802,8 +802,14 @@
                     <ui:SettingsCard Header="启用本机 API"
                                                Description="只监听 127.0.0.1：其他软件可以查询当前课件、页码和课表，并发起续播或跳页。接口地址 http://127.0.0.1:47822/api/slidesync/status">
                         <ui:SettingsCard.Footer>
-                            <ToggleSwitch VerticalAlignment="Center"
-                                          IsChecked="{Binding Settings.ApiEnabled, Mode=TwoWay}" />
+                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                <ToggleSwitch VerticalAlignment="Center"
+                                              IsChecked="{Binding Settings.ApiEnabled, Mode=TwoWay}" />
+                                <!-- 2026-12-11：显示**真实**监听状态。端口被占用时开关仍是「开」，
+                                     以前没有任何地方能看出接口其实没起来，插件连上去是 connection refused。 -->
+                                <TextBlock x:Name="ApiStatusText" FontSize="11" Opacity="0.7"
+                                           Text="检测中…" />
+                            </StackPanel>
                         </ui:SettingsCard.Footer>
                     </ui:SettingsCard>
 

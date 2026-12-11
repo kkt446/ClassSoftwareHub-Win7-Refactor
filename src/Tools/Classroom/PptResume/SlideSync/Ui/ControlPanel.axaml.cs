@@ -486,6 +486,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 // 进设置页时再对一次底色：官方设置页那边改完，这个窗口可能还没收到事件
                 // （比如面板开着、老师在另一个窗口改完回来）。
                 ApplyPanelBackground();
+                RefreshApiStatus();
                 return;
             }
 
@@ -828,6 +829,22 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         }
 
         /// <summary>关于页：版本号读插件目录里的 manifest.yml，读不到就写“未知”。</summary>
+        /// <summary>
+        /// 刷新本机 API 的**真实**监听状态（2026-12-11）。
+        /// 开关只是「用户想不想开」，这里显示的是「到底起来没有」——
+        /// 端口被占用时两者不一致，插件连上去会 connection refused，
+        /// 以前界面上没有任何地方能看出这个差别。
+        /// </summary>
+        void RefreshApiStatus()
+        {
+            try
+            {
+                if (ApiStatusText is null) return;
+                ApiStatusText.Text = service?.ApiStatusText ?? "（服务未启动）";
+            }
+            catch (Exception ex) { Log("api status update failed: " + ex.Message); }
+        }
+
         void UpdateAbout()
         {
             try
