@@ -379,7 +379,18 @@ public sealed partial class ToolPaletteWindow : Window
         FlyoutFade.In(Root, 150);
 
         // 里面的表该走的走起来
-        try { ClockView.Resume(); TimerView.Resume(); StopwatchView.Resume(); } catch { }
+        // 2026-12-11：PickView / MessageView 原来不在生命周期里 ——
+        //   抽取滚动动画收起后会一直空转（按钮卡在「抽取中」），
+        //   留言草稿的防抖保存也没机会在收起时落盘。
+        try
+        {
+            ClockView.Resume();
+            TimerView.Resume();
+            StopwatchView.Resume();
+            PickView.Resume();
+            MessageView.Resume();
+        }
+        catch { }
     }
 
     /// <summary>
@@ -392,7 +403,16 @@ public sealed partial class ToolPaletteWindow : Window
         SavePosition();
 
         // 收起后无渲染需求：停掉内部计时器并释放内存
-        try { ClockView.Pause(); TimerView.Pause(); StopwatchView.Pause(); } catch { }
+        // 2026-12-11：补上 PickView（停滚动动画 + 落定结果）/ MessageView（把防抖保存立刻写掉）
+        try
+        {
+            ClockView.Pause();
+            TimerView.Pause();
+            StopwatchView.Pause();
+            PickView.Pause();
+            MessageView.Pause();
+        }
+        catch { }
 
         // 先淡出，播完再藏 —— 别"啪"一下消失（系统 Flyout 收起也是淡出）
         var epoch = ++_fadeEpoch;

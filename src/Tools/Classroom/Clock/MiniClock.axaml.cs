@@ -117,14 +117,39 @@ public sealed partial class MiniClock : UserControl
         }
     }
 
-    /// <summary>背景图刷子；解不开就退回底色刷。浮窗只有 ~370 宽，缩着解就够。</summary>
-    private static Brush PhotoBrushOf(string path, Brush fallback)
+    /// <summary>
+    /// 背景图刷子；解不开就退回底色刷。浮窗只有 ~370 宽，缩着解就够。
+    ///
+    /// <para>
+    /// 2026-12-11 两处修正：
+    /// ① 按**路径**缓存位图。原来每次 Reload / 主题切换都重新 OpenRead + DecodeToWidth，
+    ///    同一张图被反复解码（浮窗每次显示都会 Reload），大图时肉眼可见卡顿。
+    /// ② 位图**不随流释放**。Bitmap.DecodeToWidth 会完整读进内存，流只是解码时的输入；
+    ///    但缓存之后如果还持有已释放的流引用，重绘时会拿到失效位图 —— 缓存的是 Bitmap 本身，
+    ///    所以这里把流用完即弃，缓存只存 Bitmap。
+    /// </para>
+    /// </summary>
+    private static readonly Dictionary<string, Bitmap?> PhotoCache = new(StringComparer.OrdinalIgnoreCase);
+
+    private Brush PhotoBrushOf(string path, Brush fallback)
     {
         try
         {
-            using var stream = System.IO.File.OpenRead(path);
-            var bmp = Bitmap.DecodeToWidth(stream, 480);
-            return new ImageBrush { Source = bmp, Stretch = Stretch.UniformToFill };
+            if (!PhotoCache.TryGetValue(path, out var bmp))
+            {
+                try
+                {
+                    using var stream = System.IO.File.OpenRead(path);
+                    bmp = Bitmap.DecodeToWidth(stream, 480);
+                }
+                catch
+                {
+                    bmp = null;   // 记住"这张解不开"，下次别再试
+                }
+                PhotoCache[path] = bmp;
+            }
+
+            return bmp is null ? fallback : new ImageBrush { Source = bmp, Stretch = Stretch.UniformToFill };
         }
         catch
         {

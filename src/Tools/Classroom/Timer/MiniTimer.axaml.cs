@@ -66,6 +66,7 @@ public sealed partial class MiniTimer : UserControl
     {
         if (_suppressTime || _running) return;
 
+        _pendingResume = false;   // 2026-12-11：改了时长就不该再"恢复上次的运行"
         _blink.Stop();
         _finished = false;
         _sw.Reset();
@@ -78,6 +79,7 @@ public sealed partial class MiniTimer : UserControl
     /// <summary>预设按钮 → 把分/秒步进器设成对应值（然后由 TimeSettingChanged 统一生效）。</summary>
     private void SetPreset(int minutes)
     {
+        _pendingResume = false;   // 2026-12-11：换预设等于重新开始，别留着"收起前在跑"的标记
         _tick.Stop();
         _blink.Stop();
         _running = false;
@@ -169,6 +171,7 @@ public sealed partial class MiniTimer : UserControl
 
     private void Reset_Click(object? sender, RoutedEventArgs e)
     {
+        _pendingResume = false;   // 2026-12-11：重置后收起再打开不该自动跑起来
         _tick.Stop();
         _blink.Stop();
         _running = false;

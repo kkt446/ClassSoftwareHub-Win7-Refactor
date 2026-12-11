@@ -160,6 +160,43 @@ public sealed partial class MiniPickNumber : UserControl
         _lastRoster = roster;
     }
 
+    /// <summary>
+    /// 浮窗收起（2026-12-11）：停掉滚动动画。
+    /// ⚠️ 之前完全没有生命周期管理 —— ToolPaletteWindow 只对 Clock/Timer/Stopwatch 调 Pause，
+    ///    这个组件的 _roll 定时器在收起后仍在跑：若收起时正好在滚动，它会一直空转到
+    ///    「抽取中」按钮永远不恢复（用户下次打开浮窗看到的是卡死的抽取按钮）。
+    /// </summary>
+    public void Pause()
+    {
+        if (!_roll.IsEnabled) return;
+        _roll.Stop();
+
+        // 正在滚动时被收起：把这次抽取当场落定，别留下半截状态
+        DrawButton.IsEnabled = true;
+        DrawButton.Content = WantCount > 1 ? $"抽取 {WantCount} 个" : "抽取";
+
+        if (UseRoster)
+        {
+            if (_pendingNames.Count > 0)
+            {
+                ShowNames(_pendingNames, rolling: false);
+                if (NoRepeat) { _usedNames.AddRange(_pendingNames); Save(); }
+            }
+        }
+        else
+        {
+            if (_pending.Count > 0)
+            {
+                ShowNumbers(_pending, rolling: false);
+                if (NoRepeat) { _used.AddRange(_pending); Save(); }
+            }
+        }
+        RefreshHints();
+    }
+
+    /// <summary>浮窗再打开：重读存档即可（滚动动画不续，本来就不该跨会话续）。</summary>
+    public void Resume() => Reload();
+
     private void OnSettingChanged()
     {
         if (!_ready || _updating) return;      // _updating：刷新提示时改 Maximum 会夹取 Value，别让它再回头存一遍

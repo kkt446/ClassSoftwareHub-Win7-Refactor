@@ -45,6 +45,19 @@ public sealed partial class MiniMessage : UserControl
         Apply();
     }
 
+    /// <summary>
+    /// 浮窗收起（2026-12-11）：把还没落盘的防抖保存立刻写掉，然后停表。
+    /// 不这么做的话，用户敲完字马上收起浮窗，600ms 内的改动就丢了。
+    /// </summary>
+    public void Pause()
+    {
+        _saveTimer?.Stop();
+        try { _cfg.Save(); } catch { /* 收起时落盘失败不影响使用 */ }
+    }
+
+    /// <summary>浮窗再打开：重读存档（工具页可能刚改过）。</summary>
+    public void Resume() => Reload();
+
     /// <summary>浮窗切到这个工具时调一次：重读存档 + 刷新（工具页可能刚改过内容/字号/颜色）。</summary>
     public void Reload()
     {
@@ -86,10 +99,37 @@ public sealed partial class MiniMessage : UserControl
         MessageWindow.RefreshIfOpen(cfg);
 
         _cfg = cfg;
-        cfg.Save();
+
+        // 2026-12-11：**不要**在这里无条件 Save。
+        //   原来每敲一个字都会走 Apply → cfg.Save()，即一次磁盘写（还是 JSON 序列化 + 原子替换）。
+        //   老师写一句留言就是几十次写盘，既拖慢输入手感，又让杀软频繁扫描临时文件。
+        //   改成防抖：停止输入 600ms 后才落一次盘。点击动作（悬浮/全屏/切色卡）里另有即时 Save。
+        ScheduleSave();
 
         // 「收起」只在真有悬浮窗时才有意义
         HideButton.IsEnabled = MessageWindow.IsOpen;
+    }
+
+    private Avalonia.Threading.DispatcherTimer? _saveTimer;
+
+    /// <summary>防抖落盘：连续输入只在停下来之后写一次。</summary>
+    private void ScheduleSave()
+    {
+        _saveTimer ??= new Avalonia.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(600),
+        };
+        _saveTimer.Stop();
+        _saveTimer.Tick -= SaveTick;
+        _saveTimer.Tick += SaveTick;
+        _saveTimer.Start();
+    }
+
+    private void SaveTick(object? sender, EventArgs e)
+    {
+        _saveTimer?.Stop();
+        try { _cfg.Save(); }
+        catch (Exception ex) { Core.AppLog.Catch("palette", "保存留言草稿", ex, Core.LogLevel.Debug); }
     }
 
     /// <summary>从控件读配置；⚠️ 位置/版本号从 <see cref="_cfg"/> 带过来，别把用户拖过的位置清掉。</summary>
