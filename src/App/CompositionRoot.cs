@@ -39,6 +39,17 @@ public static class CompositionRoot
         // services.AddSingleton<IPinnedAppService, PinnedAppService>();
         // services.AddTransient<MainWindow>();
 
-        return services.BuildServiceProvider();
+        var provider = services.BuildServiceProvider();
+
+        // 自守卫：容器取回的 ISettingsStore 必须就是传进来的那个实例。
+        // 为什么值得花这一次查找：本项目 554 处 App.Settings 是同一单例，一旦有人日后把上面
+        // 的注册改成 new SettingsStore()（或加了个会另建实例的构造），内存里就会出现两份设置 ——
+        // 改这份、读那份，静默不一致，是最难查的一类 bug。这里在启动当场抛，绝不容忍。
+        if (!ReferenceEquals(provider.GetRequiredService<Services.ISettingsStore>(), existingSettings))
+            throw new System.InvalidOperationException(
+                "组合根：容器里的 ISettingsStore 与传入的 SettingsStore 不是同一实例，"
+                + "会导致两份设置并存。注册必须复用 App 已持有的单例，不要 new。");
+
+        return provider;
     }
 }
