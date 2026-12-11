@@ -323,7 +323,18 @@ public static class ClassIslandLink
             var exe = Path.Combine(root, "ClassIsland.exe");
             if (File.Exists(exe))
             {
-                var v = FileVersionInfo.GetVersionInfo(exe).FileVersion;
+                // 2026-12-11：先取 FileVersion，取不到再退 ProductVersion。
+                //   有些构建把 FileVersion 固定在 1.0.0.0（Windows 资源里两个字段本来就独立），
+                //   而 ProductVersion 才是真实版本。只读 FileVersion 会把它误判成 CI 1.x，
+                //   于是给 2.x 装 1.7 那份 WPF 包 —— 插件加载失败，报错在 ClassIsland 那边。
+                var info = FileVersionInfo.GetVersionInfo(exe);
+                var v = info.FileVersion;
+                if (string.IsNullOrWhiteSpace(v) || ParseVersion(v) is null || ParseVersion(v)!.Major <= 1)
+                {
+                    var product = info.ProductVersion;
+                    if (!string.IsNullOrWhiteSpace(product) && ParseVersion(product) is { } pv && pv.Major > 1)
+                        return product.Trim();
+                }
                 if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
             }
 
@@ -347,6 +358,27 @@ public static class ClassIslandLink
         var dash = s.IndexOf('-');
         if (dash > 0) s = s.Substring(0, dash);
         return Version.TryParse(s, out var v) ? v : null;
+    }
+
+    /// <summary>
+    /// 从 manifest.yml 文本里取一个顶层字段的值（只认 <c>key: value</c> 这种简单行，
+    /// ClassIsland 的清单就是这种扁平结构，不引 YAML 解析器）。
+    /// 取不到返回空串。
+    /// </summary>
+    private static string ReadManifestField(string manifestText, string key)
+    {
+        try
+        {
+            var prefix = key + ":";
+            foreach (var raw in manifestText.Split('\n'))
+            {
+                var line = raw.Trim();
+                if (!line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+                return line.Substring(prefix.Length).Trim().Trim('"', '\'');
+            }
+        }
+        catch { }
+        return "";
     }
 
     private static string ReadManifestVersion(string pluginDir)
@@ -453,6 +485,24 @@ public static class ClassIslandLink
             var manifest = Path.Combine(temp, "manifest.yml");
             if (!File.Exists(manifest) || !File.ReadAllText(manifest).Contains("id: " + PluginId, StringComparison.Ordinal))
                 throw new InvalidOperationException("这个文件不是「" + PluginName + "」的安装包。");
+
+            // 2026-12-11：校验 apiVersion 与目标 ClassIsland 主版本是否匹配。
+            //   三份包长得几乎一样（同 id、同 version 1.0.0.0），唯一区别就是 apiVersion：
+            //     1.7 包 = 1.0.0.0（WPF 时代）   net8 / net10 包 = 2.0.0.0
+            //   以前只校验 id，插件作者手工选错包（比如给 CI 2.x 装了 1.7 包）会被静默装进去，
+            //   然后 ClassIsland 启动时加载失败 —— 报错在 CI 那边，跟 CSH 毫无关联，极难排查。
+            //   现在装之前就拦住，并说清楚该用哪份。
+            var manifestText = File.ReadAllText(manifest);
+            var pkgApi = ReadManifestField(manifestText, "apiVersion");
+            var ciMajor = (ci.Version ?? "").StartsWith("1.", StringComparison.Ordinal) ? 1 : 2;
+            var pkgApiMajor = ParseVersion(pkgApi)?.Major;
+            if (pkgApiMajor is not null && pkgApiMajor != ciMajor)
+            {
+                throw new InvalidOperationException(
+                    "安装包与 ClassIsland 版本不匹配：这个包是给 " + pkgApiMajor + ".x 用的（apiVersion=" + pkgApi
+                    + "），当前 ClassIsland 是 " + (ci.Version?.Length > 0 ? ci.Version : "未知") + "。"
+                    + (ciMajor == 1 ? "请改用 1.7 版安装包。" : "请改用普通版 / net10 版安装包。"));
+            }
 
             Directory.CreateDirectory(ci.PluginDir);
 
