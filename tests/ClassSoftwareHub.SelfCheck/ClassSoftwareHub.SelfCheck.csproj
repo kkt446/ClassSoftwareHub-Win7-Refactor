@@ -43,6 +43,11 @@
     <!-- 投稿向导的 ID 生成（自上游 dv1.2.2 移植）：中文名转拼音这条链必须有回归断言 -->
     <Compile Include="../../src/**/SoftwareSlug.cs" Link="Sources/SoftwareSlug.cs" />
     <Compile Include="../../src/Core/PinyinTable.cs" Link="Sources/PinyinTable.cs" />
+    <!-- 设置存档往返测试需要真实 AppSettings 及其自定义类型成员 -->
+    <Compile Include="../../src/Domain/AppSettings.cs" Link="Sources/AppSettings.cs" />
+    <!-- AnnounceSavedPeer/Binder/PendingUnbind + AiModelEntry 用桩，避免拖入真实文件的重依赖 -->
+    <Compile Include="Stubs.AiModel.cs" />
+    <Compile Include="Stubs.AppSettings.cs" />
     <EmbeddedResource Include="../../src/Assets/Pinyin/pinyin.tsv" Link="Assets/Pinyin/pinyin.tsv" />
   </ItemGroup>
 

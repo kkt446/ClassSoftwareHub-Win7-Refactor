@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
@@ -227,21 +227,4 @@ public static class TopmostGuard
         _lastReassertTicks = now;
         return false;
     }
-}
-
-/// <summary>置顶守卫的四档（2026-12-06）。存字符串不存枚举序号 —— 序号一变老配置就错位。</summary>
-public static class TopmostGuardModes
-{
-    public const string Off = "off";
-    public const string ZOrder = "zorder";
-    public const string Foreground = "foreground";
-    public const string Timer = "timer";
-
-    public static string Normalize(string? value) => value switch
-    {
-        ZOrder => ZOrder,
-        Foreground => Foreground,
-        Timer => Timer,
-        _ => Off,
-    };
 }

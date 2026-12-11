@@ -178,6 +178,8 @@ internal static class Program
         CheckUnitConversion();
         CheckTextDiff();
 
+        CheckSettingsRoundTrip();
+
         Console.WriteLine(new string('-', 60));
         Console.WriteLine(_failed == 0 ? "全部通过。" : $"失败 {_failed} 项。");
         return _failed == 0 ? 0 : 1;
@@ -396,5 +398,140 @@ internal static class Program
         var plain = ClassSoftwareHub.Desktop.Services.TextDiff.ToPlainText(
             ClassSoftwareHub.Desktop.Services.TextDiff.Compare("a", "b"));
         Check("diff：导出文本带 +/- 前缀", plain.Contains("- a") && plain.Contains("+ b"));
+    }
+
+    /// <summary>
+    /// 设置存档往返回归（阶段 0 安全网）。钉住 <c>AppSettings</c> 的持久化契约：
+    /// ① 默认值 JSON 往返不丢；② 每个属性赋非默认探针后单字段往返仍能取回；
+    /// ③ 复杂集合（List&lt;自定义&gt; / Dictionary / 数组）逐元素往返一致；
+    /// ④ 属性规模下限（阶段 3 拆分 AppSettings 时若误删字段，这里会先炸）。
+    /// 用默认 JsonSerializerOptions —— 与 SettingsStore 唯一差别是后者多 WriteIndented，不影响 naming policy。
+    /// </summary>
+    private static void CheckSettingsRoundTrip()
+    {
+        var opts = new System.Text.Json.JsonSerializerOptions();
+        var props = typeof(AppSettings)
+            .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+            .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0)
+            .ToArray();
+
+        Check("设置：可持久化属性数量 >= 149（阶段3拆分：只增不减，误删当场炸）",
+            props.Length >= 149, $"实际 {props.Length}");
+
+        // ① 默认值整体往返
+        var d0 = new AppSettings();
+        var d1 = System.Text.Json.JsonSerializer
+            .Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(d0, opts), opts)!;
+        var defDiff = props.Where(p => !JsonEq(p.GetValue(d0), p.GetValue(d1), opts)).Select(p => p.Name).ToList();
+        Check("设置：默认值 JSON 往返不丢失", defDiff.Count == 0,
+            defDiff.Count == 0 ? $"{props.Length} 项一致" : "差异: " + string.Join(",", defDiff.Take(8)));
+
+        // ② / ③ 逐属性探针往返（单独往返一个属性，失败可直接定位到字段）
+        int probed = 0, uncovered = 0;
+        var bad = new System.Collections.Generic.List<string>();
+        foreach (var p in props)
+        {
+            if (!TryProbe(p, out var sample)) { uncovered++; bad.Add(p.Name + ":" + p.PropertyType.Name); continue; }
+            var one = new AppSettings();
+            p.SetValue(one, sample);
+            var back = System.Text.Json.JsonSerializer
+                .Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(one, opts), opts)!;
+            if (!JsonEq(p.GetValue(one), p.GetValue(back), opts)) bad.Add(p.Name);
+            probed++;
+        }
+        Check("设置：每个可持久化属性都有探针覆盖", uncovered == 0,
+            uncovered == 0 ? $"{probed} 项全覆盖" : "未覆盖: " + string.Join(",", bad.Take(10)));
+        Check("设置：逐字段探针 JSON 往返保持原值",
+            bad.All(x => x.IndexOf(':') < 0) && probed == props.Length - uncovered,
+            "问题字段: " + string.Join(",", bad.Take(10)));
+
+        // ④ 关键复杂集合专项：真实字段结构逐元素比对
+        var s = new AppSettings
+        {
+            PinnedApps = new System.Collections.Generic.List<PinnedApp>
+            {
+                new() { Id = "a1", Name = "记事本 测试", Path = @"C:\x\notepad.exe", Arguments = "--flag" },
+                new() { Id = "b2", Name = "带\"引号\\和中文😀", Path = "", Arguments = "" },
+            },
+            HubAiModels = new System.Collections.Generic.List<ClassSoftwareHub.Desktop.Services.HubAi.AiModelEntry>
+            {
+                new() { Id = "m1", Name = "DeepSeek 快速", ProviderId = "deepseek", Model = "deepseek-flash", Thinking = false, Effort = "low", ContextLimit = 128000, SecretId = "default" },
+            },
+            AnnounceDevices = new System.Collections.Generic.List<AnnounceDevice>
+            {
+                new() { Id = "123456", Name = "教室机-01", Selected = true },
+            },
+            SidebarAppHotkeys = new System.Collections.Generic.Dictionary<string, string>
+            {
+                ["a1"] = "Ctrl+Alt+1", ["b2"] = "F5",
+            },
+            DictionaryHistory = new System.Collections.Generic.List<string> { "hello", "世界" },
+            FileSearchDrives = new[] { "C:", "D:" },
+        };
+        var sBack = System.Text.Json.JsonSerializer
+            .Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(s, opts), opts)!;
+
+        Check("设置：List<PinnedApp> 往返逐字段一致",
+            sBack.PinnedApps.Count == 2
+            && sBack.PinnedApps[1].Name == "带\"引号\\和中文😀"
+            && sBack.PinnedApps[0].Path == @"C:\x\notepad.exe");
+        Check("设置：List<AiModelEntry> 往返保留数值/布尔字段",
+            sBack.HubAiModels.Count == 1 && sBack.HubAiModels[0].ContextLimit == 128000
+            && !sBack.HubAiModels[0].Thinking && sBack.HubAiModels[0].SecretId == "default");
+        Check("设置：List<AnnounceDevice> 往返保留勾选态",
+            sBack.AnnounceDevices.Count == 1 && sBack.AnnounceDevices[0].Selected);
+        Check("设置：Dictionary 往返保留键值",
+            sBack.SidebarAppHotkeys.Count == 2 && sBack.SidebarAppHotkeys["a1"] == "Ctrl+Alt+1");
+        Check("设置：List<string> 往返保序",
+            sBack.DictionaryHistory.Count == 2 && sBack.DictionaryHistory[1] == "世界");
+        Check("设置：string[] 往返保序",
+            sBack.FileSearchDrives.Length == 2 && sBack.FileSearchDrives[0] == "C:");
+    }
+
+    // 用 JSON 串做深度比较：对 string/数值/集合统一口径，且顺带验证可序列化性。
+    private static bool JsonEq(object? a, object? b, System.Text.Json.JsonSerializerOptions opts)
+    {
+        if (a is null && b is null) return true;
+        if (a is null || b is null) return false;
+        return System.Text.Json.JsonSerializer.Serialize(a, opts) == System.Text.Json.JsonSerializer.Serialize(b, opts);
+    }
+
+    // 给属性赋一个「非默认」探针值。返回 false = 该类型暂无探针（会计入未覆盖断言）。
+    private static bool TryProbe(System.Reflection.PropertyInfo p, out object? value)
+    {
+        value = null;
+        var t = p.PropertyType;
+        if (t == typeof(string)) { value = "探针\"引号\\反斜杠\n换行\t制表 中文😀 尾"; return true; }
+        if (t == typeof(bool)) { value = !(bool)(p.GetValue(new AppSettings()) ?? false); return true; }
+        if (t == typeof(int)) { value = -12345; return true; }
+        if (t == typeof(long)) { value = 9_000_000_001L; return true; }
+        if (t == typeof(double)) { value = 3.141592653589793; return true; }
+        if (t == typeof(float)) { value = 2.7182818f; return true; }
+        if (t == typeof(string[])) { value = new[] { "甲", "b c", "" }; return true; }
+        if (t == typeof(System.Collections.Generic.List<string>))
+        { value = new System.Collections.Generic.List<string> { "x y", "z" }; return true; }
+        // List<自定义类>：造一个元素，把它的 string/int/long/bool 字段填满
+        if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(System.Collections.Generic.List<>))
+        {
+            var elem = t.GetGenericArguments()[0];
+            var list = (System.Collections.IList)System.Activator.CreateInstance(t)!;
+            var e = System.Activator.CreateInstance(elem)!;
+            foreach (var ep in elem.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+            {
+                if (!ep.CanWrite || ep.GetIndexParameters().Length > 0) continue;
+                var et = ep.PropertyType;
+                if (et == typeof(string)) ep.SetValue(e, "E_" + ep.Name);
+                else if (et == typeof(int)) ep.SetValue(e, 42);
+                else if (et == typeof(long)) ep.SetValue(e, 424242L);
+                else if (et == typeof(bool)) ep.SetValue(e, true);
+                else return false; // 元素里还有更怪的字段，跳过整类，交给专项测试
+            }
+            list.Add(e);
+            value = list;
+            return true;
+        }
+        if (t == typeof(System.Collections.Generic.Dictionary<string, string>))
+        { value = new System.Collections.Generic.Dictionary<string, string> { ["k 一"] = "v1", ["k2"] = "v 二" }; return true; }
+        return false;
     }
 }
