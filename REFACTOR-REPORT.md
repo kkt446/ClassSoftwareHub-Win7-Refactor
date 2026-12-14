@@ -9,7 +9,7 @@
 
 | 原文件 | 原行数 | 现行数 | 降幅 | 拆出的文件 |
 |---|---|---|---|---|
-| `ToolSidebarWindow.axaml.cs` | 5042 | **3288** | -35% | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` |
+| `ToolSidebarWindow.axaml.cs` | 5042 | **2005** | **-60%** | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` `.Controls.cs` `.Drag.cs` |
 | `NativeOverlayCard.cs` | 3188 | **1592** | -50% | `.Window.cs`（WndProc + GDI + interop） |
 | `MainWindow.axaml.cs` | 3133 | **2460** | -21% | `.WebSheet.cs` `.TitleBar.cs` `.Bounds.cs` |
 | `HubAiPage.axaml.cs` | 2249 | **1188** | -47% | `.Bubbles.cs` `.Sessions.cs` |
@@ -23,7 +23,7 @@
 | `DeckRemap.cs` | 1304 | **835** | -36% | `DeckReader.cs`（.pptx 页面文字读取）、`DeckPageCache.cs`（页面文字缓存） |
 | `SyncSettings.cs` | 1360 | **953** | -30% | `SubjectFolder.cs`（学科文件夹 / 配色 / 时机判定）、`DefaultMarkGeometry.cs`（滑条刻度几何） |
 
-**合计**：13 个文件从 29,730 行降到 19,225 行，拆出 **23 个职责清晰的 partial / 独立类型文件**。
+**合计**：13 个文件从 29,730 行降到 17,942 行，拆出 **25 个职责清晰的 partial / 独立类型文件**。
 单文件最大从 5042 行降到 3288 行。
 
 ### 为什么用 partial 而不是拆成独立类
