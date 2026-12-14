@@ -287,7 +287,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             try { return P(Com, "ActivePresentation"); } catch { return null; }
         }
 
-        static string ClassifyLabel(string monikerOrProgId)
+        static string ClassifyLabel(string? monikerOrProgId)
         {
             if (monikerOrProgId == null) return "";
             if (monikerOrProgId.IndexOf("Kwpp", StringComparison.OrdinalIgnoreCase) >= 0) return "WPS";
@@ -307,7 +307,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 先答话的却可能是个空壳（或者只是张空白新稿）。插件于是对着它问一辈子，老师看到的就是
         /// "打开 PPT 了，屏幕上什么都没有"。
         /// </summary>
-        static int ScoreInstance(object com)
+        static int ScoreInstance(object? com)
         {
             if (com == null) return 0;
             bool alive = P(com, "Name") != null || P(com, "Presentations") != null;
@@ -532,7 +532,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             if (target == null) return null;
             try
             {
-                return target.GetType().InvokeMember(name, System.Reflection.BindingFlags.GetProperty, null, target, new object[] { index });
+                return target.GetType().InvokeMember(name, System.Reflection.BindingFlags.GetProperty, null, target, new object?[] { index });
             }
             catch { return null; }
         }
@@ -839,7 +839,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             if (target == null) return null;
             try
             {
-                return target.GetType().InvokeMember(name, System.Reflection.BindingFlags.SetProperty, null, target, new object[] { value });
+                return target.GetType().InvokeMember(name, System.Reflection.BindingFlags.SetProperty, null, target, new object?[] { value });
             }
             catch (Exception ex)
             {
@@ -947,7 +947,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         {
             var sb = new StringBuilder();
             sb.AppendLine("progId        : " + ProgId + "   (" + label + ")");
-            void Line(string k, object v) { sb.AppendLine(k.PadRight(14) + ": " + (v == null ? "<null>" : v.ToString())); }
+            void Line(string k, object? v) { sb.AppendLine(k.PadRight(14) + ": " + (v == null ? "<null>" : v.ToString())); }
             Line("Name", P(Com, "Name"));
             Line("Version", P(Com, "Version"));
             Line("Path", P(Com, "Path"));

@@ -1090,8 +1090,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 // + 科目标题行 +（多页时的）分页条 + 返回 + 下边距
                 var page = FilePageGroups(st!);
                 int rows = CardFileGroups.CountItems(page);
-                int pages = CardFileGroups.PageCount(FileItems(st).Count, FilePageSize(st));
-                return FilePanelHeight96(rows, page.Count, pages, HasFilterBar(st));
+                int pages = CardFileGroups.PageCount(FileItems(st!).Count, FilePageSize(st!));
+                return FilePanelHeight96(rows, page.Count, pages, HasFilterBar(st!));
             }
             if (historyPanel)
             {
