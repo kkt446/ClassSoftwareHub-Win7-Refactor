@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-preview` · 最后更新 2026-12-14（已合入正式版 dv1.2.4）
+> 分支 `refactor-preview` · 最后更新 2026-12-15（已合入正式版 dv1.2.4，iPhone 侧继续拆分大文件）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -10,21 +10,24 @@
 | 原文件 | 原行数 | 现行数 | 降幅 | 拆出的文件 |
 |---|---|---|---|---|
 | `ToolSidebarWindow.axaml.cs` | 5042 | **2005** | **-60%** | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` `.Controls.cs` `.Drag.cs` |
-| `NativeOverlayCard.cs` | 3188 | **1592** | -50% | `.Window.cs`（WndProc + GDI + interop） |
-| `MainWindow.axaml.cs` | 3133 | **2460** | -21% | `.WebSheet.cs` `.TitleBar.cs` `.Bounds.cs` |
+| `NativeOverlayCard.cs` | 3188 | **1163** | **-64%** | `.Window.cs`（WndProc + GDI 绘制）、`.Interop.cs`（Win32 interop + GDI 基础类型）、`.Layout.cs`（面板高度 / 分页 / DPI 布局） |
+| `MainWindow.axaml.cs` | 3133 | **1854** | **-41%** | `.WebSheet.cs` `.TitleBar.cs` `.Bounds.cs` `.Updates.cs` `.Tray.cs` `.Downloads.cs` |
 | `HubAiPage.axaml.cs` | 2249 | **1188** | -47% | `.Bubbles.cs` `.Sessions.cs` |
-| `SettingsPage.axaml.cs` | 2170 | **1606** | -26% | `.Versions.cs` `.Storage.cs` |
-| `SessionEngine.cs` | 1866 | **1433** | -23% | `.Seewo.cs` |
+| `SettingsPage.axaml.cs` | 2170 | **1251** | **-42%** | `.Versions.cs` `.Storage.cs` `.Installers.cs` `.Backdrop.cs` |
+| `SessionEngine.cs` | 1866 | **1114** | **-40%** | `.Seewo.cs` `.Actions.cs` |
 | `ControlPanel.axaml.cs` | 1909 | **1547** | -19% | `.Settings.cs` |
 | `SidebarLibraryPage.axaml.cs` | 1624 | **706** | **-56%** | `.Drag.cs` |
-| `ShellPage.axaml.cs` | 1867 | **1796** | -4% | `.Caption.cs` |
+| `ShellPage.axaml.cs` | 1867 | **1384** | **-26%** | `.Caption.cs` `.Badges.cs` `.Search.cs` |
 | `PptBridge.cs` | 1482 | **1038** | -30% | `.Discovery.cs`（套件发现 / 连接 / 启动 / 诊断） |
 | `SeewoBridge.cs` | 1536 | **783** | **-49%** | `.Discovery.cs`（端点发现 / 配置 / 进程检测）、`.Rpc.cs`（MCP 传输 / 响应解析） |
 | `DeckRemap.cs` | 1304 | **835** | -36% | `DeckReader.cs`（.pptx 页面文字读取）、`DeckPageCache.cs`（页面文字缓存） |
 | `SyncSettings.cs` | 1360 | **953** | -30% | `SubjectFolder.cs`（学科文件夹 / 配色 / 时机判定）、`DefaultMarkGeometry.cs`（滑条刻度几何） |
+| `App.axaml.cs` | 1527 | **1320** | -14% | `.SingleInstance.cs`（单实例仲裁 / 唤醒 / 提示框） |
+| `PptResumeService.cs` | 1483 | **1202** | -19% | `.Schedule.cs`（课表与节次查询）、`.Appearance.cs`（主题与设置同步） |
 
-**合计**：13 个文件从 29,730 行降到 17,942 行，拆出 **25 个职责清晰的 partial / 独立类型文件**。
-单文件最大从 5042 行降到 3288 行。
+**合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **38 个职责清晰的 partial / 独立类型文件**；
+`MainWindow` / `ShellPage` / `SettingsPage` / `SessionEngine` / `NativeOverlayCard` / `App` / `PptResumeService`
+均已继续按职责拆分，单文件最大从 5042 行降到 2005 行。
 
 ### 为什么用 partial 而不是拆成独立类
 
@@ -166,7 +169,8 @@ PluginRegistry.RegisterTool(new ToolDef
 | 隐藏桌面冒烟 | 136 行日志，0 异常 |
 | 部署 | `dist/win7/app` 已同步 |
 | 2026-12-14 iPhone 侧补拆 | `PptBridge` / `SeewoBridge` / `DeckRemap` / `SyncSettings` 已拆；已做括号与内容守恒静态校验 |
-| 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4。**尚未在 Windows 上编译/跑 SelfCheck** |
+| 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4 |
+| 2026-12-15 继续拆分 | `MainWindow` / `ShellPage` / `SettingsPage` / `NativeOverlayCard` / `App` / `PptResumeService` / `SessionEngine` 再拆出 13 个 partial；Windows CI run #10 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
 
 ## 六、还没做
 
