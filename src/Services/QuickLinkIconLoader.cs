@@ -92,7 +92,7 @@ public static class QuickLinkIconLoader
                 var asm = AppDomain.CurrentDomain.GetAssemblies();
                 foreach (var a in asm)
                 {
-                    if (!a.GetName().Name.StartsWith("SkiaSharp", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!(a.GetName().Name ?? "").StartsWith("SkiaSharp", StringComparison.OrdinalIgnoreCase)) continue;
                     var t = a.GetType("SkiaSharp.SKSvg");
                     if (t is null) continue;
                     _svgDecodeMethod = t.GetMethod("Open", new[] { typeof(SkiaSharp.SKStream) });

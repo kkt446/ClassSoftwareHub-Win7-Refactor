@@ -68,7 +68,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 FontFamily, FontFile.Length > 0 ? "(ttf)" : "(系统回退)", AccentNote, Source);
         }
 
-        public static AppTheme Load(string pluginConfigFolder, Action<string> log)
+        public static AppTheme Load(string pluginConfigFolder, Action<string>? log)
         {
             var t = new AppTheme();
             try
@@ -364,7 +364,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 ClickToJump, FollowsTheme, TabLength, ShowPillPageNumbers, SubjectColors == null ? 0 : SubjectColors.Count);
         }
 
-        public static CardAppearance Resolve(SyncSettings s, AppTheme theme)
+        public static CardAppearance Resolve(SyncSettings s, AppTheme? theme)
         {
             var a = new CardAppearance();
             if (s == null) s = new SyncSettings();

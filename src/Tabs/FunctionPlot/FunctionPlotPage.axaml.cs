@@ -489,12 +489,12 @@ public partial class FunctionPlotPage : Platform.PageBase
         foreach (var x in xTicks)
         {
             var px = f.Left + (x - _vp.XMin) / _vp.XSpan * f.Width;
-            grid.Figures.Add(Segment(new Point(px, f.Top), new Point(px, f.Top + f.Height)));
+            grid.Figures!.Add(Segment(new Point(px, f.Top), new Point(px, f.Top + f.Height)));
         }
         foreach (var y in yTicks)
         {
             var py = f.Top + (yMax - y) / (yMax - yMin) * f.Height;
-            grid.Figures.Add(Segment(new Point(f.Left, py), new Point(f.Left + f.Width, py)));
+            grid.Figures!.Add(Segment(new Point(f.Left, py), new Point(f.Left + f.Width, py)));
         }
         ChromeLayer.Children.Add(new XamlPath { Data = grid, Stroke = gridBrush, StrokeThickness = 1 });
 
@@ -504,12 +504,12 @@ public partial class FunctionPlotPage : Platform.PageBase
         if (_vp.XMin <= 0 && _vp.XMax >= 0)
         {
             var px = f.Left + (0 - _vp.XMin) / _vp.XSpan * f.Width;
-            axes.Figures.Add(Segment(new Point(px, f.Top), new Point(px, f.Top + f.Height)));
+            axes.Figures!.Add(Segment(new Point(px, f.Top), new Point(px, f.Top + f.Height)));
         }
         if (onScreenAxis)
         {
             var py = f.Top + yMax / (yMax - yMin) * f.Height;
-            axes.Figures.Add(Segment(new Point(f.Left, py), new Point(f.Left + f.Width, py)));
+            axes.Figures!.Add(Segment(new Point(f.Left, py), new Point(f.Left + f.Width, py)));
         }
         ChromeLayer.Children.Add(new XamlPath
         {
@@ -607,8 +607,8 @@ public partial class FunctionPlotPage : Platform.PageBase
             {
                 var figure = new PathFigure { StartPoint = segment[0], IsClosed = false, IsFilled = false };
                 for (var i = 1; i < segment.Count; i++)
-                    figure.Segments.Add(new LineSegment { Point = segment[i] });
-                geometry.Figures.Add(figure);
+                    figure.Segments!.Add(new LineSegment { Point = segment[i] });
+                geometry.Figures!.Add(figure);
             }
 
             curve.Path.Data = geometry;

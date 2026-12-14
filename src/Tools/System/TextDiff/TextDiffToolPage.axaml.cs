@@ -25,7 +25,7 @@ public sealed partial class TextDiffToolPage : PageBase
 
     private void Diff()
     {
-        DiffBody.Inlines.Clear();
+        DiffBody.Inlines!.Clear();
         Stats.IsVisible = false;
         CopyBtn.IsEnabled = false;
         EmptyHint.Text = "两侧都输入文本后显示差异。";

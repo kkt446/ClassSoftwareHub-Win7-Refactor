@@ -47,7 +47,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 绑定到 <c>x:DataType</c> 指明的类型成员则是编译期绑定，不需要运行时解析。
         /// </summary>
         [JsonIgnore]
-        internal ObservableCollection<string> Options { get; set; }
+        internal ObservableCollection<string> Options { get; set; } = new(); = new();
 
         /// <summary>true = 科目这一列显示下拉；false = 退回可编辑文本框（课表没读出来时）。</summary>
         [JsonIgnore]
@@ -71,7 +71,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        void Set(ref string field, string value, [CallerMemberName] string name = null)
+        void Set(ref string field, string value, [CallerMemberName] string? name = null)
         {
             if (string.Equals(field, value, StringComparison.Ordinal)) return;
             field = value;
@@ -151,7 +151,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        void Set(ref string field, string value, [CallerMemberName] string name = null)
+        void Set(ref string field, string value, [CallerMemberName] string? name = null)
         {
             if (string.Equals(field, value, StringComparison.Ordinal)) return;
             field = value;

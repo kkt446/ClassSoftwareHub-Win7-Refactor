@@ -257,7 +257,7 @@ public sealed partial class MarkdownStudioWindow : Window
 
     /// <summary>TextBox 内部用 \r 分段；对外统一成 \n，渲染与导出都不必各猜一套。</summary>
     private string EditorText =>
-        Editor?.Text.Replace("\r\n", "\n").Replace('\r', '\n') ?? "";
+        (Editor?.Text ?? "").Replace("\r\n", "\n").Replace('\r', '\n');
 
     private void Adopt(string? text, string? path)
     {
@@ -467,8 +467,9 @@ public sealed partial class MarkdownStudioWindow : Window
         if (string.Equals(Editor.SelectedText, query, StringComparison.OrdinalIgnoreCase))
         {
             var start = Editor.SelectionStart;
-            Editor.Text = (Editor.Text ?? "").Remove(start, Editor.SelectionEnd - Editor.SelectionStart).Insert(start, ReplaceBox.Text);
-            Editor.CaretIndex = start + ReplaceBox.Text.Length;
+            var replacement = ReplaceBox.Text ?? "";
+            Editor.Text = (Editor.Text ?? "").Remove(start, Editor.SelectionEnd - Editor.SelectionStart).Insert(start, replacement);
+            Editor.CaretIndex = start + replacement.Length;
         }
 
         FindNext_Click(sender, e);

@@ -173,7 +173,7 @@ public sealed class ScrollCaptureSession : IDisposable
 
                 var p = GrabProbe();
                 if (p is null) continue;
-                if (Same(p, probe)) continue;                 // 这一条没变 = 页面没在滚
+                if (probe != null && Same(p, probe)) continue;   // 这一条没变 = 页面没在滚
 
                 probe = WaitProbeStable(p);
 

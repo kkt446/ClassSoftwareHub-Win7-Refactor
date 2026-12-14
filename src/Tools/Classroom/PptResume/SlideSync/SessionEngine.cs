@@ -1,4 +1,4 @@
-﻿// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
+// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -241,7 +241,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         volatile SessionSample sessionSample = SessionSample.Empty;
 
         DateTime startAt;
-        SessionRecord current;
+        SessionRecord? current;
         string currentFp;
         DateTime? pendingEnd;
         int pendingEndSlide;

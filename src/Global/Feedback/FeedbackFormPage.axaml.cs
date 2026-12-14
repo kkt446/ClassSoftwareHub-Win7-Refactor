@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
@@ -262,7 +262,7 @@ public sealed partial class FeedbackFormPage : PageBase
         {
             var copy = new Feedback.Draft();
             copy.CopyFrom(Draft);
-            copy.Contact = AgeEncryption.EncryptToArmor(Draft.Contact.Trim());
+            copy.Contact = AgeEncryption.EncryptToArmor((Draft.Contact ?? "").Trim());
             return copy;
         }
         catch

@@ -354,7 +354,7 @@ public sealed partial class ImageColorToolPage : PageBase
             const int PropertyTagOrientation = 0x0112;
             if (!bmp.PropertyIdList.Contains(PropertyTagOrientation)) return;
             var item = bmp.GetPropertyItem(PropertyTagOrientation);
-            if (item.Value is not { Length: > 1 } raw) return;
+            if (item?.Value is not { Length: > 1 } raw) return;
 
             // ⚠️ Orientation 是 SHORT，但 EXIF 的字节序由 TIFF 头决定（II 小端 / MM 大端），
             //    一律按小端读会让部分相机（写 MM 的机型）竖拍照片依然横躺。

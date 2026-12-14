@@ -396,7 +396,7 @@ public sealed partial class EncodingToolPage : PageBase
             return;
         }
 
-        var hit = Algorithms.FirstOrDefault(a => Norm(_fileHashTexts[a].Text) == expected);
+        var hit = Algorithms.FirstOrDefault(a => Norm(_fileHashTexts[a].Text ?? "") == expected);
         if (hit is not null)
         {
             MatchText.Text = $"✓ 与 {hit} 一致";

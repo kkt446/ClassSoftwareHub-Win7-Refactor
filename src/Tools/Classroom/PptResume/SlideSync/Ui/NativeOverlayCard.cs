@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -216,7 +216,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         string fileFilter = "";
         int filePage;
         /// <summary>命中行对应的课件归并键。分组+筛选+分页之后，第 i 行已经不等于 st.Files[i] 了。</summary>
-        readonly string[] fileRowKeys = new string[MaxFileRows];
+        readonly string?[] fileRowKeys = new string?[MaxFileRows];
         /// <summary>筛选条每个 chip 的命中区，和它对应的科目（"" = 全部）。</summary>
         readonly Rect32[] filterHits = new Rect32[MaxFilterChips];
         readonly string?[] filterKeys = new string?[MaxFilterChips];
@@ -507,7 +507,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         /// 这一帧药丸进度条该用哪个颜色：返回 {r,g,b}；返回 null = 没有匹配到科目，
         /// 调用方用主题强调色。2026-10-25 用户第 9 条「每科改颜色」。
         /// </summary>
-        internal static int[] PillBarAccent(CardAppearance look, CardState st)
+        internal static int[]? PillBarAccent(CardAppearance look, CardState? st)
         {
             if (look == null || st == null) return null;
             int r, g, b;

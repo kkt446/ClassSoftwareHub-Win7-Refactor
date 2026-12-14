@@ -926,7 +926,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        void Set<T>(ref T field, T value, [CallerMemberName] string name = null)
+        void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
         {
             if (EqualityComparer<T>.Default.Equals(field, value)) return;
             field = value;
@@ -941,13 +941,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         /// <summary>Where the ledger and logs live. Overridable so tests can redirect it.</summary>
         [JsonIgnore]
-        public string DataFolder { get; set; }
+        public string DataFolder { get; set; } = "";
 
         /// <summary>
         /// 写诊断日志的出口（由 <see cref="Services.SlideSyncService"/> 接到台账的 app.log）。
         /// 设置类本身不该持有 Ledger 实例，否则 JSON 往返和单元测试都得为它准备一个数据目录。
         /// </summary>
         [JsonIgnore]
-        internal Action<string> LogSink { get; set; }
+        internal Action<string>? LogSink { get; set; }
     }
 }

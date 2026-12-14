@@ -460,6 +460,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         {
             // 按解析后的时间排，而不是按字符串：台账是手改/导入过的，StartedAt 格式不一定是
             // 同一种宽度，纯字符串比较会把 2026/9/8 排到 2026/10/1 后面。
+            if (a is null) return b is null ? 0 : 1;
+            if (b is null) return -1;
             int c = TimeOf(b).CompareTo(TimeOf(a));
             if (c != 0) return c;
             return string.CompareOrdinal(b?.StartedAt ?? "", a?.StartedAt ?? "");
