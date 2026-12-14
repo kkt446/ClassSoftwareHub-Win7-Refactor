@@ -151,12 +151,12 @@ public sealed class AppSettings
     public bool PptResumeEnabled { get; set; } = true;
 
     /// <summary>
-    /// ClassIsland 联动方式（2026-12-08，随「ClassIsland 移到全局设置」新增）。
+    /// ClassIsland 联动方式（2026-12-14 起仅保留自动 / 关闭；旧值 manual 按关闭处理）。
     /// <list type="bullet">
-    ///   <item><c>auto</c>（默认）：发现 ClassIsland 就自动装精简版插件、自动共用记录；</item>
-    ///   <item><c>manual</c>：只在设置页手动点按钮时装/改，启动时不主动动 ClassIsland；</item>
+    ///   <item><c>auto</c>（默认）：发现 ClassIsland 就自动装精简版挂件、自动共用课件记录；</item>
     ///   <item><c>off</c>：完全关闭联动，CSH 不碰 ClassIsland 的任何文件。</item>
     /// </list>
+    /// <para>课件续页面板里的 ClassIsland 页已删除，主设置是唯一入口。</para>
     /// ⚠️ 这是**存档格式**的一部分，别随手改字面量。
     /// </summary>
     public string ClassIslandLinkMode { get; set; } = "auto";

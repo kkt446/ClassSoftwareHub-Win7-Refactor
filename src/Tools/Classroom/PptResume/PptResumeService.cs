@@ -124,11 +124,22 @@ public sealed class PptResumeService
         "slidesync");
 
     /// <summary>
-    /// 台账目录。在 ClassIsland 联动页打开「共用课件记录」后，直接用插件的配置目录，
+    /// 台账目录。只有主设置里的「ClassIsland 联动」为自动时才可能共用记录：
+    /// 发现 ClassIsland 且它装了完整「课件续页」插件时，直接用插件的配置目录，
     /// 两边的课件进度就是同一份；设置与外观仍留在 CSH 自己的目录里，互不覆盖。
-    /// 目录在启动时定一次，运行中改开关要重启才生效。
+    /// 目录在启动时定一次，运行中改联动方式要重启才生效。
     /// </summary>
-    private static string LedgerDir => ClassIslandLink.SharedLedgerDir() ?? DataDir;
+    private static string LedgerDir
+    {
+        get
+        {
+            var mode = App.Settings.Current.ClassIslandLinkMode;
+            // 老配置里的 manual 与 off 一致：不再从课件续页面板手动操作 ClassIsland。
+            var auto = string.IsNullOrEmpty(mode)
+                       || string.Equals(mode, "auto", StringComparison.OrdinalIgnoreCase);
+            return auto ? (ClassIslandLink.SharedLedgerDir() ?? DataDir) : DataDir;
+        }
+    }
 
     private static string SettingsPath => Path.Combine(DataDir, "SyncSettings.json");
 
@@ -149,8 +160,8 @@ public sealed class PptResumeService
         _ciWidgetTried = true;
         try
         {
-            // 2026-12-08：尊重「ClassIsland 联动方式」——
-            //   auto（默认）：发现就自动装；manual/off：启动时不主动动 ClassIsland 的文件。
+            // 尊重主设置里的「ClassIsland 联动方式」（2026-12-14 起只有 auto / off）——
+            //   auto（默认）：发现就自动装精简版挂件并共用课件记录；off：不碰 ClassIsland 的文件。
             var mode = App.Settings.Current.ClassIslandLinkMode;
             if (mode is not ("auto" or null or ""))
             {
@@ -159,7 +170,12 @@ public sealed class PptResumeService
             }
 
             if (ClassIslandLink.Detect().Found)
+            {
                 ClassIslandLink.EnsureCiWidget(out var msg);
+                // 自动联动同时沿用「共用课件记录」：面板里的 ClassIsland 页已删除，
+                // 老师没有别的地方去勾这个开关了。只有装了完整插件时 SharedLedgerDir 才会生效。
+                if (!ClassIslandLink.ShareLedger) ClassIslandLink.ShareLedger = true;
+            }
         }
         catch (Exception ex)
         {
@@ -247,6 +263,17 @@ public sealed class PptResumeService
                 AppLog.Exception("ppt-resume", ex, "启动课件续播引擎");
             }
         }
+    }
+
+    /// <summary>
+    /// 需要读写的操作在 EnsureStarted 之外还要确认「总开关没关且真的加载起来了」。
+    /// 否则关闭后残留的控件 / 调用会拿一份空 _data 去落盘，把已有记录清掉。
+    /// </summary>
+    private bool EnsureReady()
+    {
+        if (!IsEnabledBySettings) return false;
+        EnsureStarted();
+        lock (_gate) return _loaded;
     }
 
     // ── 查询 ─────────────────────────────────────────────────────────────
@@ -437,6 +464,7 @@ public sealed class PptResumeService
 
     public string? RecordFile(string subject)
     {
+        if (!EnsureReady()) return null;
         lock (_gate)
         {
             return _data.Subjects.TryGetValue(subject ?? "", out var record) && record.File.Length > 0
@@ -449,7 +477,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) ImportCses(string path)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动，无法导入课表。");
         try
         {
             var json = File.ReadAllText(path);
@@ -462,10 +490,10 @@ public sealed class PptResumeService
         }
     }
 
-    /// <summary>直接导入 CSES JSON / YAML 文本（本机 API 与 CI 联动用）。</summary>
+    /// <summary>直接导入 CSES JSON / YAML 文本（本机 API 与课表面板用）。</summary>
     public (bool Ok, string Message) ImportCsesJson(string json, string source)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动，无法导入课表。");
         try
         {
             var table = CsesSchedule.Parse(json, out var error);
@@ -495,6 +523,7 @@ public sealed class PptResumeService
 
     public void ClearTimetable()
     {
+        if (!EnsureReady()) return;
         lock (_gate)
         {
             _data.TimetableJson = "";
@@ -508,7 +537,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) ApplySemesterStart(string text)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动。");
         var value = (text ?? "").Trim();
 
         if (value.Length > 0)
@@ -535,7 +564,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) AssignFile(string subject, string file)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动。");
         subject = (subject ?? "").Trim();
         if (subject.Length == 0) return (false, "先确定科目：导入课表或等程序从放映的 PPT 里识别。");
         if (!File.Exists(file)) return (false, "课件文件不存在：" + file);
@@ -568,6 +597,7 @@ public sealed class PptResumeService
 
     public void RemoveRecord(string subject)
     {
+        if (!EnsureReady()) return;
         lock (_gate)
         {
             if (_data.Subjects.Remove(subject))
@@ -589,9 +619,13 @@ public sealed class PptResumeService
 
     // ── 续播 ─────────────────────────────────────────────────────────────
 
-    public void Resume(string subject)
+    public bool Resume(string subject)
     {
-        EnsureStarted();
+        if (!EnsureReady())
+        {
+            SetMessage("课件续页已关闭或尚未启动。");
+            return false;
+        }
         subject = (subject ?? "").Trim();
 
         PptRecord? record;
@@ -603,14 +637,14 @@ public sealed class PptResumeService
         if (record is null || record.File.Length == 0)
         {
             SetMessage("「" + subject + "」还没有课件记录：先在控制面板的「课件库」里选择这个科目的课件。");
-            return;
+            return false;
         }
 
         bool seewo = SeewoBridge.IsSeewoKey(record.File);
         if (!seewo && !File.Exists(record.File))
         {
             SetMessage("课件文件找不到了：" + record.File + "（可能被移动或重命名）");
-            return;
+            return false;
         }
 
         var (slide, note) = ResolveResumeSlide(record);
@@ -618,24 +652,29 @@ public sealed class PptResumeService
         if (engine is null)
         {
             SetMessage("续播引擎还没启动，请稍后再试。");
-            return;
+            return false;
         }
 
         SetMessage("正在唤起演示程序，从第 " + slide + " 页继续…" + (note.Length > 0 ? " " + note : ""));
         engine.RequestJumpTo(record.File, slide);
+        return true;
     }
 
-    public void ResumeCurrent()
+    public bool ResumeCurrent()
     {
-        EnsureStarted();
+        if (!EnsureReady())
+        {
+            SetMessage("课件续页已关闭或尚未启动。");
+            return false;
+        }
         var lesson = CurrentLesson();
         if (lesson is null)
         {
             SetMessage("现在没有找到对应课程：先导入 CSES 课表，或直接按科目续播。");
-            return;
+            return false;
         }
 
-        Resume(lesson.Subject);
+        return Resume(lesson.Subject);
     }
 
     /// <summary>
