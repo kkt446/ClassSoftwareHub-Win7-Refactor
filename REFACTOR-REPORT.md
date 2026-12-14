@@ -9,13 +9,13 @@
 
 | 原文件 | 原行数 | 现行数 | 降幅 | 拆出的文件 |
 |---|---|---|---|---|
-| `ToolSidebarWindow.axaml.cs` | 5042 | **2005** | **-60%** | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` `.Controls.cs` `.Drag.cs` |
+| `ToolSidebarWindow.axaml.cs` | 5042 | **1432** | **-72%** | `.Native.cs` `.Layout.cs` `.Animation.cs` `.Grid.cs` `.Flyouts.cs` `.Controls.cs` `.Drag.cs` `.OutsideWatch.cs` `.Tools.cs` |
 | `NativeOverlayCard.cs` | 3188 | **1163** | **-64%** | `.Window.cs`（WndProc + GDI 绘制）、`.Interop.cs`（Win32 interop + GDI 基础类型）、`.Layout.cs`（面板高度 / 分页 / DPI 布局） |
 | `MainWindow.axaml.cs` | 3133 | **1854** | **-41%** | `.WebSheet.cs` `.TitleBar.cs` `.Bounds.cs` `.Updates.cs` `.Tray.cs` `.Downloads.cs` |
-| `HubAiPage.axaml.cs` | 2249 | **1188** | -47% | `.Bubbles.cs` `.Sessions.cs` |
+| `HubAiPage.axaml.cs` | 2249 | **529** | **-76%** | `.Bubbles.cs` `.Sessions.cs` `.Pickers.cs` `.SidePanel.cs` `.Sending.cs` |
 | `SettingsPage.axaml.cs` | 2170 | **1251** | **-42%** | `.Versions.cs` `.Storage.cs` `.Installers.cs` `.Backdrop.cs` |
 | `SessionEngine.cs` | 1866 | **1114** | **-40%** | `.Seewo.cs` `.Actions.cs` |
-| `ControlPanel.axaml.cs` | 1909 | **1547** | -19% | `.Settings.cs` |
+| `ControlPanel.axaml.cs` | 1909 | **677** | **-65%** | `.Settings.cs` `.Data.cs` `.Manage.cs` `.Timetable.cs` |
 | `SidebarLibraryPage.axaml.cs` | 1624 | **706** | **-56%** | `.Drag.cs` |
 | `ShellPage.axaml.cs` | 1867 | **1384** | **-26%** | `.Caption.cs` `.Badges.cs` `.Search.cs` |
 | `PptBridge.cs` | 1482 | **1038** | -30% | `.Discovery.cs`（套件发现 / 连接 / 启动 / 诊断） |
@@ -24,10 +24,23 @@
 | `SyncSettings.cs` | 1360 | **953** | -30% | `SubjectFolder.cs`（学科文件夹 / 配色 / 时机判定）、`DefaultMarkGeometry.cs`（滑条刻度几何） |
 | `App.axaml.cs` | 1527 | **1320** | -14% | `.SingleInstance.cs`（单实例仲裁 / 唤醒 / 提示框） |
 | `PptResumeService.cs` | 1483 | **1202** | -19% | `.Schedule.cs`（课表与节次查询）、`.Appearance.cs`（主题与设置同步） |
+| `AppDataPage.axaml.cs` | 1290 | **959** | -26% | `.Scan.cs` `.Dialogs.cs` |
+| `UninstallPage.axaml.cs` | 1272 | **645** | **-49%** | `.Leftover.cs` `.Dialogs.cs` |
+| `PickNumberToolPage.axaml.cs` | 1229 | **558** | **-55%** | `.Draw.cs` `.Group.cs` |
+| `AnnounceLanService.cs` | 1178 | **541** | **-54%** | `.Discovery.cs` `.Inbound.cs` |
+| `WelcomePage.axaml.cs` | 1176 | **553** | **-53%** | `.Recommend.cs` `.QuickLinks.cs` |
+| `SubmitPage.axaml.cs` | 1157 | **419** | **-64%** | `.Downloads.cs` `.Import.cs` `.Submit.cs` `.Draft.cs` |
+| `TeachingActions.cs` | 1156 | **278** | **-76%** | `.SystemActions.cs` `.WindowUtils.cs` |
+| `FunctionPlotPage.axaml.cs` | 1130 | **510** | **-55%** | `.Drawing.cs` `.Analysis.cs` `.Keypad.cs` |
+| `PptTouch.cs` | 1116 | **379** | **-66%** | `.Discovery.cs` `.Hook.cs` |
+| `LeftoverResolver.cs` | 1107 | **415** | **-63%** | `.Grade.cs` `.Forbidden.cs` |
+| `LeftoverCleaner.cs` | 1097 | **262** | **-76%** | `.Core.cs` `.Registry.cs` `.Elevated.cs` |
+| `MarkdownToolPage.axaml.cs` | 1089 | **484** | **-56%** | `.Editing.cs` `.Layout.cs` `.Export.cs` |
+| `SnipOverlayWindow.axaml.cs` | 1080 | **418** | **-61%** | `.Selection.cs` `.Lens.cs` `.Commit.cs` |
 
-**合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **38 个职责清晰的 partial / 独立类型文件**；
-`MainWindow` / `ShellPage` / `SettingsPage` / `SessionEngine` / `NativeOverlayCard` / `App` / `PptResumeService`
-均已继续按职责拆分，单文件最大从 5042 行降到 2005 行。
+**合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **78 个职责清晰的 partial / 独立类型文件**；
+`MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `SessionEngine` / `NativeOverlayCard` / `App` / `PptResumeService` 等均已继续按职责拆分，
+单文件最大从 5042 行降到 **1854 行**。
 
 ### 为什么用 partial 而不是拆成独立类
 
@@ -170,7 +183,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | 部署 | `dist/win7/app` 已同步 |
 | 2026-12-14 iPhone 侧补拆 | `PptBridge` / `SeewoBridge` / `DeckRemap` / `SyncSettings` 已拆；已做括号与内容守恒静态校验 |
 | 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4 |
-| 2026-12-15 继续拆分 | `MainWindow` / `ShellPage` / `SettingsPage` / `NativeOverlayCard` / `App` / `PptResumeService` / `SessionEngine` 再拆出 13 个 partial；Windows CI run #10 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
+| 2026-12-15 继续拆分 | 共拆 `MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `NativeOverlayCard` / `App` / `PptResumeService` / `SessionEngine` / `ControlPanel` / `AppDataPage` / `UninstallPage` / `PickNumberToolPage` / `AnnounceLanService` / `WelcomePage` / `SubmitPage` / `TeachingActions` / `FunctionPlotPage` / `PptTouch` / `LeftoverResolver` / `LeftoverCleaner` / `MarkdownToolPage` / `SnipOverlayWindow` / `HubAiPage` 等，新增 40 个 partial；Windows CI run #15 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
 
 ## 六、还没做
 
