@@ -66,15 +66,19 @@ ClassSoftwareHub 桌面版 —— **Windows 7 移植版**（代号 `csh-win7`）
 
 ```
 src\                 移植版全部源码（Avalonia 工程）
+  App\               组合根（DI 容器装配）
+  Domain\            设置模型与设置存储接口
+  Tabs\              主界面标签页（Home / Software / Docs / HubAi / Sidebar 等）
+  Tools\             常用工具（Classroom / System / Shared 分组）
+  Global\            全局能力（Settings / Welcome / Tray / Screenshot 等）
+  Services\ Core\ Platform\ Shared\ SlideSync\  基础设施、平台调用与课件续页桥接
   Launcher\          便携版启动器（产物根目录那一个 exe）
-  Core\              外壳常量、版本号、更新通道等
-  Services\          更新、数据、站点桥接等
-  Pages\             各页面
-  Views\             各窗口
 Assets\              构建需要的图片 / 图标资源
 Web\                 站点外壳脚本
+WebTools\            内置网页工具资源
 installer\           Inno Setup 安装脚本
 tools\               打包与发版脚本
+docs\                审计、移植与差异记录
 .github\workflows\   构建 / 发版工作流
 ```
 

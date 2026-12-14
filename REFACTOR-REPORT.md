@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-preview` · 最后更新 2026-12-11
+> 分支 `refactor-preview` · 最后更新 2026-12-14
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -18,8 +18,10 @@
 | `ControlPanel.axaml.cs` | 1909 | **1547** | -19% | `.Settings.cs` |
 | `SidebarLibraryPage.axaml.cs` | 1624 | **706** | **-56%** | `.Drag.cs` |
 | `ShellPage.axaml.cs` | 1867 | **1796** | -4% | `.Caption.cs` |
+| `PptBridge.cs` | 1482 | **1038** | -30% | `.Discovery.cs`（套件发现 / 连接 / 启动 / 诊断） |
+| `SeewoBridge.cs` | 1536 | **783** | **-49%** | `.Discovery.cs`（端点发现 / 配置 / 进程检测）、`.Rpc.cs`（MCP 传输 / 响应解析） |
 
-**合计**：9 个文件从 24,048 行降到 15,616 行，拆出 **15 个职责清晰的 partial 文件**。
+**合计**：11 个文件从 27,066 行降到 17,437 行，拆出 **18 个职责清晰的 partial 文件**。
 单文件最大从 5042 行降到 3288 行。
 
 ### 为什么用 partial 而不是拆成独立类
@@ -161,13 +163,13 @@ PluginRegistry.RegisterTool(new ToolDef
 | 离屏自检 | 70/70 资源键 |
 | 隐藏桌面冒烟 | 136 行日志，0 异常 |
 | 部署 | `dist/win7/app` 已同步 |
+| 2026-12-14 iPhone 侧补拆 | `PptBridge` / `SeewoBridge` 已拆成 partial；已做括号与内容守恒静态校验，**尚未在 Windows 上编译/跑 SelfCheck** |
 
 ## 六、还没做
 
 | 项 | 规模 | 说明 |
 |---|---|---|
 | 空 catch 收口 | 690 处 / 3077 catch | 用户定的：与重写一起做 |
-| `SeewoBridge` / `PptBridge` | 1374 / 1373 行 | 希沃与 PPT COM 桥接，可拆 |
 | `DeckRemap` / `SyncSettings` | 1193 / 1202 行 | 课件续页内部 |
 | 命名空间对齐 | 全库 | `Tabs/Tools/Global` 下的类仍归旧 `Pages.*` 命名空间 |
 | 阶段 3 拆 AppSettings | 149 属性 | 已有往返测试兜底 |
