@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace ClassSoftwareHub.Desktop.SlideSync.Ui
+namespace ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 /// <summary>
 /// NativeOverlayCard 的**Win32 interop 与 GDI 绘图基础类型**：P/Invoke 声明、WNDCLASSEX/PAINTSTRUCT 等结构体，以及 GdiCanvas / Color32 / Rect32。

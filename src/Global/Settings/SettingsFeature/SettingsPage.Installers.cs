@@ -23,7 +23,7 @@ using ClassSoftwareHub.Desktop.Services.Updating;
 using ClassSoftwareHub.Desktop.Services;
 using FluentAvalonia.UI.Controls;
 
-namespace ClassSoftwareHub.Desktop.Pages
+namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
 /// SettingsPage 的**本地安装包管理**：扫描安装包目录、分页列表、本地安装与删除、通用分页渲染。

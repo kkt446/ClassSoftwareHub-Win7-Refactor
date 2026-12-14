@@ -24,7 +24,7 @@ using Microsoft.Win32;
 using AvaloniaDialog = FluentAvalonia.UI.Controls.ContentDialog;
 using Win32TrayIcon = ClassSoftwareHub.Desktop.Services.TrayIcon;
 
-namespace ClassSoftwareHub.Desktop
+namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
 /// MainWindow 的**更新检查与通知**：启动检查、发现新版本提示、下载完成/失败通知和托盘气泡。

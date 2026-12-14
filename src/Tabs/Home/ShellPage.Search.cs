@@ -17,7 +17,7 @@ using ClassSoftwareHub.Desktop.Data;
 using ClassSoftwareHub.Desktop.Platform;
 using FluentAvalonia.UI.Controls;
 
-namespace ClassSoftwareHub.Desktop.Pages
+namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
 /// ShellPage 的**全局搜索**：搜索框输入、结果弹层构建、键盘导航与跳转。

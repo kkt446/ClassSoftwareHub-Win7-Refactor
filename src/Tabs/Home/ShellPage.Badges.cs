@@ -17,7 +17,7 @@ using ClassSoftwareHub.Desktop.Data;
 using ClassSoftwareHub.Desktop.Platform;
 using FluentAvalonia.UI.Controls;
 
-namespace ClassSoftwareHub.Desktop.Pages
+namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
 /// ShellPage 的**导航项角标**：New / Beta 角标表、有效期计算、角标挂载与下载任务徽标。

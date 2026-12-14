@@ -23,7 +23,7 @@ using ClassSoftwareHub.Desktop.Services.Updating;
 using ClassSoftwareHub.Desktop.Services;
 using FluentAvalonia.UI.Controls;
 
-namespace ClassSoftwareHub.Desktop.Pages
+namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
 /// SettingsPage 的**自定义背景图设置**：图片选择/清除、模糊与压暗滑条、拉伸方式与浮动开关。

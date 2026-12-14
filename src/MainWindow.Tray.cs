@@ -24,7 +24,7 @@ using Microsoft.Win32;
 using AvaloniaDialog = FluentAvalonia.UI.Controls.ContentDialog;
 using Win32TrayIcon = ClassSoftwareHub.Desktop.Services.TrayIcon;
 
-namespace ClassSoftwareHub.Desktop
+namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
 /// MainWindow 的**托盘与窗口显隐**：托盘图标、最小化到托盘、托盘菜单、从托盘恢复。

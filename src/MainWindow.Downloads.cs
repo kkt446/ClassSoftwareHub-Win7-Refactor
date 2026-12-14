@@ -24,7 +24,7 @@ using Microsoft.Win32;
 using AvaloniaDialog = FluentAvalonia.UI.Controls.ContentDialog;
 using Win32TrayIcon = ClassSoftwareHub.Desktop.Services.TrayIcon;
 
-namespace ClassSoftwareHub.Desktop
+namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
 /// MainWindow 的**原生下载流程**：下载进度弹窗、下载完成提示、运行时缺失提示。
