@@ -287,7 +287,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
                         if (body.Length > MaxBodyBytes) body = body.Substring(0, MaxBodyBytes);
                         string mediaType = "";
-                        try { mediaType = resp.Content.Headers.ContentType?.MediaType ?? ""; } catch { }
+                        try { mediaType = resp.Content?.Headers.ContentType?.MediaType ?? ""; } catch { }
 
                         var result = new RpcResult
                         {

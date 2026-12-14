@@ -47,7 +47,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         // 放映窗口是普通窗口，不像我们的卡片那样带 TOPMOST：实测点完跳转后它老老实实全屏铺在
         // (0,0) 2560x1600，前台却还是浏览器 —— 老师会以为"点了没反应"。
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        static extern IntPtr FindWindowW(string lpClassName, string lpWindowName);
+        static extern IntPtr FindWindowW(string? lpClassName, string? lpWindowName);
         [DllImport("user32.dll")]
         static extern bool SetForegroundWindow(IntPtr hWnd);
 
@@ -124,7 +124,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             void Inverse(out IMoniker ppmk);
             void CommonPrefixWith(IMoniker pmkOther, out IMoniker ppmkPrefix);
             void RelativePathTo(IMoniker pmkOther, out IMoniker ppmkRelPath);
-            [PreserveSig] int GetDisplayName(IBindCtx pbc, IMoniker pmkToLeft, out IntPtr ppszDisplayName);
+            [PreserveSig] int GetDisplayName(IBindCtx? pbc, IMoniker? pmkToLeft, out IntPtr ppszDisplayName);
             // HRESULT 失败时 out 里是垃圾指针，交给 marshaler 翻译就是 0xc0000005，所以自己看。
             void ParseDisplayName(IBindCtx pbc, IMoniker pmkToLeft, [MarshalAs(UnmanagedType.LPWStr)] string pszDisplayName, out int pchEaten, out IMoniker ppmkOut);
             void IsSystemMoniker(out int pdwMksys);
@@ -223,16 +223,16 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// </summary>
         static readonly string[] SuiteWindowOwnerNames = { "POWERPNT", "wpp", "wps" };
 
-        public object Com { get; private set; }
+        public object? Com { get; private set; }
         public string ProgId { get; private set; }
         readonly string label;
 
         // 由自动化打开的演示文稿必须一直留着引用，否则 Office 会在垃圾回收时把它关掉。
-        object keepAlive;
+        object? keepAlive;
         // 同理：Run() 返回的放映窗口引用一被释放，放映就可能自己结束（现象是“刚开映两三秒就没了”）。
-        object keepAliveShow;
+        object? keepAliveShow;
 
-        PptBridge(object com, string progId, string label)
+        PptBridge(object? com, string progId, string label)
         {
             Com = com; ProgId = progId; this.label = label;
         }
@@ -241,10 +241,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 测试用注入点：测试进程自己创建了 PowerPoint 并持有 COM 引用时，可以不经过 ROT 直接使用它。
         /// 生产环境永远为 null —— 插件必须去附着老师正在用的那个实例。
         /// </summary>
-        public static PptBridge TestOverride;
+        public static PptBridge? TestOverride;
 
         /// <summary>测试用：把已有的 COM 对象包成 PptBridge。</summary>
-        public static PptBridge Wrap(object com, string progId, string label)
+        public static PptBridge Wrap(object? com, string progId, string label)
         {
             return new PptBridge(com, progId, label) { AttachMode = "test" };
         }
@@ -260,16 +260,16 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// server. Worth keeping apart, because on some machines the ROT walk returns
         /// nothing at all while COM itself works perfectly.
         /// </summary>
-        public string AttachMode { get; private set; }
+        public string AttachMode { get; private set; } = "";
 
 
         /// <summary>
         /// Pick the deck to watch. Prefers whatever is on screen right now, so the plugin keeps
         /// working when a teacher has two decks open or opens one before the other.
         /// </summary>
-        public object FindActivePresentation()
+        public object? FindActivePresentation()
         {
-            object best = null;
+            object? best = null;
             try
             {
                 var pres = P(Com, "Presentations");
@@ -332,7 +332,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         ///      PowerPoint 里明明开着的真课件会被算成"空白稿"（评分 2），插件就不再去找对的那个实例了。
         ///      （2026-10-15 实测：PowerPoint 那次评分确实是 2，改成从 app 上取才对。）
         /// </summary>
-        static bool HasFileBackedDeck(object app, object presos, int count)
+        static bool HasFileBackedDeck(object? app, object? presos, int count)
         {
             if (LooksLikePath(P(P(app, "ActivePresentation"), "FullName") as string)) return true;
             for (int i = 1; i <= count; i++)
@@ -349,7 +349,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 这种显示名 —— 那不是老师要讲的课件，卡片不该拿它当"有课件"（用户 2026-10-15 要求：
         /// 这种情况下应该显示"等待打开课件"）。
         /// </summary>
-        public static bool LooksLikePath(string s)
+        public static bool LooksLikePath(string? s)
         {
             if (string.IsNullOrEmpty(s)) return false;
             if (s.Length >= 3 && s[1] == ':') return true;          // C:\...
@@ -365,7 +365,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 不同 ProgID 甚至可能是不同实例），谁打开着课件就用谁；都没有课件时，退而求其次用一个活着的
         /// 实例（至少能读放映状态）。找不到任何活实例才返回 false。
         /// </summary>
-        static bool TryFindBestInstance(out object com, out string moniker, out string progId, out bool fromRot)
+        static bool TryFindBestInstance(out object? com, out string? moniker, out string? progId, out bool fromRot)
         {
             com = null; moniker = null; progId = null; fromRot = false;
             // 平台护栏：ROT（GetRunningObjectTable / moniker）是 Windows COM 的东西。
@@ -374,7 +374,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
             if (RotWalkEnabled)
             {
-    IBindCtx ctx = null; IRunningObjectTable rot = null; IEnumMoniker en = null;
+            IBindCtx? ctx = null; IRunningObjectTable? rot = null; IEnumMoniker? en = null;
                 try
                 {
                     if (CreateBindCtx(0, out ctx) != 0) return false;
@@ -388,7 +388,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     {
                         try
                         {
-                            string name = null;
+                            string? name = null;
                             name = MonikerName(monikers[0], ctx);
                             if (string.IsNullOrEmpty(name)) continue;
 
@@ -397,7 +397,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                                 if (name.IndexOf(pid, StringComparison.OrdinalIgnoreCase) >= 0) { interesting = true; break; }
                             if (!interesting) continue;
 
-                            object o = null;
+                            object? o = null;
                             try { rot.GetObject(monikers[0], out o); } catch { }
                             if (o == null) continue;
 
@@ -478,7 +478,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // RotWalkEnabled 关闭时只报状态、不碰 moniker（见 RotWalkEnabled 的注释）。
             if (!RotWalkEnabled) return "ROT walk disabled (RotWalkEnabled=false)";
             var sb = new StringBuilder();
-            IBindCtx ctx = null; IRunningObjectTable rot = null; IEnumMoniker en = null;
+            IBindCtx? ctx = null; IRunningObjectTable? rot = null; IEnumMoniker? en = null;
             try
             {
                 if (CreateBindCtx(0, out ctx) != 0) return "CreateBindCtx failed";
@@ -493,7 +493,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     try
                     {
                         i++;
-                        string name = null;
+                        string? name = null;
                         name = MonikerName(monikers[0], ctx);
                         // 只打名字，不对 moniker 调 rot.GetObject：DumpRot 是纯诊断，取 RCW 只会徒增引用 churn。
                         // （2026-10-24 崩溃栈顶虽是 GetObject，但真因是 IRunningObjectTable vtable 错位——
@@ -520,14 +520,14 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         // ------------------------------------------------------------------ late binding
 
-        internal static object P(object target, string name)
+        internal static object? P(object? target, string name)
         {
             if (target == null) return null;
             try { return target.GetType().InvokeMember(name, System.Reflection.BindingFlags.GetProperty, null, target, null); }
             catch { return null; }
         }
 
-        internal static object PIndex(object target, string name, object index)
+        internal static object? PIndex(object? target, string name, object? index)
         {
             if (target == null) return null;
             try
@@ -537,13 +537,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             catch { return null; }
         }
 
-        internal static int? AsInt(object v)
+        internal static int? AsInt(object? v)
         {
             if (v == null) return null;
             try { return Convert.ToInt32(v); } catch { return null; }
         }
 
-        static object Call(object target, string name, params object[] args)
+        static object? Call(object? target, string name, params object?[] args)
         {
             if (target == null) return null;
             try
@@ -554,9 +554,9 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         }
 
         /// <summary>Latest error from a COM call, for the diagnostics pane.</summary>
-        public string LastError { get; private set; }
+        public string? LastError { get; private set; }
 
-        object TryCall(object target, string name, params object[] args)
+        object? TryCall(object? target, string name, params object?[] args)
         {
             if (target == null) return null;
             try
@@ -580,7 +580,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 早先 GotoSlide 只用第一条路，于是跳页永远返回"拿不到放映视图对象"，而与此同时快照
         /// 却能把页码读得好好的（同一次放映、同一个 COM 对象）。两条路都试，并把成功的路线记下来。
         /// </summary>
-        object ResolveShowView(out string route)
+        object? ResolveShowView(out string route)
         {
             route = "";
             try
@@ -652,7 +652,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 // Current slide: try the documented Office member first, then the WPS-shaped
                 // alternatives. Which one answered is recorded so the log tells the truth
                 // instead of us guessing.
-                object pos = P(view, "CurrentShowPosition");
+                object? pos = P(view, "CurrentShowPosition");
                 string how = "View.CurrentShowPosition";
                 if (pos == null)
                 {
@@ -715,7 +715,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// edge case where the deck is open but the show has not started yet; they are not on
         /// the hot path.
         /// </summary>
-        public string OpenDeck(string path)
+        public string? OpenDeck(string path)
         {
             LastError = null;
             try
@@ -736,7 +736,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         }
 
         /// <summary>Start the slideshow for whatever presentation is active.</summary>
-        public string StartShow()
+        public string? StartShow()
         {
             LastError = null;
             try
@@ -781,18 +781,18 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             RaiseShowWindow();
             try
             {
-                System.Threading.Timer t = null;
+                System.Threading.Timer? t = null;
                 t = new System.Threading.Timer(_ =>
                 {
                     try { RaiseShowWindow(); } catch { }
-                    finally { try { t.Dispose(); } catch { } }
+                    finally { try { t?.Dispose(); } catch { } }
                 }, null, 800, System.Threading.Timeout.Infinite);
             }
             catch { }
         }
 
         /// <summary>Pick the deck the teacher means: the exact file first, then whatever is active.</summary>
-        public object FindPresentation(string path)
+        public object? FindPresentation(string? path)
         {
             try
             {
@@ -834,7 +834,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             catch { return 0; }
         }
 
-        object TrySet(object target, string name, object value)
+        object? TrySet(object? target, string name, object? value)
         {
             if (target == null) return null;
             try
@@ -877,7 +877,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             if (pres == null && !string.IsNullOrEmpty(filePath) && System.IO.File.Exists(filePath))
             {
                 // “拿不到 Presentations 集合”多半只是 Office 还没准备好，不要立刻判死刑。
-                string oerr = null;
+                string? oerr = null;
                 for (int attempt = 0; attempt < 3; attempt++)
                 {
                     oerr = OpenDeck(filePath);
@@ -937,7 +937,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 var view = P(w, "View");
                 if (view == null) return "拿不到放映视图";
                 TryCall(view, "Exit");
-                return LastError;
+                return LastError ?? "";
             }
             catch (Exception ex) { return ex.GetType().Name + " " + ex.Message; }
         }
@@ -1006,7 +1006,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 那个一起打死（之后跳页报 "RCW 已断开"）。keep 是被保留者，同一个对象就别动。
         /// </summary>
         /// <summary>安全取 moniker 显示名：HRESULT 失败返回空串，绝不把 out 里的垃圾指针交给 marshaler。</summary>
-        static string MonikerName(IMoniker mk, IBindCtx ctx)
+        static string MonikerName(IMoniker mk, IBindCtx? ctx)
         {
             IntPtr p = IntPtr.Zero;
             try
@@ -1026,7 +1026,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             try { if (Marshal.IsComObject(o)) Marshal.ReleaseComObject(o); } catch { }
         }
 
-        static void Release(ref object o)
+        static void Release(ref object? o)
         {
             // 平台护栏：非 Windows 上不存在 RCW，直接摘掉引用即可（不给 marshaler 机会抛）。
             if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:release"); o = null!; return; }

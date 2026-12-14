@@ -306,7 +306,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                 }
 
-                ToolDef tool = FindJumpTool();
+                ToolDef? tool = FindJumpTool();
                 if (tool == null) return "希沃白板没有提供跳页接口";
 
                 var args = BuildJumpArgs(tool, index, lastShellId);

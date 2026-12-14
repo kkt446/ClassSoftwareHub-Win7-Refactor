@@ -73,7 +73,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             var t = new AppTheme();
             try
             {
-                string path = FindSettingsFile(pluginConfigFolder);
+                string? path = FindSettingsFile(pluginConfigFolder);
                 if (path != null)
                 {
                     using (var doc = JsonDocument.Parse(File.ReadAllText(path)))

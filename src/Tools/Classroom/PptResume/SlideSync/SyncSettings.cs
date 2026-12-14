@@ -933,7 +933,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             Raise(name);
         }
 
-        void Raise(string name)
+        void Raise(string? name)
         {
             var h = PropertyChanged;
             if (h != null) h(this, new PropertyChangedEventArgs(name));

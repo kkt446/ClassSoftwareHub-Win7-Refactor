@@ -778,6 +778,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                               Color32 accent, Color32 muted)
         {
             var items = HistoryItems(st);
+            if (items == null) return;
             int total = selectedFile != null ? selectedFile.Total : HistoryTotal(st);
             string head = selectedFile != null && !string.IsNullOrEmpty(selectedFile.DisplayName)
                 ? selectedFile.DisplayName
@@ -1087,7 +1088,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             {
                 // 抬头 +（有得筛时的）筛选条 + 每页课件行（空台账也留一行「还没有记录」）
                 // + 科目标题行 +（多页时的）分页条 + 返回 + 下边距
-                var page = FilePageGroups(st);
+                var page = FilePageGroups(st!);
                 int rows = CardFileGroups.CountItems(page);
                 int pages = CardFileGroups.PageCount(FileItems(st).Count, FilePageSize(st));
                 return FilePanelHeight96(rows, page.Count, pages, HasFilterBar(st));

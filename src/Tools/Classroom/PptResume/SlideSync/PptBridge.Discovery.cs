@@ -9,12 +9,12 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class PptBridge
     {
-        public static PptBridge Connect()
+        public static PptBridge? Connect()
         {
             // 平台护栏（纵深防御）：非 Windows 上根本没有 COM，Type.GetTypeFromProgID /
             // GetActiveObject 都会抛。正常路径上 Plugin/SessionEngine 的闸门已经拦过了，
             // 这一层保证的是「就算有人绕过闸门直接调 Connect，也只拿到 null、不抛」。
-            if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:connect"); return null!; }
+            if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:connect"); return null; }
 
             if (TestOverride != null) return TestOverride;
             // 1) Preferred: walk the ROT and, if that fails, ask GetActiveObject for every ProgID.
@@ -23,14 +23,14 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             //    deck open (see ScoreInstance): on 2026-10-15 the teacher double-clicked a file,
             //    WPS opened a *new* instance, and "the first instance that answered" was an empty
             //    shell -- so the card never appeared and the teacher saw nothing at all.
-            object com;
-            string moniker;
-            string progId;
+            object? com;
+            string? moniker;
+            string? progId;
             bool fromRot;
             if (TryFindBestInstance(out com, out moniker, out progId, out fromRot))
             {
                 string label = fromRot ? ClassifyLabel(moniker) : ClassifyLabel(progId) + " (GetActiveObject)";
-                return new PptBridge(com, fromRot ? moniker : progId, label) { AttachMode = fromRot ? "rot" : "live" };
+                return new PptBridge(com, (fromRot ? moniker : progId) ?? "", label) { AttachMode = fromRot ? "rot" : "live" };
             }
 
             // 2) Nothing. Deliberately *not* Activator.CreateInstance: that call succeeds by
@@ -392,12 +392,12 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 与 <see cref="Connect"/> 的克制是两回事——Connect 是后台轮询，不能凭空启动一个老师
         /// 根本没要的程序；这里是用户自己按下去的按钮，拉不起来才是 bug。
         /// </summary>
-        public static PptBridge Launch(string filePath)
+        public static PptBridge? Launch(string filePath)
         {
             // 平台护栏：Launch 会 Type.GetTypeFromProgID + Activator.CreateInstance（COM），
             // 非 Windows 上直接放弃 —— 返回 null，调用方（SessionEngine.DoJump）本来就有
             // 「打不开 PowerPoint」的分支，不会抛。
-            if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:launch"); return null!; }
+            if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:launch"); return null; }
 
             if (TestOverride != null) return TestOverride;
 

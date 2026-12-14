@@ -739,7 +739,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                             // 药丸进度条按科目着色（2026-10-25 用户第 9 条「每科改颜色」）：
                             // 当前课件的科目在设置表里对得上就用那一科的颜色，对不上（或没配）还是主题强调色。
                             var barColor = accent;
-                            int[] subjectAccent = PillBarAccent(look, st);
+                            int[]? subjectAccent = PillBarAccent(look, st);
                             if (subjectAccent != null)
                             {
                                 barColor = Color32.FromArgb(255, (byte)subjectAccent[0],
