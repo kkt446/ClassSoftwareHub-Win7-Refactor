@@ -259,7 +259,7 @@ public sealed partial class EncodingToolPage : PageBase
         try
         {
             // 原版经 DataView.GetStorageItemsAsync() 取文件 → Avalonia 直接给文件名列表
-            var path = e.Data?.GetFileNames()?.FirstOrDefault();
+            var path = e.Data?.GetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => !string.IsNullOrEmpty(p));
             if (path is not null) await LoadFileAsync(path);
         }
         catch (Exception ex)

@@ -74,7 +74,7 @@ public sealed partial class ImageColorWindow : Window
     /// <summary>
     /// 摊开这扇窗；已经开着就调到前面（不重建、不丢已经取好的配色）。
     /// </summary>
-    public static void Show()
+    public static new void Show()
     {
         try
         {

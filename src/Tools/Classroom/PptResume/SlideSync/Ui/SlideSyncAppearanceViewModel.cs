@@ -26,7 +26,7 @@ public sealed class SlideSyncAppearanceViewModel : INotifyPropertyChanged, IDisp
         _settings.PropertyChanged += OnSettingsChanged;
     }
 
-    public event PropertyChangedEventHandler PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>退订设置变更。控制面板关窗时必须调用，否则每开一次面板就漏一个订阅。</summary>
     public void Dispose()
@@ -38,7 +38,7 @@ public sealed class SlideSyncAppearanceViewModel : INotifyPropertyChanged, IDisp
 
     bool _disposed;
 
-    void OnSettingsChanged(object sender, PropertyChangedEventArgs e)
+    void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (_disposed) return;
         Refresh();

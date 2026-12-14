@@ -398,8 +398,8 @@ public sealed partial class AutoShutdownPage : PageBase
             delaySection.IsVisible = radioShutdown.IsChecked == true;
 
         // ⚠️ 事件必须在控件都建好之后再挂 —— 初始化 IsChecked 时 Checked 就会触发一次
-        radioShutdown.Checked += (_, _) => SyncDelayVisibility();
-        radioSlide.Checked += (_, _) => SyncDelayVisibility();
+        radioShutdown.IsCheckedChanged += (_, _) => SyncDelayVisibility();
+        radioSlide.IsCheckedChanged += (_, _) => SyncDelayVisibility();
         SyncDelayVisibility();
 
         // 内容宽 380：时间行 = 120 + 8 +「时」+ 8 + 120 + 8 +「分」≈ 300，380 留了余量

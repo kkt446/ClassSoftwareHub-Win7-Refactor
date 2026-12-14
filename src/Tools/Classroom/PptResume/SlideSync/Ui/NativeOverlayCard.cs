@@ -1542,7 +1542,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             hideTimer.Change(TimeSpan.FromSeconds(autoHideSeconds), Timeout.InfiniteTimeSpan);
         }
 
-        void OnHideTimer(object _)
+        void OnHideTimer(object? _)
         {
             try
             {
@@ -1571,7 +1571,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         /// "我开 PPT 卡片没出来，重开一次有时又好了"。靠这条心跳，丢消息最多晚一秒。
         /// 状态一致时这里什么也不做，不产生任何窗口操作。
         /// </summary>
-        void OnConsistencyCheck(object _)
+        void OnConsistencyCheck(object? _)
         {
             try
             {

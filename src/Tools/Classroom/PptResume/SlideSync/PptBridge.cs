@@ -148,7 +148,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 课件却附着不上，卡片永远停在 "PowerPoint / 正在识别课件…"。必须靠 ROT 枚举择优附着。
         /// 万一某台机器仍崩，可临时改回 false 退守 GetActiveObject（但会重现 issue #1）。
         /// </summary>
-        const bool RotWalkEnabled = true;
+        static readonly bool RotWalkEnabled = true;
         static readonly string[] LiveProgIds = { "PowerPoint.Application", "Kwpp.Application", "WPP.Application", "wpp.Application" };
 
         /// <summary>

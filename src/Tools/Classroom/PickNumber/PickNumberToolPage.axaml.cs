@@ -93,8 +93,7 @@ public sealed partial class PickNumberToolPage : PageBase
         FromBox.ValueChanged += (_, _) => OnSettingChanged();
         ToBox.ValueChanged += (_, _) => OnSettingChanged();
         CountBox.ValueChanged += (_, _) => OnSettingChanged();
-        NoRepeatBox.Checked += (_, _) => OnSettingChanged();
-        NoRepeatBox.Unchecked += (_, _) => OnSettingChanged();
+        NoRepeatBox.IsCheckedChanged += (_, _) => OnSettingChanged();
 
         _ready = true;
         SyncPoolMode();

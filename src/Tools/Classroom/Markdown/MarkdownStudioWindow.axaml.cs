@@ -87,7 +87,7 @@ public sealed partial class MarkdownStudioWindow : Window
         Configure();
     }
 
-    public static void Show() => ShowCore(null, null);
+    public static new void Show() => ShowCore(null, null);
 
     public static void Show(string? text, string? path = null) => ShowCore(text, path);
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -89,12 +90,9 @@ public sealed partial class ClockToolPage : PageBase
         FontBox.SelectionChanged += (_, _) => { if (_ready) { _settings.FontFamily = ClockRender.FontFamilies[Math.Max(0, FontBox.SelectedIndex)]; Apply(); } };
         VeilSlider.ValueChanged += (_, _) => { if (_ready) { _settings.VeilStrength = VeilSlider.Value; Apply(); } };
         ScaleSlider.ValueChanged += (_, _) => { if (_ready) { _settings.Scale = ScaleSlider.Value; Apply(); } };
-        ShowSecondsBox.Checked += (_, _) => { if (_ready) { _settings.ShowSeconds = true; Apply(); } };
-        ShowSecondsBox.Unchecked += (_, _) => { if (_ready) { _settings.ShowSeconds = false; Apply(); } };
-        ShowDateBox.Checked += (_, _) => { if (_ready) { _settings.ShowDate = true; Apply(); } };
-        ShowDateBox.Unchecked += (_, _) => { if (_ready) { _settings.ShowDate = false; Apply(); } };
-        Hour12Box.Checked += (_, _) => { if (_ready) { _settings.Hour12 = true; Apply(); } };
-        Hour12Box.Unchecked += (_, _) => { if (_ready) { _settings.Hour12 = false; Apply(); } };
+        ShowSecondsBox.IsCheckedChanged += (_, _) => { if (_ready) { _settings.ShowSeconds = ShowSecondsBox.IsChecked == true; Apply(); } };
+        ShowDateBox.IsCheckedChanged += (_, _) => { if (_ready) { _settings.ShowDate = ShowDateBox.IsChecked == true; Apply(); } };
+        Hour12Box.IsCheckedChanged += (_, _) => { if (_ready) { _settings.Hour12 = Hour12Box.IsChecked == true; Apply(); } };
 
         // 原版 DispatcherQueue.CreateTimer() + IsRepeating=true；
         // Avalonia 的 DispatcherTimer 天生就是重复计时，没有 IsRepeating 这个属性（语义一致）
@@ -335,7 +333,7 @@ public sealed partial class ClockToolPage : PageBase
         DropHint.IsVisible = false;
         try
         {
-            var path = e.Data?.GetFileNames()?.FirstOrDefault();
+            var path = e.Data?.GetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => !string.IsNullOrEmpty(p));
             if (path is not null) SetBackground(path);
         }
         catch (Exception ex)

@@ -849,7 +849,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 subjectColors.Add(new SubjectColor { Subject = DefaultColorSubjects[i], Color = DefaultColorHexes[i] });
         }
 
-        void OnSubjectColorsChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        void OnSubjectColorsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null) foreach (SubjectColor c in e.NewItems) HookColor(c, true);
             if (e.OldItems != null) foreach (SubjectColor c in e.OldItems) HookColor(c, false);
@@ -863,13 +863,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             else c.PropertyChanged -= OnColorChanged;
         }
 
-        void OnColorChanged(object sender, PropertyChangedEventArgs e)
+        void OnColorChanged(object? sender, PropertyChangedEventArgs e)
         {
             // 某一行改了科目名或颜色：也算"设置变了"，宿主会重算外观（卡片当场换色）并落盘。
             Raise(nameof(SubjectColors));
         }
 
-        void OnFoldersChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        void OnFoldersChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null) foreach (SubjectFolder f in e.NewItems) Hook(f, true);
             if (e.OldItems != null) foreach (SubjectFolder f in e.OldItems) Hook(f, false);
@@ -883,7 +883,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             else f.PropertyChanged -= OnFolderChanged;
         }
 
-        void OnFolderChanged(object sender, PropertyChangedEventArgs e)
+        void OnFolderChanged(object? sender, PropertyChangedEventArgs e)
         {
             // 某一行改了科目名或路径：也算"设置变了"，让宿主把配置存下来。
             Raise(nameof(SubjectFolders));
@@ -924,7 +924,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         static int Clamp(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         void Set<T>(ref T field, T value, [CallerMemberName] string name = null)
         {

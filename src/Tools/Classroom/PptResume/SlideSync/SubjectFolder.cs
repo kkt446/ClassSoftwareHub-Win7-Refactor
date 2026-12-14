@@ -69,7 +69,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         [JsonIgnore]
         public bool UseTextBox { get { return !useDropdown; } }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         void Set(ref string field, string value, [CallerMemberName] string name = null)
         {
@@ -149,7 +149,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         [JsonIgnore]
         public bool UseTextBox { get { return !useDropdown; } }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         void Set(ref string field, string value, [CallerMemberName] string name = null)
         {

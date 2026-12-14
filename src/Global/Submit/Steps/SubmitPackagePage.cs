@@ -354,7 +354,7 @@ public sealed partial class SubmitPackagePage : UserControl, ISubmitStep
         stack.Children.Add(new TextBlock { Text = label, FontSize = 12.5, Opacity = 0.75 });
 
         var box = new TextBox { Watermark = placeholder, Text = get() };
-        TextBoxBinding.Bind(_bindings, box, set);
+        TextBoxBinding.Bind(_bindings, box, v => set(v ?? ""));
 
         stack.Children.Add(box);
         return stack;

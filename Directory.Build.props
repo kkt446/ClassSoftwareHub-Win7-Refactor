@@ -27,6 +27,12 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!--
+      AVLN3001：顶层窗口刻意使用静态 Show() 工厂 + 私有构造，XAML 编译器的“没有公开构造函数”警告属于预期设计。
+      NETSDK1138 / NETSDK1201：Win7 移植版被 .NET 6 支持周期硬约束（.NET 6 是有 Win7 支持的最后版本）；
+      RID 发布由发布脚本显式处理，这两条 SDK 提示不是代码缺陷。统一在构建基线里抑制并保留说明。
+    -->
+    <NoWarn>$(NoWarn);AVLN3001;NETSDK1138;NETSDK1201</NoWarn>
   </PropertyGroup>
 
 </Project>

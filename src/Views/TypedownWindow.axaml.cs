@@ -68,7 +68,7 @@ public sealed partial class TypedownWindow : Window
     }
 
     /// <summary>不带内容：开一个空白窗口。</summary>
-    public static void Show() => ShowCore(null, null);
+    public static new void Show() => ShowCore(null, null);
 
     /// <summary>带内容：从旧编辑器或右键菜单过来，把当前文本接住。</summary>
     public static void Show(string? text, string? path = null) => ShowCore(text, path);

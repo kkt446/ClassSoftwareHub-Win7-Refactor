@@ -201,7 +201,7 @@ public sealed partial class ImageColorToolPage : PageBase
         DropFrameAccent.IsVisible = false;
         try
         {
-            var path = e.Data?.GetFileNames()?.FirstOrDefault();
+            var path = e.Data?.GetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => !string.IsNullOrEmpty(p));
             if (path is not null)
                 await LoadAsync(path);
         }
