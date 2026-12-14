@@ -92,7 +92,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             var list = new List<McpConfig>();
             try
             {
-                string appData = Environment.GetEnvironmentVariable("APPDATA");
+                string? appData = Environment.GetEnvironmentVariable("APPDATA");
                 if (string.IsNullOrEmpty(appData))
                     appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
                 if (string.IsNullOrEmpty(appData)) return list;
@@ -184,8 +184,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             raw = raw.Trim();
             if (raw.IndexOf("://", StringComparison.Ordinal) < 0) raw = "http://" + raw;
 
-            Uri uri;
-            if (!Uri.TryCreate(raw, UriKind.Absolute, out uri)) return "";
+            Uri? uri;
+            if (!Uri.TryCreate(raw, UriKind.Absolute, out uri) || uri == null) return "";
             if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return "";
             if (!uri.IsLoopback) return "";   // never talk to a remote "MCP" server
 

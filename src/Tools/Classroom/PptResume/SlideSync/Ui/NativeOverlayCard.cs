@@ -271,8 +271,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         bool autoShow = true;
         int autoHideSeconds = 15;
         DateTime lastActivity = DateTime.UtcNow;
-        Timer hideTimer;
-        Timer consistencyTimer;
+        Timer? hideTimer;
+        Timer? consistencyTimer;
 
         public NativeOverlayCard()
         {
@@ -405,7 +405,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         // 卡片就永远停在旧状态（2026-10-17 老师报"开 WPS 卡片出不来"）——每秒的自检心跳拿它兜底。
         int appliedHash = int.MinValue;
         // 状态变化的日志出口（由插件服务接到台账 app.log）：卡片该出现却没出现时只看日志。
-        public Action<string> Log;
+        public Action<string>? Log;
         // 浮层线程走到哪一步了（诊断用）：卡片线程一旦死在半路，窗口会留在屏幕上但什么都不画。
         volatile string stage = "new";
 
@@ -752,13 +752,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         }
 
         /// <summary>面板二显示哪份文件的历史：从文件夹进来的用被点的那份，否则用卡片的当前课件。</summary>
-        List<CardHistoryItem> HistoryItems(CardState st)
+        List<CardHistoryItem>? HistoryItems(CardState? st)
         {
             if (historyPanel && selectedFile != null && selectedFile.History != null) return selectedFile.History;
             return st == null ? null : st.History;
         }
 
-        int HistoryRows(CardState st)
+        int HistoryRows(CardState? st)
         {
             var rows = HistoryItems(st);
             return rows == null ? 0 : Math.Min(rows.Count, MaxHistoryRows);

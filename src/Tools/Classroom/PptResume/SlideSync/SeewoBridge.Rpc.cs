@@ -136,7 +136,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         if (item.ValueKind != JsonValueKind.Object) continue;
                         JsonElement nameEl;
                         if (!item.TryGetProperty("name", out nameEl) || nameEl.ValueKind != JsonValueKind.String) continue;
-                        string name = nameEl.GetString();
+                        string? name = nameEl.GetString();
                         if (string.IsNullOrEmpty(name)) continue;
 
                         string schema = "";
@@ -191,7 +191,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             }
         }
 
-        RpcResult CallRpc(string method, object prms, bool allowReinit)
+        RpcResult CallRpc(string method, object? prms, bool allowReinit)
         {
             var payload = new Dictionary<string, object>
             {
@@ -226,7 +226,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         {
             if (disposedFlag) return RpcResult.Fail(true, "client disposed");
 
-            HttpRequestMessage req = null;
+            HttpRequestMessage? req = null;
             try
             {
                 req = new HttpRequestMessage(HttpMethod.Post, url);
@@ -263,8 +263,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     {
                         int status = (int)resp.StatusCode;
                         string sess = "";
-                        IEnumerable<string> vals;
-                        if (resp.Headers.TryGetValues("Mcp-Session-Id", out vals))
+                        IEnumerable<string>? vals;
+                        if (resp.Headers.TryGetValues("Mcp-Session-Id", out vals) && vals != null)
                         {
                             foreach (var v in vals) { sess = v; break; }
                         }
@@ -287,7 +287,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
                         if (body.Length > MaxBodyBytes) body = body.Substring(0, MaxBodyBytes);
                         string mediaType = "";
-                        try { mediaType = resp.Content.Headers.ContentType.MediaType ?? ""; } catch { }
+                        try { mediaType = resp.Content.Headers.ContentType?.MediaType ?? ""; } catch { }
 
                         var result = new RpcResult
                         {
@@ -396,7 +396,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 string msg = "";
                 JsonElement m;
                 if (err.ValueKind == JsonValueKind.Object && err.TryGetProperty("message", out m)
-                    && m.ValueKind == JsonValueKind.String) msg = m.GetString();
+                    && m.ValueKind == JsonValueKind.String) msg = m.GetString() ?? "";
                 if (string.IsNullOrEmpty(msg)) msg = err.GetRawText();
                 error = "rpc error: " + Short(msg);
                 return false;
@@ -477,7 +477,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if (name.Equals("coursewareName", StringComparison.OrdinalIgnoreCase)
                     || name.Equals("coursewareTitle", StringComparison.OrdinalIgnoreCase))
                 {
-                    string s = Clean(value.GetString());
+                    string s = Clean(value.GetString() ?? "");
                     if (s.Length > 0 && first.Length == 0) first = s;
                 }
             }, 0);

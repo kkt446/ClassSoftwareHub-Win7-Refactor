@@ -98,7 +98,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 一页没翻的那条既不是"一页的耗时"、也没有分母，算进来只会把每页耗时拉低。
         /// 一条可用记录都没有时返回 -1（调用方据此决定要不要退回全台账）。
         /// </summary>
-        public static double Average(IList<SessionRecord> records)
+        public static double Average(IList<SessionRecord>? records)
         {
             if (records == null) return -1;
             double seconds = 0;

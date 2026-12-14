@@ -119,7 +119,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 从数据目录向上找软件的 settings.json。数据目录是
         /// <c>%LOCALAPPDATA%\ClassSoftwareHub\slidesync</c>，settings.json 在它上一级。
         /// </summary>
-        static string FindSettingsFile(string start)
+        static string? FindSettingsFile(string start)
         {
             try
             {
@@ -174,7 +174,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             return "";
         }
 
-        static string SafeParent(string dir)
+        static string? SafeParent(string dir)
         {
             try { var p = Directory.GetParent(dir); return p == null ? null : p.FullName; }
             catch { return null; }
@@ -196,7 +196,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             JsonElement v;
             if (e.TryGetProperty(name, out v) && v.ValueKind == JsonValueKind.String)
             {
-                string s = v.GetString();
+                string? s = v.GetString();
                 if (!string.IsNullOrWhiteSpace(s)) return s.Trim();
             }
             return fallback;
@@ -332,7 +332,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             r = g = b = 0;
             if (string.IsNullOrWhiteSpace(subject) || SubjectColors == null || SubjectColors.Count == 0) return false;
             string want = subject.Trim();
-            SubjectColorPair exact = null, loose = null;
+            SubjectColorPair? exact = null, loose = null;
             for (int i = 0; i < SubjectColors.Count; i++)
             {
                 SubjectColorPair c = SubjectColors[i];
@@ -344,7 +344,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 }
                 if (loose == null && SyncSettings.SubjectNamesOverlap(want, c.Subject)) loose = c;
             }
-            SubjectColorPair hit = exact != null ? exact : loose;
+            SubjectColorPair? hit = exact != null ? exact : loose;
             if (hit == null) return false;
             r = hit.R; g = hit.G; b = hit.B;
             return true;
@@ -364,7 +364,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 ClickToJump, FollowsTheme, TabLength, ShowPillPageNumbers, SubjectColors == null ? 0 : SubjectColors.Count);
         }
 
-        public static CardAppearance Resolve(SyncSettings s, AppTheme? theme)
+        public static CardAppearance Resolve(SyncSettings? s, AppTheme? theme)
         {
             var a = new CardAppearance();
             if (s == null) s = new SyncSettings();

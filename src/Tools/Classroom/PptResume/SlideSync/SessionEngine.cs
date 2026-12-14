@@ -184,11 +184,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         // 出现「该刷的没刷」，displayed 也可能被另一线程改成半截状态。
         readonly object pushGate = new object();
 
-        Thread thread;
+        Thread? thread;
         volatile bool stop;
-        PptBridge bridge;
+        PptBridge? bridge;
         readonly SeewoBridge seewo;
-        PptSnapshot last;
+        PptSnapshot last = new PptSnapshot();
         DateTime lastAttachTry = DateTime.MinValue;
         DateTime lastVerify = DateTime.MinValue;
         int lastPushHash = -1;
@@ -203,7 +203,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         bool showing;
         bool deckOpen;    // 演示软件里此刻真的开着课件（不是台账里的历史文件名）
         bool usingSeewo;  // 当前这堂会话是从希沃 MCP 起的（不是 COM）
-        string lastSeewoTitle;   // 希沃停止放映后仍保留课件名，用来收尾/显示
+        string lastSeewoTitle = "";   // 希沃停止放映后仍保留课件名，用来收尾/显示
         string lastSeewoDiag = "";
         public string LastSeewoError { get; private set; } = "";
         int highest;      // 这节课翻到过的最远一页，只用于日志
@@ -242,7 +242,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         DateTime startAt;
         SessionRecord? current;
-        string currentFp;
+        string currentFp = "";
         DateTime? pendingEnd;
         int pendingEndSlide;
         int jumpPending;   // 1 = 卡片上有人点了跳页，等工作线程去执行
@@ -266,13 +266,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         // 「卡片此刻展示的那条记录」：BuildState 写、DoJump 读。
         // 跳页必须落在老师点的那一刻看到的那一页上，而不能在执行时重新查一遍
         // （2026-10-18 日志：卡片上是希沃第 8 页，点下去跳了 WPS 第 6 页）。
-        SessionRecord displayed;
+        SessionRecord? displayed;
         // displayed 那条记录是否「已讲完」：DoJump 据此把跳转目标改成第 1 页（从头开始）。
         bool displayedFinished;
         // 权限不一致说明（issue #1 残留 + 用户第 4 条）：COM 接不上且检测到管理员/普通权限分裂时非空。
         string blockedNotice = "";
         // 刚结束的那节课：多套件并存时用它压过另一台引擎留下的旧会话。
-        SessionRecord recentEnded;
+        SessionRecord? recentEnded;
         DateTime recentEndedAt = DateTime.MinValue;
         // 刚讲完的两分钟内，卡片优先展示那一节课，不让别的套件的旧记录抢走（见 PickRecord）。
         const int RecentSessionSeconds = 120;
@@ -289,10 +289,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         }
 
         /// <summary>Raised whenever the card's contents change. Fires off the UI thread.</summary>
-        public event Action<CardState> StateChanged;
+        public event Action<CardState> StateChanged = delegate { };
 
         /// <summary>Raised once the worker thread is up, for startup logging.</summary>
-        public event Action Started;
+        public event Action Started = delegate { };
 
         /// <summary>
         /// Supplies the current subject / lesson name for the session being recorded. Set by
@@ -304,7 +304,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 的科目分组也就永远只剩「未标注科目」一类。现在换成一次给出全部课表读数的
         /// <see cref="LessonTag"/>，第几节、周几也跟着一起记进台账。
         /// </summary>
-        public Func<LessonTag> LessonContext { get; set; }
+        public Func<LessonTag>? LessonContext { get; set; }
 
         // 诊断日志默认关：开着一节课能写几万行，日志文件会被冲爆（老师的机器不是开发机）。
         // 需要排查时在设置页里打开。
@@ -466,7 +466,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if ((DateTime.UtcNow - lastAttachTry).TotalSeconds >= 1.2)
                 {
                     lastAttachTry = DateTime.UtcNow;
-                    PptBridge b = null;
+                    PptBridge? b = null;
                     var swAttach = System.Diagnostics.Stopwatch.StartNew();
                     try { b = PptBridge.Connect(); }
                     catch (Exception ex) { if (Diag) ledger.Log("attach threw: " + ex.GetType().Name + " " + ex.Message); }
@@ -749,7 +749,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 跳到「某份文件」的某一页（卡片文件夹面板里的跨文件历史）。
         /// 保留 <see cref="RequestJumpTo(int)"/> 的旧行为：filePath 为空 = 用卡片此刻展示的那份。
         /// </summary>
-        public void RequestJumpTo(string filePath, int slide)
+        public void RequestJumpTo(string? filePath, int slide)
         {
             string file = CardFileList.Normalize(filePath);
             // 旧重载允许传 0（表示“用台账里的结束页”）；但跨文件跳页如果没有页码就没有意义，
@@ -818,7 +818,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// </summary>
         void TryJumpPendingOpen()
         {
-            string want = Interlocked.CompareExchange(ref openJumpFile, null, null);
+            string? want = Interlocked.CompareExchange(ref openJumpFile, null, null);
             if (want == null) return;
             if (DateTime.UtcNow > openJumpUntil)
             {
@@ -859,7 +859,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 又重查一次（还多一个 ledger.Newest() 兜底），于是出现“卡片显示希沃第 8 页，
         /// 点下去跳了 WPS 第 6 页”（2026-10-18 用户实测）。
         /// </summary>
-        SessionRecord PickRecord(out string histKey, out bool recent)
+        SessionRecord? PickRecord(out string histKey, out bool recent)
         {
             recent = false;
             histKey = CurrentKey();
@@ -1115,7 +1115,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 double deckSeconds = PagePace.Average(deck);
                 // 全台账的平均值只有「这份课件没数据」时才用得上；真要用就得扫全库，
                 // 所以只在那种时候扫（一节课只发生一次：记录数变了才重算）。
-                List<SessionRecord> all = null;
+                List<SessionRecord>? all = null;
                 if (deckSeconds <= 0 && byFile != null)
                 {
                     all = new List<SessionRecord>(total > 0 ? total : 8);

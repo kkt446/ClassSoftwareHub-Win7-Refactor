@@ -11,23 +11,23 @@ namespace ClassSoftwareHub.Desktop.SlideSync
     /// <summary>One recorded slideshow session -- one lesson's progress through one deck.</summary>
     public sealed class SessionRecord
     {
-        public string FilePath { get; set; }         // original path as reported by the suite
-        public string StartedAt { get; set; }        // local time, ISO-ish
-        public string EndedAt { get; set; }
+        public string FilePath { get; set; } = "";   // original path as reported by the suite
+        public string StartedAt { get; set; } = "";  // local time, ISO-ish
+        public string EndedAt { get; set; } = "";
         public int StartSlide { get; set; }
         public int EndSlide { get; set; }
         public int SlideCount { get; set; }
-        public string Fingerprint { get; set; }      // changes when the deck is edited
+        public string Fingerprint { get; set; } = ""; // changes when the deck is edited
         public int Seconds { get; set; }
-        public string Subject { get; set; }          // the ClassIsland subject, when we know it
-        public string LessonName { get; set; }       // the time point's name, when we know it
+        public string Subject { get; set; } = "";    // the ClassIsland subject, when we know it
+        public string LessonName { get; set; } = ""; // the time point's name, when we know it
 
         // 2026-10-24 功能3：历史里要能看出"是哪一节课记的"，所以把课表读数一起存下来。
         // 老台账里没有这三个字段，System.Text.Json 读不到就留默认值（0 / null），
         // 不能让 Load() 因此进 catch —— 那会把整本台账改名成 .corrupt 再清空。
         public int Weekday { get; set; }             // 1 = 周一 … 7 = 周日，0 = 不知道（老记录）
         public int Period { get; set; }              // 当天第几节（1 起），0 = 数不出来（课间/没排课）
-        public string PeriodName { get; set; }       // 时段的自己的名字（课间名/午休…），没有就是空
+        public string PeriodName { get; set; } = ""; // 时段的自己的名字（课间名/午休…），没有就是空
     }
 
     /// <summary>
@@ -274,7 +274,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (bare == "\\") bare = "";
                 }
                 string bestKey = k;
-                List<SessionRecord> best = null;
+                List<SessionRecord>? best = null;
                 foreach (var kv in byFile)
                 {
                     bool hit = kv.Key.EndsWith(suffix, StringComparison.Ordinal) ||
@@ -295,13 +295,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             }
         }
 
-        public SessionRecord Last(string path)
+        public SessionRecord? Last(string path)
         {
             lock (Sync)
             {
                 var k = Bucket(path);
                 if (k.Length == 0) return null;
-                List<SessionRecord> list;
+                List<SessionRecord>? list;
                 if (!byFile.TryGetValue(k, out list) || list == null || list.Count == 0) return null;
                 return list[list.Count - 1];
             }
@@ -319,7 +319,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             {
                 var k = Bucket(filePath);
                 if (k.Length == 0 || max <= 0) return result;
-                List<SessionRecord> list;
+                List<SessionRecord>? list;
                 if (!byFile.TryGetValue(k, out list) || list == null) return result;
 
                 // 跳到一条坏记录（没有结束页）比不跳更糟，先剔掉。
@@ -348,7 +348,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             {
                 var k = Bucket(filePath);
                 if (k.Length == 0) return 0;
-                List<SessionRecord> list;
+                List<SessionRecord>? list;
                 if (!byFile.TryGetValue(k, out list) || list == null) return 0;
                 int n = 0;
                 for (int i = 0; i < list.Count; i++) if (list[i] != null) n++;
@@ -361,9 +361,9 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// started (or the show has already ended) and there is no current file to look up by —
         /// the teacher still expects to see where they left off.
         /// </summary>
-        public SessionRecord Newest()
+        public SessionRecord? Newest()
         {
-            SessionRecord best = null;
+            SessionRecord? best = null;
             lock (Sync)
             {
                 foreach (var kv in byFile)
@@ -386,11 +386,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 2026-10-17 加：WPS 打开文件的头十几秒 COM 不回话，用标题里的名字就能立刻把卡片点亮。
         /// 同名不同目录时取最近用过的那份（老师刚打开的多半就是它）。
         /// </summary>
-        public SessionRecord FindByName(string fileName)
+        public SessionRecord? FindByName(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
             string want = fileName.Trim();
-            SessionRecord best = null;
+            SessionRecord? best = null;
             lock (Sync)
             {
                 foreach (var kv in byFile)
@@ -507,7 +507,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 // 历史才不会被拆成"升级前 8 条 + 升级后 N 条"两半。
                 var k = Bucket(r.FilePath);
                 if (k.Length == 0) return;
-                List<SessionRecord> list;
+                List<SessionRecord>? list;
                 if (!byFile.TryGetValue(k, out list) || list == null)
                 {
                     list = new List<SessionRecord>();
@@ -539,10 +539,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 string newKey = Key(newPath);
                 if (oldKey.Length == 0 || newKey.Length == 0 || oldKey == newKey) return false;
 
-                List<SessionRecord> moving;
+                List<SessionRecord>? moving;
                 if (!byFile.TryGetValue(oldKey, out moving) || moving == null || moving.Count == 0) return false;
 
-                List<SessionRecord> dest;
+                List<SessionRecord>? dest;
                 if (byFile.TryGetValue(newKey, out dest) && dest != null)
                 {
                     dest.AddRange(moving);
@@ -666,7 +666,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         nameCount[n] = c + 1;
                     }
 
-                    Dictionary<string, List<SessionRecord>> next = null;
+                    Dictionary<string, List<SessionRecord>>? next = null;
                     foreach (var kv in byFile)
                     {
                         bool exact = wanted.Contains(kv.Key);

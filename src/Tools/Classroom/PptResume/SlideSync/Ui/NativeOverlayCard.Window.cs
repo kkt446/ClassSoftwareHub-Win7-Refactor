@@ -1300,7 +1300,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         // kernel32, not user32: declaring this one in user32.dll throws
         // EntryPointNotFoundException at call time, which silently killed the whole overlay thread.
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-        static extern IntPtr GetModuleHandle(string lpModuleName);
+        static extern IntPtr GetModuleHandle(string? lpModuleName);
         [DllImport("user32.dll")]
         static extern IntPtr LoadCursor(IntPtr hInstance, int lpCursorName);
         [DllImport("user32.dll")]

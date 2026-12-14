@@ -94,7 +94,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         public bool Diag { get; set; }
 
         // 状态缓存：GetState() 被引擎的高频循环调用，见方法头的节流说明。
-        SeewoState cachedState;
+        SeewoState? cachedState;
         DateTime cachedAt = DateTime.MinValue;
 
         // 上一次成功的页数：MCP 短暂丢壳时用来兜住卡片，别让"希沃闪了一下"变成"课件关了"。
@@ -413,7 +413,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
             if (value.ValueKind == JsonValueKind.String)
             {
-                string s = value.GetString();
+                string? s = value.GetString();
                 if (string.IsNullOrEmpty(s)) return;
                 s = s.Trim();
 
@@ -562,7 +562,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (p.Name.Equals("text", StringComparison.OrdinalIgnoreCase)
                         && p.Value.ValueKind == JsonValueKind.String)
                     {
-                        string s = p.Value.GetString();
+                        string? s = p.Value.GetString();
                         if (!string.IsNullOrEmpty(s)) sb.AppendLine(s);
                     }
                     else
@@ -635,7 +635,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         // ------------------------------------------------------------------ jump tool lookup
 
-        ToolDef FindJumpTool()
+        ToolDef? FindJumpTool()
         {
             // 只读一次引用：LoadTools 在另一条线程上换表时，这里手里仍然是一张不会变的旧表。
             var list = tools;
@@ -662,7 +662,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             return null;
         }
 
-        static Dictionary<string, object> BuildJumpArgs(ToolDef tool, int index, string shellId)
+        static Dictionary<string, object>? BuildJumpArgs(ToolDef tool, int index, string shellId)
         {
             string[] candidates = { "slideNumber", "page", "pageNumber", "index", "slide", "number", "slideIndex" };
 

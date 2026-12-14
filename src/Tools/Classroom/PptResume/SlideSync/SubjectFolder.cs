@@ -47,7 +47,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// 绑定到 <c>x:DataType</c> 指明的类型成员则是编译期绑定，不需要运行时解析。
         /// </summary>
         [JsonIgnore]
-        internal ObservableCollection<string> Options { get; set; } = new(); = new();
+        internal ObservableCollection<string> Options { get; set; } = new();
 
         /// <summary>true = 科目这一列显示下拉；false = 退回可编辑文本框（课表没读出来时）。</summary>
         [JsonIgnore]
@@ -125,7 +125,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         // （和 SubjectFolder 的理由一样：插件动态加载，模板里不能用 $parent[] 往上找页面。）
 
         [JsonIgnore]
-        internal ObservableCollection<string> Options { get; set; }
+        internal ObservableCollection<string> Options { get; set; } = new();
 
         /// <summary>true = 科目这一列显示下拉；false = 退回可编辑文本框（课表没读出来时）。</summary>
         [JsonIgnore]
