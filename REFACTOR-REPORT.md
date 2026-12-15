@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-preview` · 最后更新 2026-12-15（已合入正式版 dv1.2.4，iPhone 侧继续拆分大文件）
+> 分支 `refactor-preview`（PR #1 合并基线之上继续）· 最后更新 2026-12-15 夜（继续拆分大文件至 .cs 全量 <800 行）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -38,9 +38,15 @@
 | `MarkdownToolPage.axaml.cs` | 1089 | **484** | **-56%** | `.Editing.cs` `.Layout.cs` `.Export.cs` |
 | `SnipOverlayWindow.axaml.cs` | 1080 | **418** | **-61%** | `.Selection.cs` `.Lens.cs` `.Commit.cs` |
 
-**合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **92 个职责清晰的 partial / 独立类型文件**；
+> 2026-12-15 夜：在 PR #1 合并基线（6ef5b2d）上继续第二轮拆分；全部 .cs 文件已压到 **800 行以下**，
+> 剩余两个 800+ 文件是 XAML 视图（SettingsPage.axaml 1050 行、ControlPanel.axaml 991 行），按约定不拆视图。
+
+**合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **92 个职责清晰的 partial / 独立类型文件**，
+夜间又追加拆出 **40+ 个**（PptBridge.LateBinding/State、PptResumeService.Card/Ui/Status/Events、
+SessionEngine.Push/State、SnipEditorWindow.Actions/Undo/Draw、NativeOverlayCard.Paint/Panels/Present、
+ToolSidebarWindow.Entry、SyncSettings.Helpers、UpdateFlow.AutoInstall、DeckRemap.Vote 等）；
 `MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `SessionEngine` / `NativeOverlayCard` / `App` / `PptResumeService` 等均已继续按职责拆分，
-单文件最大从 5042 行降到 **1205 行**。
+单文件最大从 5042 行降到 **1050 行（XAML 视图）**，`.cs` 最大 **799 行**（`ShellPage.axaml.cs`）。
 
 ### 为什么用 partial 而不是拆成独立类
 
@@ -184,6 +190,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-14 iPhone 侧补拆 | `PptBridge` / `SeewoBridge` / `DeckRemap` / `SyncSettings` 已拆；已做括号与内容守恒静态校验 |
 | 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4 |
 | 2026-12-15 继续拆分 | 共拆 28 个大文件，新增 54 个 partial（累计 92 个）；`MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `App` 等再拆一层；Windows CI run #17 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
+| 2026-12-15 夜 PR 基线续拆 | 在 `6ef5b2d` 之上继续拆到 `.cs` 全量 <800 行（最大 799 行 `ShellPage.axaml.cs`）；新增 40+ 个 partial/独立类型文件；build 0 errors/0 warnings、SelfCheck 全过、resource-check 70/70、隐藏桌面冒烟无异常 |
 
 ## 六、还没做
 
