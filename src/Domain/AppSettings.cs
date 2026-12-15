@@ -1,4 +1,4 @@
-﻿// 从 SettingsStore.cs 抽出的**纯数据**设置类型（架构 Domain 层）。
+// 从 SettingsStore.cs 抽出的**纯数据**设置类型（架构 Domain 层）。
 // ⚠️ 命名空间故意仍是 Services —— 全项目 554 处引用按它认，改不得（阶段 5 再统一迁）。
 // 这些类是 settings.json 的**存档格式**：加字段=默认值兜底，删/改名=老用户丢设置。
 using System;
@@ -820,55 +820,4 @@ public sealed class AppSettings
 
     /// <summary>Markdown 编辑区字号（像素，与预览正文同一把尺）。照上游 8 档之一。</summary>
     public double MarkdownEditorFontSize { get; set; } = 15;
-}
-
-/// <summary>
-/// 侧边栏「快捷应用」里的一条（自上游 dv1.2.3-insider1.1 移植）。
-/// <para>
-/// <c>Id</c> 是稳定标识：快捷键绑定、移除、按项查找全都按它认。
-/// 老存档里没有这个字段，<see cref="PinnedAppLauncher.EnsureIds"/> 会在首次读取时补一个。
-/// </para>
-/// </summary>
-public sealed class PinnedApp
-{
-    public string Id { get; set; } = "";
-
-    /// <summary>显示名。空则退回文件名（见 <see cref="PinnedAppLauncher.DisplayName"/>）。</summary>
-    public string Name { get; set; } = "";
-
-    /// <summary>程序路径，或 <c>shell:AppsFolder\&lt;AUMID&gt;</c> 形式的商店应用标识。</summary>
-    public string Path { get; set; } = "";
-
-    /// <summary>启动参数（可空）。</summary>
-    public string Arguments { get; set; } = "";
-}
-
-/// <summary>教室喊话发送端的已配对设备（一台电脑一个码）。</summary>
-public sealed class AnnounceDevice
-{
-    /// <summary>目标机的 6 位配对码。</summary>
-    public string Id { get; set; } = "";
-
-    /// <summary>目标机轮询时上报的机器名（如"教室机-01"），纯展示，可空。</summary>
-    public string Name { get; set; } = "";
-
-    /// <summary>是否勾选为本次发送目标（勾选状态也持久化 —— "下次打开勾一下就行"再进一步：连勾都记着）。</summary>
-    public bool Selected { get; set; }
-}
-
-/// <summary>置顶守卫的四档（2026-12-06）。存字符串不存枚举序号 —— 序号一变老配置就错位。</summary>
-public static class TopmostGuardModes
-{
-    public const string Off = "off";
-    public const string ZOrder = "zorder";
-    public const string Foreground = "foreground";
-    public const string Timer = "timer";
-
-    public static string Normalize(string? value) => value switch
-    {
-        ZOrder => ZOrder,
-        Foreground => Foreground,
-        Timer => Timer,
-        _ => Off,
-    };
 }
