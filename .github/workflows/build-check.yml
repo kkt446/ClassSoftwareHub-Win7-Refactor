@@ -65,6 +65,15 @@ jobs:
           pwsh -NoProfile -File tools/check-file-size.ps1 -Max 800
           exit $LASTEXITCODE
 
+      - name: Bare-catch ratchet (只减不增)
+        shell: pwsh
+        if: always()
+        run: |
+          # 空吞 catch 棘轮：基线记在 tools/catch-ratchet.txt，新增空吞即红。
+          # 治理方向是"只减不增"，减下来后建议把基线一并下调（单向收紧）。
+          pwsh -NoProfile -File tools/check-catch-ratchet.ps1
+          exit $LASTEXITCODE
+
       - name: Resource check (informational)
         shell: pwsh
         if: always()
