@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches:
+      # ⚠️ 2026-12-17 修：原来只有 'refactor/**'，它匹配不到 'refactor-continue' /
+      #    'refactor-preview' 这类连字符分支 —— 这些分支上的 push 一直没触发过构建门
+      #    （此前所谓 CI 通过都是手动 dispatch）。补 'refactor*' 通配，两种命名都覆盖。
+      - 'refactor*'
       - 'refactor/**'
       - 'sync-1.2.4'
 
@@ -48,7 +52,29 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           dotnet run --project tests/ClassSoftwareHub.SelfCheck/ClassSoftwareHub.SelfCheck.csproj -c Release 2>&1 | Tee-Object -FilePath selfcheck.log
-          Write-Host "=== SELFCHECK EXIT CODE: $LASTEXITCODE ==="
+          $code = $LASTEXITCODE
+          Write-Host "=== SELFCHECK EXIT CODE: $code ==="
+          # ⛔ 必须把退出码透出去：以前这里只打印，SelfCheck 挂了流水线照样绿，等于没 gate。
+          exit $code
+
+      - name: File size guard (src *.cs <= 800)
+        shell: pwsh
+        if: always()
+        run: |
+          # 行数护栏：把拆分成果常态化 —— 谁再把 .cs 写回 800+ 行，这里直接红。
+          pwsh -NoProfile -File tools/check-file-size.ps1 -Max 800
+          exit $LASTEXITCODE
+
+      - name: Resource check (informational)
+        shell: pwsh
+        if: always()
+        continue-on-error: true
+        run: |
+          # 离屏资源自检的正式战场是本机/夜间任务；CI runner 桌面环境不一定齐备，
+          # 这里跑起来只作参考（continue-on-error），不算回归闸门。
+          dotnet build src/ClassSoftwareHub.Win7.csproj -c Release -v q --nologo
+          & src/bin/Release/net6.0-windows7.0/win-x64/ClassSoftwareHub.exe --resource-check
+          Write-Host "=== RESOURCE-CHECK EXIT CODE: $LASTEXITCODE ==="
 
       - name: Upload logs
         uses: actions/upload-artifact@v4
