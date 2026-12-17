@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-preview`（PR #1 合并基线之上继续）· 最后更新 2026-12-15 夜（继续拆分大文件至 .cs 全量 <800 行）
+> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-17（.cs 全量 <800 行已达成并纳入 CI 护栏；见第五、六节）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -159,6 +159,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | `tools/nav-tree.ps1` | 按导航层级重排功能目录（从 ToolDef 反推归属） |
 | `tools/check-nav-tree.ps1` | 校验目录归属与 ToolCatalog 声明一致（33 条） |
 | `tools/split-features*.ps1` | 功能拆分脚本 |
+| `tools/check-file-size.ps1` | 行数护栏：src 下 .cs > 800 行即非零退出；已挂进 build-check.yml |
 | `hide_desktop.ps1` | 隐藏桌面冒烟（**已修 `-Exe` 参数缺失的 bug**） |
 
 ## 四、构建验证三铁律
@@ -191,12 +192,17 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4 |
 | 2026-12-15 继续拆分 | 共拆 28 个大文件，新增 54 个 partial（累计 92 个）；`MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `App` 等再拆一层；Windows CI run #17 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
 | 2026-12-15 夜 PR 基线续拆 | 在 `6ef5b2d` 之上继续拆到 `.cs` 全量 <800 行（最大 799 行 `ShellPage.axaml.cs`）；新增 40+ 个 partial/独立类型文件；build 0 errors/0 warnings、SelfCheck 全过、resource-check 70/70、隐藏桌面冒烟无异常 |
+| 2026-12-16 续拆 | `MainWindow`(911→579) / `App`(835→335) / `GhostFile` / `FormulaEditor` / `UpdateService` / `PptResumeService` / `Ledger` / `QuickLookupWindow` / `AnnounceWindow` / `SelfDrawnFrame` / `ToolSidebarWindow` / `TypedownWindow` 等再拆，`.cs` 全量稳定 <800（当前最大 **678** `SlideSyncApi.cs`）；本分支累计 95 个提交（至 `7e98b1d`） |
+| 2026-12-17 CI 加固 | 评审文档落地 A 组：`build-check.yml` 的 SelfCheck 步骤补 `exit $code`（以前只打印、挂了不红，CI"通过"名不副实）；新增 `tools/check-file-size.ps1` 行数护栏并入 CI；修触发分支 `refactor/**`→加 `refactor*`（连字符分支此前根本不触发） |
 
 ## 六、还没做
 
 | 项 | 规模 | 说明 |
 |---|---|---|
-| 空 catch 收口 | 690 处 / 3077 catch | 用户定的：与重写一起做 |
-| 命名空间对齐 | 全库 | `Tabs/Tools/Global` 下的类仍归旧 `Pages.*` 命名空间 |
+| 空 catch 收口 | **703 处 / 2721 catch**（2026-12-17 实测） | 用户定的：与重写一起做；建议只减不增，新 catch 必须留注释说明为何可以不记 |
+| partial → 真解耦 | `ToolSidebarWindow` 15 片 / `MainWindow` 13 片 / `SettingsPage` 11 片 | 见桌面《代码评审与后续方向》B 组：沿已拆边界抽类型（SidebarDragController / TrayManager / ApiHost），让编译器守边界 |
+| 运行时升级 | net6.0 已 EOL | spike 分支验证 .NET 8（官方仍支持 Win7 SP1 x64）全链路后再迁 |
+| XAML 大文件 | `SettingsPage.axaml` 1050 / `ControlPanel.axaml` 991 | 本轮只治理了 .cs；XAML 按页签抽 UserControl |
+| 命名空间对齐 | 全库 | `Tabs/Tools/Global` 下的类仍归旧 `Pages.*` 命名空间；SlideSync 移植区仍 block-scoped |
 | 阶段 3 拆 AppSettings | 149 属性 | 已有往返测试兜底 |
 | 阶段 4 单一事实源 | 待审计 | |
