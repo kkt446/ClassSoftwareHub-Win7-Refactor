@@ -201,14 +201,8 @@ public sealed partial class NativeOverlayCard
             }
         }
 
-        internal struct Rect32
-        {
-            public int L, T, R, B;
-            public Rect32(int l, int t, int r, int b) { L = l; T = t; R = r; B = b; }
-            public int Right { get { return R; } }
-            public int Top { get { return T; } }
-            public int Height { get { return B - T; } }
-        }
+        // 注：Rect32 已于 2026-12-18 提为命名空间级类型（同目录 Rect32.cs），
+        //     以便 CardGeometry 纯几何函数脱离 Win32 依赖被 SelfCheck 离线编译。
 
         enum Align { Left, Center, Right }
 

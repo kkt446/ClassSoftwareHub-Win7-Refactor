@@ -197,8 +197,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                             int lineHist = Scaled(HistStep96);
 
                             // 右上角齿轮（控制面板）和左边缘那条竖带共用一份几何，Paint 与测试用的是同一套数。
-                            var top = ComputeTopIcons(w, dpi, showPanelButton, look.OnRight);
-                            var rail = RailRect(w, h, dpi, look.OnRight);
+                            var top = CardGeometry.ComputeTopIcons(w, dpi, showPanelButton, look.OnRight);
+                            var rail = CardGeometry.RailRect(w, h, dpi, look.OnRight);
 
                             // 面板二（某份文件的历史）自己就是标题，不再画顶部“当前课件”那一行：
                             // 否则老师点开的是另一份课件，标题却写着当前这份，会看错。

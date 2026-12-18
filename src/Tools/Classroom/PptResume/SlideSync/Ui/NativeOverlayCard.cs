@@ -136,8 +136,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         /// 老师照样分不清是哪一份。所以一行拆两截：folder 一行、页码/时间一行。
         /// </summary>
         const int SameNameRowStep = FileRowStep + 14;
-        /// <summary>右上角那个图标（原来是文件夹，2026-10-24 换成齿轮）的稿子尺寸（96 dpi），实际绘制走 Scaled()。</summary>
-        const int FolderIconSize = 24;
+        /// <summary>右上角那个图标（原来是文件夹，2026-10-24 换成齿轮）的稿子尺寸（96 dpi），实际绘制走 Scaled()。唯一真源在 CardMetrics。</summary>
+        const int FolderIconSize = CardMetrics.FolderIconSize;
 
         // ---- 2026-10-24 卡片改版（A 方案）：整张卡片固定 236×176 ----------------------
         // 老师原话：「1：课件进度条现在缩成药丸也竖屏显示进度条……2：历史记录放最下面。
@@ -145,8 +145,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         // 新版式就是五行固定：文件名 → 大页码 + 右侧两行 → 实心跳转按钮 → 进度条 → 历史行。
         // 下面这张表是 ContentHeight96 和 Paint 共用的唯一一份行高表，加起来必须正好 176：
         // 12 + 20 + 54 + 8 + 32 + 8 + 4 + 8 + 18 + 12 = 176。
-        const int CardPadTop96 = 12;
-        const int TitleStep96 = 20;
+        const int CardPadTop96 = CardMetrics.CardPadTop96;
+        const int TitleStep96 = CardMetrics.TitleStep96;
         const int PageBlockStep96 = 54;
         const int BtnGapTop96 = 8;
         const int BtnHeight96 = 32;
@@ -159,10 +159,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         const int CardContent96 = CardPadTop96 + TitleStep96 + PageBlockStep96 + BtnGapTop96 + BtnHeight96
                                 + BarGapTop96 + BarHeight96 + HistGapTop96 + HistStep96 + CardPadBottom96;
         /// <summary>卡片左边缘那条竖向收起把手的宽度（96 dpi）。它整条高度都能点，18 宽并不难点。</summary>
-        const int HandleWidth96 = 18;
+        const int HandleWidth96 = CardMetrics.HandleWidth96;
         /// <summary>正文左边距 = 把手宽 + 10 空隙；右边距 14。整张卡因此左边比右边宽一指，视觉上把把手让出来。</summary>
-        const int ContentPadLeft96 = HandleWidth96 + 10;
-        const int ContentPadRight96 = 14;
+        const int ContentPadLeft96 = CardMetrics.ContentPadLeft96;
+        const int ContentPadRight96 = CardMetrics.ContentPadRight96;
         /// <summary>大页码那一列（96 dpi）：三位数的 40px 数字也放得下，右边还有 124 给两行小字。</summary>
         const int PageColumn96 = 70;
         /// <summary>进度条轨道色（ClassIsland 课程时间条底下那条浅灰），填充用主题 accent。</summary>

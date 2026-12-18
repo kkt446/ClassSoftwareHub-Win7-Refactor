@@ -209,6 +209,42 @@ internal static class Program
         Check("药丸 满页封顶", CardGeometry.PillFillHeight(100, 10, 10) == 100);
         Check("药丸 窄药丸至少 2px", CardGeometry.PillFillHeight(3, 1, 1000) == 2);
 
+        // ── 评审 B6（2026-12-18 续）：卡片顶部齿轮与左边缘竖带几何 ────
+        // ══════════════════════════════════════════════════════════════
+        //  ComputeTopIcons / RailRect 从 NativeOverlayCard.Geometry 搬进 CardGeometry
+        //  （Rect32 提为命名空间级、常量收进 CardMetrics），从此可离线断言。
+        static bool Eq(Rect32 r, int l, int t, int rr, int b) => r.L == l && r.T == t && r.R == rr && r.B == b;
+
+        // 236 宽、96 dpi、显示面板按钮、贴左：图标 24；y = 12 + (20-24)/2 = 10；x = 236 - 14 - 24 = 198。
+        var top = CardGeometry.ComputeTopIcons(236, 96, true, false);
+        Check("齿轮 96dpi 贴左：图标框", Eq(top.GearIcon, 198, 10, 222, 34),
+            $"实际=({top.GearIcon.L},{top.GearIcon.T},{top.GearIcon.R},{top.GearIcon.B})");
+        Check("齿轮 96dpi 贴左：命中区外扩 6px", Eq(top.GearHit, 192, 4, 228, 40),
+            $"实际=({top.GearHit.L},{top.GearHit.T},{top.GearHit.R},{top.GearHit.B})");
+
+        // 贴右时左边距换 ContentPadLeft96=28：x = 236 - 28 - 24 = 184。
+        var topRight = CardGeometry.ComputeTopIcons(236, 96, true, true);
+        Check("齿轮 96dpi 贴右：图标框", Eq(topRight.GearIcon, 184, 10, 208, 34),
+            $"实际=({topRight.GearIcon.L},{topRight.GearIcon.T},{topRight.GearIcon.R},{topRight.GearIcon.B})");
+
+        // 144 dpi：S(v)=round(v*1.5)；icon=36；y=18+(30-36)/2=15；x=354-21-36=297。
+        var top144 = CardGeometry.ComputeTopIcons(354, 144, true, false);
+        Check("齿轮 144dpi：图标框", Eq(top144.GearIcon, 297, 15, 333, 51),
+            $"实际=({top144.GearIcon.L},{top144.GearIcon.T},{top144.GearIcon.R},{top144.GearIcon.B})");
+        Check("齿轮 144dpi：命中区", Eq(top144.GearHit, 288, 6, 342, 60),
+            $"实际=({top144.GearHit.L},{top144.GearHit.T},{top144.GearHit.R},{top144.GearHit.B})");
+
+        var topHidden = CardGeometry.ComputeTopIcons(236, 96, false, false);
+        Check("齿轮 不显示面板按钮时全零", Eq(topHidden.GearIcon, 0, 0, 0, 0) && Eq(topHidden.GearHit, 0, 0, 0, 0));
+        Check("齿轮 宽度为 0 时全零", Eq(CardGeometry.ComputeTopIcons(0, 96, true, false).GearIcon, 0, 0, 0, 0));
+
+        // 竖带：18 宽贴左 / 贴右；窄卡片取 min(18, width)；宽高为 0 时全零。
+        Check("竖带 96dpi 贴左", Eq(CardGeometry.RailRect(236, 176, 96, false), 0, 0, 18, 176));
+        Check("竖带 96dpi 贴右", Eq(CardGeometry.RailRect(236, 176, 96, true), 218, 0, 236, 176));
+        Check("竖带 窄卡片不越界", Eq(CardGeometry.RailRect(10, 176, 96, false), 0, 0, 10, 176));
+        Check("竖带 144dpi 贴左", Eq(CardGeometry.RailRect(354, 264, 144, false), 0, 0, 27, 264));
+        Check("竖带 宽或高为 0 时全零", Eq(CardGeometry.RailRect(236, 0, 96, false), 0, 0, 0, 0));
+
         // ── 评审 B6（2026-12-18）：文件快搜匹配纯函数 ──────────────────
         // ══════════════════════════════════════════════════════════════
         //  SplitTerms / Score / FormatSize 从 FileSearchService 抽到独立类型

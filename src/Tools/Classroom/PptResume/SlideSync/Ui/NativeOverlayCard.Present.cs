@@ -98,8 +98,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             int rows = HistoryRows(st);
             // 行框右端会压在竖带上（w-pad+7 对 rail.L），而 OnClick 先判竖带：
             // 不裁的话点历史行末尾等于"收起卡片"，行本身点不中（2026-10-24 审出，同 ClipHit）。
-            var rail = RailRect(w, cardHeight, dpi, look.OnRight);
-            var gearHit = ComputeTopIcons(w, dpi, showPanelButton, look.OnRight).GearHit;
+            var rail = CardGeometry.RailRect(w, cardHeight, dpi, look.OnRight);
+            var gearHit = CardGeometry.ComputeTopIcons(w, dpi, showPanelButton, look.OnRight).GearHit;
             for (int i = 0; i < rows; i++)
             {
                 var item = items[i];
