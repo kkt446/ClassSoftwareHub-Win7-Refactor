@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-17（.cs 全量 <800 行已达成并纳入 CI 护栏；见第五、六节）
+> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-18（B6 真解耦：CardGeometry / FileSearchMatcher 两个纯函数抽型 + SelfCheck 142 断言；见第五、六节）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -147,9 +147,10 @@ PluginRegistry.RegisterTool(new ToolDef
 
 | 项 | 说明 |
 |---|---|
-| SelfCheck **107 断言** | 92 基础 + 10 设置往返 + 5 Mvvm 工具链 |
+| SelfCheck **142 断言** | 92 基础 + 10 设置往返 + 5 Mvvm 工具链 + 18 CardGeometry（卡片进度几何）+ 17 FileSearchMatcher（拆词/打分/大小） |
 | 设置往返测试 | 反射枚举 149 个属性，逐个赋探针值往返比对；数量哨兵 ≥149 |
 | Mvvm 探针 | 验证 `[ObservableProperty]`/`[RelayCommand]` 在 net6/LangVersion10 下真的工作 |
+| 纯函数抽型（评审 B6） | `CardGeometry`（进度比例/进度条/药丸几何）与 `FileSearchMatcher`（拆词/打分/大小）脱离 Win32/Avalonia 依赖，SelfCheck 直接链源断言；抽出时抓着 `FormatSize` 既有 off-by-one（1024 B → "1.00 MB"），已修 |
 | `--resource-check` | 70 个全局资源键，离屏验证，不弹窗 |
 
 ### 工具
@@ -185,7 +186,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | 项 | 状态 |
 |---|---|
 | 编译 | exit 0，0 错误 |
-| SelfCheck | 107/107，退出码 0 |
+| SelfCheck | 142/142，退出码 0 |
 | 离屏自检 | 70/70 资源键 |
 | 隐藏桌面冒烟 | 136 行日志，0 异常 |
 | 部署 | `dist/win7/app` 已同步 |
@@ -196,13 +197,14 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-16 续拆 | `MainWindow`(911→579) / `App`(835→335) / `GhostFile` / `FormulaEditor` / `UpdateService` / `PptResumeService` / `Ledger` / `QuickLookupWindow` / `AnnounceWindow` / `SelfDrawnFrame` / `ToolSidebarWindow` / `TypedownWindow` 等再拆，`.cs` 全量稳定 <800（当前最大 **678** `SlideSyncApi.cs`）；本分支累计 95 个提交（至 `7e98b1d`） |
 | 2026-12-17 CI 加固 | 评审文档落地 A 组：`build-check.yml` 的 SelfCheck 步骤补 `exit $code`（以前只打印、挂了不红，CI"通过"名不副实）；新增 `tools/check-file-size.ps1` 行数护栏并入 CI；修触发分支 `refactor/**`→加 `refactor*`（连字符分支此前根本不触发） |
 | 2026-12-17 catch 棘轮 | `tools/check-catch-ratchet.ps1`：空吞 catch 基线 703 只减不增，超限即红（本地验证：基线=703 通过；把基线临时压到 700 时正确报"超 3 处"退出码 1）；已挂进 build-check.yml |
+| 2026-12-18 B6 真解耦 | 第一刀 `CardGeometry`（卡片进度比例/进度条/药丸几何，18 断言，commit `96c6840`）；第二刀 `FileSearchMatcher`（`SplitTerms`/`Score`/`FormatSize`，17 断言，commit `5bc6093`），并抓出 `FormatSize` 既有 off-by-one（1024 B 显示 "1.00 MB"）已修；SelfCheck 107→142；期间补回 SelfCheck 链入缺口（`using ...SlideSync.Ui` + AppSettings 4 个 partial），此前 SelfCheck 工程其实编不过、CI 只打印未判退出码的旧病已被 2026-12-17 加固揪出 |
 
 ## 六、还没做
 
 | 项 | 规模 | 说明 |
 |---|---|---|
 | 空 catch 收口 | **703 处 / 2721 catch**（2026-12-17 实测） | 棘轮已落地（只减不增，CI 强制），存量清理仍按用户定的"与重写一起做"；新 catch 必须留注释说明为何可以不记 |
-| partial → 真解耦 | `ToolSidebarWindow` 15 片 / `MainWindow` 13 片 / `SettingsPage` 11 片 | 见桌面《代码评审与后续方向》B 组：沿已拆边界抽类型（SidebarDragController / TrayManager / ApiHost），让编译器守边界 |
+| partial → 真解耦 | `ToolSidebarWindow` 15 片 / `MainWindow` 13 片 / `SettingsPage` 11 片 | 见桌面《代码评审与后续方向》B 组：沿已拆边界抽类型（SidebarDragController / TrayManager / ApiHost），让编译器守边界。**已起步**：纯函数 `CardGeometry`、`FileSearchMatcher` 已抽型并纳入 SelfCheck；其余按 B 组顺序推进 |
 | 运行时升级 | net6.0 已 EOL | spike 分支验证 .NET 8（官方仍支持 Win7 SP1 x64）全链路后再迁 |
 | XAML 大文件 | `SettingsPage.axaml` 1050 / `ControlPanel.axaml` 991 | 本轮只治理了 .cs；XAML 按页签抽 UserControl |
 | 命名空间对齐 | 全库 | `Tabs/Tools/Global` 下的类仍归旧 `Pages.*` 命名空间；SlideSync 移植区仍 block-scoped |
