@@ -209,6 +209,58 @@ internal static class Program
         Check("药丸 满页封顶", CardGeometry.PillFillHeight(100, 10, 10) == 100);
         Check("药丸 窄药丸至少 2px", CardGeometry.PillFillHeight(3, 1, 1000) == 2);
 
+        // ── 评审 B6（2026-12-18）：文件快搜匹配纯函数 ──────────────────
+        // ══════════════════════════════════════════════════════════════
+        //  SplitTerms / Score / FormatSize 从 FileSearchService 抽到独立类型
+        //  FileSearchMatcher。固化用户能感知的排序契约：
+        //  文件名完全相同 > 前缀 > 包含 > 只有目录命中；所有词都得出现。
+        var emptyTerms = FileSearchMatcher.SplitTerms(null);
+        Check("拆词：空查询得 0 个词", emptyTerms.Length == 0);
+        Check("拆词：全空白得 0 个词", FileSearchMatcher.SplitTerms("  \t ").Length == 0);
+        Check("拆词：按空白分开", string.Join("|", FileSearchMatcher.SplitTerms("foo bar")) == "foo|bar");
+        Check("拆词：忽略大小写去重",
+            string.Join("|", FileSearchMatcher.SplitTerms("Foo foo FOO")) == "Foo");
+        Check("拆词：空格全角也算分隔",
+            string.Join("|", FileSearchMatcher.SplitTerms("a\u3000b")) == "a|b");
+
+        var entryPath = "C:\\Users\\me\\Documents\\report.docx";
+        var entryNameStart = entryPath.LastIndexOf('\\') + 1;
+        var entry = new FileSearchEntry(entryPath, entryNameStart, false, 3);
+
+        // 与实现同公式校验具体分值：完全相同 1200、前缀 700、包含 420、目录 90，再减深度 3*3=9。
+        Check("打分：文件名完全相同最高",
+            FileSearchMatcher.Score(entry, new[] { "report.docx" }) == 1200 - 9);
+        Check("打分：文件名前缀",
+            FileSearchMatcher.Score(entry, new[] { "report" }) == 700 - 9);
+        Check("打分：文件名包含",
+            FileSearchMatcher.Score(entry, new[] { "port" }) == 420 - 9);
+        Check("打分：只有目录命中最低",
+            FileSearchMatcher.Score(entry, new[] { "Documents" }) == 90 - 9);
+        Check("打分：有一个词不在路径里就不命中",
+            FileSearchMatcher.Score(entry, new[] { "report", "zzz" }) == -1);
+        Check("打分：多个词各自取最高命中再加总",
+            FileSearchMatcher.Score(entry, new[] { "report", "docx" }) == 700 + 420 - 9);
+
+        var dirEntry = new FileSearchEntry("C:\\Users\\me\\Documents", "C:\\Users\\me\\Documents".LastIndexOf('\\') + 1, true, 3);
+        Check("打分：文件夹比同名文件低 25",
+            FileSearchMatcher.Score(dirEntry, new[] { "Documents" }) == 1200 - 25 - 9);
+
+        var deepEntry = new FileSearchEntry("C:\\a\\b\\c\\d\\e\\f\\g\\h\\i\\j\\k\\l\\m\\n\\o\\p\\q\\r\\s\\t\\u\\v\\w\\x\\y\\z\\file.txt",
+            "C:\\a\\b\\c\\d\\e\\f\\g\\h\\i\\j\\k\\l\\m\\n\\o\\p\\q\\r\\s\\t\\u\\v\\w\\x\\y\\z\\file.txt".LastIndexOf('\\') + 1, false, 100);
+        Check("打分：深度扣分封顶 60",
+            FileSearchMatcher.Score(deepEntry, new[] { "file.txt" }) == 1200 - 60);
+
+        Check("大小：小文件按字节", FileSearchMatcher.FormatSize(0) == "0 B"
+            && FileSearchMatcher.FormatSize(1023) == "1023 B");
+        Check("大小：KB", FileSearchMatcher.FormatSize(1024) == "1.00 KB"
+            && FileSearchMatcher.FormatSize(1024 * 10) == "10.0 KB"
+            && FileSearchMatcher.FormatSize(1024 * 100) == "100 KB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024)}][{FileSearchMatcher.FormatSize(1024 * 10)}][{FileSearchMatcher.FormatSize(1024 * 100)}]");
+        Check("大小：MB", FileSearchMatcher.FormatSize(1024L * 1024) == "1.00 MB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024L * 1024)}]");
+        Check("大小：GB", FileSearchMatcher.FormatSize(1024L * 1024 * 1024) == "1.00 GB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024L * 1024 * 1024)}]");
+
 
         CheckElevatedArtifact();
         CheckMarkdownToHtml();
