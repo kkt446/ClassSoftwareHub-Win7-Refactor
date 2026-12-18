@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-18（B6 真解耦：CardGeometry / FileSearchMatcher 两个纯函数抽型 + SelfCheck 142 断言；见第五、六节）
+> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-18（B6 真解耦三刀：CardGeometry（进度+顶部齿轮/竖带几何）/ FileSearchMatcher 两个纯函数抽型 + SelfCheck 154 断言；见第五、六节）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -147,7 +147,7 @@ PluginRegistry.RegisterTool(new ToolDef
 
 | 项 | 说明 |
 |---|---|
-| SelfCheck **142 断言** | 92 基础 + 10 设置往返 + 5 Mvvm 工具链 + 18 CardGeometry（卡片进度几何）+ 17 FileSearchMatcher（拆词/打分/大小） |
+| SelfCheck **154 断言** | 92 基础 + 10 设置往返 + 5 Mvvm 工具链 + 30 CardGeometry（进度比例/进度条/药丸 + 顶部齿轮/竖带几何）+ 17 FileSearchMatcher（拆词/打分/大小） |
 | 设置往返测试 | 反射枚举 149 个属性，逐个赋探针值往返比对；数量哨兵 ≥149 |
 | Mvvm 探针 | 验证 `[ObservableProperty]`/`[RelayCommand]` 在 net6/LangVersion10 下真的工作 |
 | 纯函数抽型（评审 B6） | `CardGeometry`（进度比例/进度条/药丸几何）与 `FileSearchMatcher`（拆词/打分/大小）脱离 Win32/Avalonia 依赖，SelfCheck 直接链源断言；抽出时抓着 `FormatSize` 既有 off-by-one（1024 B → "1.00 MB"），已修 |
@@ -186,7 +186,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | 项 | 状态 |
 |---|---|
 | 编译 | exit 0，0 错误 |
-| SelfCheck | 142/142，退出码 0 |
+| SelfCheck | 154/154，退出码 0 |
 | 离屏自检 | 70/70 资源键 |
 | 隐藏桌面冒烟 | 136 行日志，0 异常 |
 | 部署 | `dist/win7/app` 已同步 |
@@ -197,7 +197,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-16 续拆 | `MainWindow`(911→579) / `App`(835→335) / `GhostFile` / `FormulaEditor` / `UpdateService` / `PptResumeService` / `Ledger` / `QuickLookupWindow` / `AnnounceWindow` / `SelfDrawnFrame` / `ToolSidebarWindow` / `TypedownWindow` 等再拆，`.cs` 全量稳定 <800（当前最大 **678** `SlideSyncApi.cs`）；本分支累计 95 个提交（至 `7e98b1d`） |
 | 2026-12-17 CI 加固 | 评审文档落地 A 组：`build-check.yml` 的 SelfCheck 步骤补 `exit $code`（以前只打印、挂了不红，CI"通过"名不副实）；新增 `tools/check-file-size.ps1` 行数护栏并入 CI；修触发分支 `refactor/**`→加 `refactor*`（连字符分支此前根本不触发） |
 | 2026-12-17 catch 棘轮 | `tools/check-catch-ratchet.ps1`：空吞 catch 基线 703 只减不增，超限即红（本地验证：基线=703 通过；把基线临时压到 700 时正确报"超 3 处"退出码 1）；已挂进 build-check.yml |
-| 2026-12-18 B6 真解耦 | 第一刀 `CardGeometry`（卡片进度比例/进度条/药丸几何，18 断言，commit `96c6840`）；第二刀 `FileSearchMatcher`（`SplitTerms`/`Score`/`FormatSize`，17 断言，commit `5bc6093`），并抓出 `FormatSize` 既有 off-by-one（1024 B 显示 "1.00 MB"）已修；SelfCheck 107→142；期间补回 SelfCheck 链入缺口（`using ...SlideSync.Ui` + AppSettings 4 个 partial），此前 SelfCheck 工程其实编不过、CI 只打印未判退出码的旧病已被 2026-12-17 加固揪出 |
+| 2026-12-18 B6 真解耦 | 第一刀 `CardGeometry`（卡片进度比例/进度条/药丸几何，18 断言，commit `96c6840`）；第二刀 `FileSearchMatcher`（`SplitTerms`/`Score`/`FormatSize`，17 断言，commit `5bc6093`），并抓出 `FormatSize` 既有 off-by-one（1024 B 显示 "1.00 MB"）已修；第三刀 `ComputeTopIcons`/`RailRect` 搬进 `CardGeometry`（`Rect32` 提为命名空间级、常量收进 `CardMetrics`，12 断言，commit `7b78886`）；SelfCheck 107→154；期间补回 SelfCheck 链入缺口（`using ...SlideSync.Ui` + AppSettings 4 个 partial），此前 SelfCheck 工程其实编不过、CI 只打印未判退出码的旧病已被 2026-12-17 加固揪出 |
 
 ## 六、还没做
 
