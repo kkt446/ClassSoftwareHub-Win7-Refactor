@@ -66,7 +66,7 @@ public sealed class FileSearchService
     private CancellationTokenSource? _cts;
     private bool _started;
 
-    private volatile Entry[] _entries = Array.Empty<Entry>();
+    private volatile FileSearchEntry[] _entries = Array.Empty<FileSearchEntry>();
     private volatile string _phase = PhaseIdle;   // idle | loading | indexing | ready | failed
     private volatile int _count;
     private volatile bool _fromCache;
@@ -159,7 +159,7 @@ public sealed class FileSearchService
     public async Task<IReadOnlyList<FileSearchItem>> SearchAsync(
         string? query, int limit = MaxResults, CancellationToken ct = default)
     {
-        var terms = SplitTerms(query);
+        var terms = FileSearchMatcher.SplitTerms(query);
         if (terms.Length == 0) return Array.Empty<FileSearchItem>();
 
         var snapshot = _entries;
@@ -217,15 +217,11 @@ public sealed class FileSearchService
         return false;
     }
 
-    private static string[] SplitTerms(string? query) =>
-        string.IsNullOrWhiteSpace(query)
-            ? Array.Empty<string>()
-            : query.Split(new[] { ' ', '\t', '\u3000' }, StringSplitOptions.RemoveEmptyEntries)
-                   .Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)
-                   .ToArray();
+    // SplitTerms / Score / FormatSize 三个纯函数已抽到同命名空间的
+    // FileSearchMatcher（2026-12-18 评审 B6，SelfCheck 可离线断言）。
 
     private static IReadOnlyList<FileSearchItem> SearchCore(
-        Entry[] entries, string[] terms, int limit, CancellationToken ct)
+        FileSearchEntry[] entries, string[] terms, int limit, CancellationToken ct)
     {
         var hits = new List<Hit>(Math.Min(entries.Length, 4096));
         for (var i = 0; i < entries.Length; i++)
@@ -233,7 +229,7 @@ public sealed class FileSearchService
             if ((i & 0x3FFF) == 0) ct.ThrowIfCancellationRequested();
 
             var entry = entries[i];
-            var score = Score(entry, terms);
+            var score = FileSearchMatcher.Score(entry, terms);
             if (score < 0) continue;
 
             hits.Add(new Hit(i, score));
@@ -254,36 +250,7 @@ public sealed class FileSearchService
         return list;
     }
 
-    /// <summary>
-    /// 打分：文件名命中（完全相同 &gt; 前缀 &gt; 包含）远高于只有目录名命中；
-    /// 浅层路径、名字更短的结果略微靠前。所有关键词都得在完整路径里出现。
-    /// </summary>
-    private static int Score(in Entry entry, string[] terms)
-    {
-        var path = entry.Path;
-        var name = path.AsSpan(entry.NameStart);
-        var score = 0;
-
-        foreach (var term in terms)
-        {
-            if (path.IndexOf(term, StringComparison.OrdinalIgnoreCase) < 0) return -1;
-
-            if (name.Equals(term, StringComparison.OrdinalIgnoreCase))
-                score += 1200;
-            else if (name.StartsWith(term, StringComparison.OrdinalIgnoreCase))
-                score += 700;
-            else if (name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
-                score += 420;
-            else
-                score += 90;
-        }
-
-        if (entry.IsDir) score -= 25;
-        score -= Math.Min(60, entry.Depth * 3);
-        return score;
-    }
-
-    private static FileSearchItem Materialize(in Entry entry)
+    private static FileSearchItem Materialize(in FileSearchEntry entry)
     {
         var name = entry.Path.Substring(entry.NameStart);
         string folder;
@@ -325,23 +292,9 @@ public sealed class FileSearchService
         try
         {
             var info = new FileInfo(path);
-            return FormatSize(info.Length) + " · " + info.LastWriteTime.ToString("yyyy-MM-dd");
+            return FileSearchMatcher.FormatSize(info.Length) + " · " + info.LastWriteTime.ToString("yyyy-MM-dd");
         }
         catch { return ""; }
-    }
-
-    public static string FormatSize(long bytes)
-    {
-        if (bytes < 1024) return bytes + " B";
-        double v = bytes;
-        string[] units = { "KB", "MB", "GB", "TB" };
-        var unit = 0;
-        while (v >= 1024 && unit < units.Length - 1)
-        {
-            v /= 1024;
-            unit++;
-        }
-        return v.ToString(v >= 100 ? "0" : v >= 10 ? "0.0" : "0.00") + " " + units[unit];
     }
 
     // ── 建索引 ──────────────────────────────────────────────────────────
@@ -382,7 +335,7 @@ public sealed class FileSearchService
         Notify(force: true);
 
         var sw = Stopwatch.StartNew();
-        var list = new List<Entry>(Math.Min(200_000, MaxEntries));
+        var list = new List<FileSearchEntry>(Math.Min(200_000, MaxEntries));
 
         try
         {
@@ -436,7 +389,7 @@ public sealed class FileSearchService
     }
 
     /// <summary>遍历一个根目录。用显式栈而不是递归：路径极深的目录树不会把线程栈打爆。</summary>
-    private void Walk(string root, List<Entry> list, CancellationToken token)
+    private void Walk(string root, List<FileSearchEntry> list, CancellationToken token)
     {
         var stack = new Stack<(string Dir, int Depth, bool RootChild)>();
         stack.Push((root, 0, true));
@@ -472,7 +425,7 @@ public sealed class FileSearchService
                     var isDir = (attrs & FileAttributes.Directory) != 0;
                     if (isDir && ShouldSkipDir(path, rootChild)) continue;
 
-                    list.Add(new Entry(path, path.LastIndexOf('\\') + 1, isDir, depth));
+                    list.Add(new FileSearchEntry(path, path.LastIndexOf('\\') + 1, isDir, depth));
 
                     if (isDir) stack.Push((path, depth + 1, false));
 
@@ -586,9 +539,9 @@ public sealed class FileSearchService
 
     private static string CachePath => Path.Combine(SettingsStore.Dir, "file-index.cache");
 
-    private static bool TryLoadCache(string signature, out Entry[] entries, out TimeSpan age)
+    private static bool TryLoadCache(string signature, out FileSearchEntry[] entries, out TimeSpan age)
     {
-        entries = Array.Empty<Entry>();
+        entries = Array.Empty<FileSearchEntry>();
         age = TimeSpan.MaxValue;
 
         try
@@ -601,7 +554,7 @@ public sealed class FileSearchService
             var header = reader.ReadLine();
             if (!string.Equals(header, signature, StringComparison.Ordinal)) return false;
 
-            var list = new List<Entry>(100_000);
+            var list = new List<FileSearchEntry>(100_000);
             string? line;
             while ((line = reader.ReadLine()) is not null)
             {
@@ -609,7 +562,7 @@ public sealed class FileSearchService
                 var isDir = line[0] == 'D';
                 var path = line.Substring(2);
                 if (path.Length == 0) continue;
-                list.Add(new Entry(path, path.LastIndexOf('\\') + 1, isDir, 0));
+                list.Add(new FileSearchEntry(path, path.LastIndexOf('\\') + 1, isDir, 0));
                 if (list.Count >= MaxEntries) break;
             }
 
@@ -624,7 +577,7 @@ public sealed class FileSearchService
         }
     }
 
-    private static void SaveCache(string signature, Entry[] entries, CancellationToken token)
+    private static void SaveCache(string signature, FileSearchEntry[] entries, CancellationToken token)
     {
         var temp = CachePath + ".tmp";
         Directory.CreateDirectory(SettingsStore.Dir);
@@ -657,21 +610,4 @@ public sealed class FileSearchService
     }
 
     private readonly record struct Hit(int Index, int Score);
-
-    /// <summary>内存里的一条：只存路径与文件名起点，大小/时间按需现取。</summary>
-    private readonly struct Entry
-    {
-        public Entry(string path, int nameStart, bool isDir, int depth)
-        {
-            Path = path;
-            NameStart = nameStart < 0 ? 0 : nameStart;
-            IsDir = isDir;
-            Depth = depth;
-        }
-
-        public readonly string Path;
-        public readonly int NameStart;
-        public readonly bool IsDir;
-        public readonly int Depth;
-    }
 }

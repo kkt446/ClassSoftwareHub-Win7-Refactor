@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
     最小回归自检。
@@ -39,6 +39,11 @@
     <Compile Include="../../src/**/TextDiff.cs" Link="Sources/TextDiff.cs" />
     <Compile Include="../../src/**/ExpressionParser.cs" Link="Sources/ExpressionParser.cs" />
     <Compile Include="../../src/**/Rational.cs" Link="Sources/Rational.cs" />
+    <!-- 卡片进度几何纯函数（2026-12-17 从 NativeOverlayCard 抽出，脱离 Win32 依赖，可离线断言） -->
+    <Compile Include="../../src/Tools/Classroom/PptResume/SlideSync/Ui/CardGeometry.cs" Link="Sources/CardGeometry.cs" />
+    <Compile Include="../../src/Tools/Classroom/PptResume/SlideSync/Ui/Rect32.cs" Link="Sources/Rect32.cs" />
+    <!-- 文件快搜匹配纯函数（2026-12-18 评审 B6：拆关键词 / 打分 / 大小格式化） -->
+    <Compile Include="../../src/Services/FileSearchMatcher.cs" Link="Sources/FileSearchMatcher.cs" />
     <Compile Include="../../src/**/LinearForm.cs" Link="Sources/LinearForm.cs" />
     <Compile Include="../../src/**/LinearSolver.cs" Link="Sources/LinearSolver.cs" />
     <Compile Include="../../src/**/ElevatedArtifact.cs" Link="Sources/ElevatedArtifact.cs" />
@@ -48,6 +53,12 @@
     <Compile Include="../../src/Core/PinyinTable.cs" Link="Sources/PinyinTable.cs" />
     <!-- 设置存档往返测试需要真实 AppSettings 及其自定义类型成员 -->
     <Compile Include="../../src/Domain/AppSettings.cs" Link="Sources/AppSettings.cs" />
+    <!-- AppSettings.cs 引用的 TopmostGuardModes 等关联类型在同目录的拆分文件里 -->
+    <Compile Include="../../src/Domain/AppSettings.Types.cs" Link="Sources/AppSettings.Types.cs" />
+    <!-- AppSettings 已被拆成多个 partial，设置往返测试必须链入全部 -->
+    <Compile Include="../../src/Domain/AppSettings.Tail.cs" Link="Sources/AppSettings.Tail.cs" />
+    <Compile Include="../../src/Domain/AppSettings.AnnounceAi.cs" Link="Sources/AppSettings.AnnounceAi.cs" />
+    <Compile Include="../../src/Domain/AppSettings.KeyboardTimer.cs" Link="Sources/AppSettings.KeyboardTimer.cs" />
     <!-- AnnounceSavedPeer/Binder/PendingUnbind + AiModelEntry 用桩，避免拖入真实文件的重依赖 -->
     <Compile Include="Stubs.AiModel.cs" />
     <Compile Include="Stubs.AppSettings.cs" />

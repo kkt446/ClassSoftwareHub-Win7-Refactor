@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ClassSoftwareHub.Desktop.Services;
+using ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 namespace ClassSoftwareHub.SelfCheck;
 
@@ -171,6 +172,131 @@ internal static class Program
             SoftwareSlug.EnsureUnique("demo", new[] { "demo" }) == "demo-2");
         Check("软件 ID 未占用时保持原样",
             SoftwareSlug.EnsureUnique("demo", System.Array.Empty<string>()) == "demo");
+
+        // ── 评审 B6（2026-12-17）：课件卡片进度几何纯函数 ──────────────
+        // ══════════════════════════════════════════════════════════════
+        //  三个纯函数从 NativeOverlayCard 抽到独立类型 CardGeometry（只依赖入参，
+        //  不碰卡片实例状态 / Win32 句柄），SelfCheck 直接链入本文件离线断言。
+        //  固化语义：比例夹 0..1；宽度/高度夹界；真讲过但算出 0 时至少留 2px。
+        foreach (var (page, total, want) in new[]
+        {
+            (0, 10, 0.0),   // 没讲：0
+            (1, 10, 0.1),   // 讲 1/10
+            (5, 10, 0.5),
+            (9, 10, 0.9),
+            (10, 10, 1.0),  // 到片尾：100%
+            (12, 10, 1.0),  // 老师手动翻过片尾：仍算 100%，不越界
+            (3, 0, 0.0),    // 无总页数：0
+            (0, 3, 0.0),    // 没讲
+        })
+        {
+            Check($"进度比例 [{page}/{total}]",
+                System.Math.Abs(CardGeometry.ProgressRatio(page, total) - System.Math.Round(want, 3)) < 0.001,
+                $"实际={CardGeometry.ProgressRatio(page, total)} 期望={want}");
+        }
+
+        // 横向进度条：宽度夹 0..width；讲了一页但按比例算成 0 时至少留 2px。
+        Check("进度条 0 页不画", CardGeometry.ProgressFillWidth(200, 0, 10) == 0);
+        Check("进度条 1/10", CardGeometry.ProgressFillWidth(200, 1, 10) == 20);
+        Check("进度条 1/2", CardGeometry.ProgressFillWidth(200, 5, 10) == 100);
+        Check("进度条 满页封顶", CardGeometry.ProgressFillWidth(200, 10, 10) == 200);
+        Check("进度条 窄条至少 2px", CardGeometry.ProgressFillWidth(4, 1, 1000) == 2);
+        Check("进度条 宽度为 0", CardGeometry.ProgressFillWidth(0, 5, 10) == 0);
+
+        // 竖向药丸进度条：同一语义换成高度。
+        Check("药丸 0 页不画", CardGeometry.PillFillHeight(100, 0, 10) == 0);
+        Check("药丸 1/10", CardGeometry.PillFillHeight(100, 1, 10) == 10);
+        Check("药丸 满页封顶", CardGeometry.PillFillHeight(100, 10, 10) == 100);
+        Check("药丸 窄药丸至少 2px", CardGeometry.PillFillHeight(3, 1, 1000) == 2);
+
+        // ── 评审 B6（2026-12-18 续）：卡片顶部齿轮与左边缘竖带几何 ────
+        // ══════════════════════════════════════════════════════════════
+        //  ComputeTopIcons / RailRect 从 NativeOverlayCard.Geometry 搬进 CardGeometry
+        //  （Rect32 提为命名空间级、常量收进 CardMetrics），从此可离线断言。
+        static bool Eq(Rect32 r, int l, int t, int rr, int b) => r.L == l && r.T == t && r.R == rr && r.B == b;
+
+        // 236 宽、96 dpi、显示面板按钮、贴左：图标 24；y = 12 + (20-24)/2 = 10；x = 236 - 14 - 24 = 198。
+        var top = CardGeometry.ComputeTopIcons(236, 96, true, false);
+        Check("齿轮 96dpi 贴左：图标框", Eq(top.GearIcon, 198, 10, 222, 34),
+            $"实际=({top.GearIcon.L},{top.GearIcon.T},{top.GearIcon.R},{top.GearIcon.B})");
+        Check("齿轮 96dpi 贴左：命中区外扩 6px", Eq(top.GearHit, 192, 4, 228, 40),
+            $"实际=({top.GearHit.L},{top.GearHit.T},{top.GearHit.R},{top.GearHit.B})");
+
+        // 贴右时左边距换 ContentPadLeft96=28：x = 236 - 28 - 24 = 184。
+        var topRight = CardGeometry.ComputeTopIcons(236, 96, true, true);
+        Check("齿轮 96dpi 贴右：图标框", Eq(topRight.GearIcon, 184, 10, 208, 34),
+            $"实际=({topRight.GearIcon.L},{topRight.GearIcon.T},{topRight.GearIcon.R},{topRight.GearIcon.B})");
+
+        // 144 dpi：S(v)=round(v*1.5)；icon=36；y=18+(30-36)/2=15；x=354-21-36=297。
+        var top144 = CardGeometry.ComputeTopIcons(354, 144, true, false);
+        Check("齿轮 144dpi：图标框", Eq(top144.GearIcon, 297, 15, 333, 51),
+            $"实际=({top144.GearIcon.L},{top144.GearIcon.T},{top144.GearIcon.R},{top144.GearIcon.B})");
+        Check("齿轮 144dpi：命中区", Eq(top144.GearHit, 288, 6, 342, 60),
+            $"实际=({top144.GearHit.L},{top144.GearHit.T},{top144.GearHit.R},{top144.GearHit.B})");
+
+        var topHidden = CardGeometry.ComputeTopIcons(236, 96, false, false);
+        Check("齿轮 不显示面板按钮时全零", Eq(topHidden.GearIcon, 0, 0, 0, 0) && Eq(topHidden.GearHit, 0, 0, 0, 0));
+        Check("齿轮 宽度为 0 时全零", Eq(CardGeometry.ComputeTopIcons(0, 96, true, false).GearIcon, 0, 0, 0, 0));
+
+        // 竖带：18 宽贴左 / 贴右；窄卡片取 min(18, width)；宽高为 0 时全零。
+        Check("竖带 96dpi 贴左", Eq(CardGeometry.RailRect(236, 176, 96, false), 0, 0, 18, 176));
+        Check("竖带 96dpi 贴右", Eq(CardGeometry.RailRect(236, 176, 96, true), 218, 0, 236, 176));
+        Check("竖带 窄卡片不越界", Eq(CardGeometry.RailRect(10, 176, 96, false), 0, 0, 10, 176));
+        Check("竖带 144dpi 贴左", Eq(CardGeometry.RailRect(354, 264, 144, false), 0, 0, 27, 264));
+        Check("竖带 宽或高为 0 时全零", Eq(CardGeometry.RailRect(236, 0, 96, false), 0, 0, 0, 0));
+
+        // ── 评审 B6（2026-12-18）：文件快搜匹配纯函数 ──────────────────
+        // ══════════════════════════════════════════════════════════════
+        //  SplitTerms / Score / FormatSize 从 FileSearchService 抽到独立类型
+        //  FileSearchMatcher。固化用户能感知的排序契约：
+        //  文件名完全相同 > 前缀 > 包含 > 只有目录命中；所有词都得出现。
+        var emptyTerms = FileSearchMatcher.SplitTerms(null);
+        Check("拆词：空查询得 0 个词", emptyTerms.Length == 0);
+        Check("拆词：全空白得 0 个词", FileSearchMatcher.SplitTerms("  \t ").Length == 0);
+        Check("拆词：按空白分开", string.Join("|", FileSearchMatcher.SplitTerms("foo bar")) == "foo|bar");
+        Check("拆词：忽略大小写去重",
+            string.Join("|", FileSearchMatcher.SplitTerms("Foo foo FOO")) == "Foo");
+        Check("拆词：空格全角也算分隔",
+            string.Join("|", FileSearchMatcher.SplitTerms("a\u3000b")) == "a|b");
+
+        var entryPath = "C:\\Users\\me\\Documents\\report.docx";
+        var entryNameStart = entryPath.LastIndexOf('\\') + 1;
+        var entry = new FileSearchEntry(entryPath, entryNameStart, false, 3);
+
+        // 与实现同公式校验具体分值：完全相同 1200、前缀 700、包含 420、目录 90，再减深度 3*3=9。
+        Check("打分：文件名完全相同最高",
+            FileSearchMatcher.Score(entry, new[] { "report.docx" }) == 1200 - 9);
+        Check("打分：文件名前缀",
+            FileSearchMatcher.Score(entry, new[] { "report" }) == 700 - 9);
+        Check("打分：文件名包含",
+            FileSearchMatcher.Score(entry, new[] { "port" }) == 420 - 9);
+        Check("打分：只有目录命中最低",
+            FileSearchMatcher.Score(entry, new[] { "Documents" }) == 90 - 9);
+        Check("打分：有一个词不在路径里就不命中",
+            FileSearchMatcher.Score(entry, new[] { "report", "zzz" }) == -1);
+        Check("打分：多个词各自取最高命中再加总",
+            FileSearchMatcher.Score(entry, new[] { "report", "docx" }) == 700 + 420 - 9);
+
+        var dirEntry = new FileSearchEntry("C:\\Users\\me\\Documents", "C:\\Users\\me\\Documents".LastIndexOf('\\') + 1, true, 3);
+        Check("打分：文件夹比同名文件低 25",
+            FileSearchMatcher.Score(dirEntry, new[] { "Documents" }) == 1200 - 25 - 9);
+
+        var deepEntry = new FileSearchEntry("C:\\a\\b\\c\\d\\e\\f\\g\\h\\i\\j\\k\\l\\m\\n\\o\\p\\q\\r\\s\\t\\u\\v\\w\\x\\y\\z\\file.txt",
+            "C:\\a\\b\\c\\d\\e\\f\\g\\h\\i\\j\\k\\l\\m\\n\\o\\p\\q\\r\\s\\t\\u\\v\\w\\x\\y\\z\\file.txt".LastIndexOf('\\') + 1, false, 100);
+        Check("打分：深度扣分封顶 60",
+            FileSearchMatcher.Score(deepEntry, new[] { "file.txt" }) == 1200 - 60);
+
+        Check("大小：小文件按字节", FileSearchMatcher.FormatSize(0) == "0 B"
+            && FileSearchMatcher.FormatSize(1023) == "1023 B");
+        Check("大小：KB", FileSearchMatcher.FormatSize(1024) == "1.00 KB"
+            && FileSearchMatcher.FormatSize(1024 * 10) == "10.0 KB"
+            && FileSearchMatcher.FormatSize(1024 * 100) == "100 KB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024)}][{FileSearchMatcher.FormatSize(1024 * 10)}][{FileSearchMatcher.FormatSize(1024 * 100)}]");
+        Check("大小：MB", FileSearchMatcher.FormatSize(1024L * 1024) == "1.00 MB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024L * 1024)}]");
+        Check("大小：GB", FileSearchMatcher.FormatSize(1024L * 1024 * 1024) == "1.00 GB",
+            $"实际=[{FileSearchMatcher.FormatSize(1024L * 1024 * 1024)}]");
+
 
         CheckElevatedArtifact();
         CheckMarkdownToHtml();
