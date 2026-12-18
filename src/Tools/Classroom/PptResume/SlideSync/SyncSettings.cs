@@ -849,7 +849,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 subjectColors.Add(new SubjectColor { Subject = DefaultColorSubjects[i], Color = DefaultColorHexes[i] });
         }
 
-        void OnSubjectColorsChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        void OnSubjectColorsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null) foreach (SubjectColor c in e.NewItems) HookColor(c, true);
             if (e.OldItems != null) foreach (SubjectColor c in e.OldItems) HookColor(c, false);
@@ -863,13 +863,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             else c.PropertyChanged -= OnColorChanged;
         }
 
-        void OnColorChanged(object sender, PropertyChangedEventArgs e)
+        void OnColorChanged(object? sender, PropertyChangedEventArgs e)
         {
             // 某一行改了科目名或颜色：也算"设置变了"，宿主会重算外观（卡片当场换色）并落盘。
             Raise(nameof(SubjectColors));
         }
 
-        void OnFoldersChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        void OnFoldersChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems != null) foreach (SubjectFolder f in e.NewItems) Hook(f, true);
             if (e.OldItems != null) foreach (SubjectFolder f in e.OldItems) Hook(f, false);
@@ -883,7 +883,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             else f.PropertyChanged -= OnFolderChanged;
         }
 
-        void OnFolderChanged(object sender, PropertyChangedEventArgs e)
+        void OnFolderChanged(object? sender, PropertyChangedEventArgs e)
         {
             // 某一行改了科目名或路径：也算"设置变了"，让宿主把配置存下来。
             Raise(nameof(SubjectFolders));
@@ -924,16 +924,16 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         static int Clamp(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        void Set<T>(ref T field, T value, [CallerMemberName] string name = null)
+        void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
         {
             if (EqualityComparer<T>.Default.Equals(field, value)) return;
             field = value;
             Raise(name);
         }
 
-        void Raise(string name)
+        void Raise(string? name)
         {
             var h = PropertyChanged;
             if (h != null) h(this, new PropertyChangedEventArgs(name));
@@ -941,420 +941,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         /// <summary>Where the ledger and logs live. Overridable so tests can redirect it.</summary>
         [JsonIgnore]
-        public string DataFolder { get; set; }
+        public string DataFolder { get; set; } = "";
 
         /// <summary>
         /// 写诊断日志的出口（由 <see cref="Services.SlideSyncService"/> 接到台账的 app.log）。
         /// 设置类本身不该持有 Ledger 实例，否则 JSON 往返和单元测试都得为它准备一个数据目录。
         /// </summary>
         [JsonIgnore]
-        internal Action<string> LogSink { get; set; }
-    }
-
-    /// <summary>
-    /// 一条「科目 → 课件文件夹」映射（2026-10-16 用户第 1 条：上课时自动打开这个学科放 PPT 的文件夹）。
-    /// ClassIsland 的科目名可以是复合的（课表里"劳动/英语"、简称"劳/英"），
-    /// 匹配规则见 <see cref="SyncSettings.FindSubjectFolder"/>。
-    /// </summary>
-    public sealed class SubjectFolder : INotifyPropertyChanged
-    {
-        string subject = "";
-        string folder = "";
-
-        /// <summary>课表里的科目名，和 ClassIsland 科目列表里显示的一致（例：语文）。</summary>
-        public string Subject
-        {
-            get { return subject; }
-            set { Set(ref subject, value == null ? "" : value.Trim()); }
-        }
-
-        /// <summary>这个科目放课件的文件夹全路径。</summary>
-        public string Folder
-        {
-            get { return folder; }
-            set { Set(ref folder, value == null ? "" : value.Trim()); }
-        }
-
-        // ---- 下面两个是给设置页的行模板用的，只活在内存里，不参与 JSON 往返 ----
-
-        bool useDropdown = true;
-
-        /// <summary>
-        /// 下拉选项（引用设置页那份共享列表，只增不删）。挂在行对象上而不是让模板去
-        /// 往上找页面：插件是动态加载的，Avalonia 在模板里解析 <c>$parent[local:类型]</c>
-        /// 这种写法要做运行时程序集加载（XamlTypeResolver.Resolve → Assembly.Load），
-        /// 在 ClassIsland 里会抛 FileNotFoundException 把整个设置页打崩。
-        /// 绑定到 <c>x:DataType</c> 指明的类型成员则是编译期绑定，不需要运行时解析。
-        /// </summary>
-        [JsonIgnore]
-        internal ObservableCollection<string> Options { get; set; }
-
-        /// <summary>true = 科目这一列显示下拉；false = 退回可编辑文本框（课表没读出来时）。</summary>
-        [JsonIgnore]
-        public bool UseDropdown
-        {
-            get { return useDropdown; }
-            set
-            {
-                if (useDropdown == value) return;
-                useDropdown = value;
-                var h = PropertyChanged;
-                if (h == null) return;
-                h(this, new PropertyChangedEventArgs(nameof(UseDropdown)));
-                h(this, new PropertyChangedEventArgs(nameof(UseTextBox)));
-            }
-        }
-
-        /// <summary>给 XAML 的 <c>IsVisible</c> 用，取反而已。</summary>
-        [JsonIgnore]
-        public bool UseTextBox { get { return !useDropdown; } }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        void Set(ref string field, string value, [CallerMemberName] string name = null)
-        {
-            if (string.Equals(field, value, StringComparison.Ordinal)) return;
-            field = value;
-            var h = PropertyChanged;
-            if (h != null) h(this, new PropertyChangedEventArgs(name));
-        }
-    }
-
-    /// <summary>
-    /// 一条「科目 → 药丸进度条颜色」映射（2026-10-25 用户第 9 条：每科颜色自己调）。
-    /// 匹配规则见 <see cref="SyncSettings.FindSubjectColor"/>。
-    /// </summary>
-    public sealed class SubjectColor : INotifyPropertyChanged
-    {
-        string subject = "";
-        string color = "#1971C2";
-
-        /// <summary>课表里的科目名，和 ClassIsland 科目列表里显示的一致（例：语文）。</summary>
-        public string Subject
-        {
-            get { return subject; }
-            set { Set(ref subject, value == null ? "" : value.Trim()); }
-        }
-
-        /// <summary>
-        /// 这个科目在药丸里那道竖进度条用的颜色，只存 #RRGGBB（药丸本身才透，颜色永不透）。
-        /// 非法串直接丢掉保留原值：ColorPicker 拖到一半偶尔回传空串，写进去等于把配置清空。
-        /// </summary>
-        public string Color
-        {
-            get { return color; }
-            set
-            {
-                string v = SyncSettings.Normalize(value);
-                if (v.Length == 0) return;
-                // 8 位的 alpha 一律丢掉（这条条永远不透明），但两个来源的字节序不同：
-                // ClassIsland 的配置串是 #RRGGBBAA（alpha 在尾），设置页 ColorPicker 的回传是
-                // #AARRGGBB（alpha 在首）。两头都认——带 FF 的那一端就是 alpha。
-                if (v.Length == 9)
-                {
-                    string hex = v.Substring(1);
-                    v = hex.EndsWith("FF", StringComparison.OrdinalIgnoreCase)
-                        ? "#" + hex.Substring(0, 6)
-                        : "#" + hex.Substring(2);
-                }
-                Set(ref color, v);
-            }
-        }
-
-        // ---- 下面两个是给设置页的行模板用的，只活在内存里，不参与 JSON 往返 ----
-        // （和 SubjectFolder 的理由一样：插件动态加载，模板里不能用 $parent[] 往上找页面。）
-
-        [JsonIgnore]
-        internal ObservableCollection<string> Options { get; set; }
-
-        /// <summary>true = 科目这一列显示下拉；false = 退回可编辑文本框（课表没读出来时）。</summary>
-        [JsonIgnore]
-        public bool UseDropdown
-        {
-            get { return useDropdown; }
-            set
-            {
-                if (useDropdown == value) return;
-                useDropdown = value;
-                var h = PropertyChanged;
-                if (h == null) return;
-                h(this, new PropertyChangedEventArgs(nameof(UseDropdown)));
-                h(this, new PropertyChangedEventArgs(nameof(UseTextBox)));
-            }
-        }
-
-        bool useDropdown = true;
-
-        /// <summary>给 XAML 的 <c>IsVisible</c> 用，取反而已。</summary>
-        [JsonIgnore]
-        public bool UseTextBox { get { return !useDropdown; } }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        void Set(ref string field, string value, [CallerMemberName] string name = null)
-        {
-            if (string.Equals(field, value, StringComparison.Ordinal)) return;
-            field = value;
-            var h = PropertyChanged;
-            if (h != null) h(this, new PropertyChangedEventArgs(name));
-        }
-    }
-
-    /// <summary>
-    /// 打开学科课件文件夹的时机（2026-10-31 用户要求可配置）。
-    /// 值就是下拉框的顺序，别调：<see cref="SyncSettings.SubjectFolderMomentIndex"/> 直接拿它当 SelectedIndex。
-    /// </summary>
-    public enum SubjectFolderMoment
-    {
-        /// <summary>上课开始时：正课一开始就打开（默认，保持 1.2.2 之前的行为）。</summary>
-        LessonStart = 0,
-        /// <summary>上课前 N 分钟：打铃之前 N 分钟打开，同一节课只开一次。</summary>
-        BeforeClass = 1,
-        /// <summary>下课后 N 分钟：下课铃之后 N 分钟打开，同一节课只开一次。</summary>
-        AfterClass = 2,
-    }
-
-    /// <summary>
-    /// 打开课件时用哪个软件（2026-11-18 用户要求可配置）。值就是下拉框的顺序，
-    /// <see cref="SyncSettings.DeckOpenAppIndex"/> 直接拿它当 SelectedIndex。
-    /// </summary>
-    public enum DeckOpenApp
-    {
-        /// <summary>自动：交给系统默认程序；跳页兜底时按屏幕上正在用的套件。</summary>
-        Auto = 0,
-        /// <summary>始终优先用微软 PowerPoint 打开。</summary>
-        PowerPoint = 1,
-        /// <summary>始终优先用 WPS 演示打开。</summary>
-        Wps = 2,
-    }
-
-    /// <summary>
-    /// 下拉框里的一项：只负责显示（文字 + 是不是出厂默认）。默认值仍然由
-    /// <see cref="SyncSettings"/> 的字段初始值决定，这里不另存一份。
-    /// </summary>
-    public sealed class ChoiceOption
-    {
-        public ChoiceOption() { }
-
-        public ChoiceOption(string label, bool isDefault)
-        {
-            Label = label;
-            IsDefault = isDefault;
-        }
-
-        /// <summary>选项文字，例："上课开始时"。</summary>
-        public string Label { get; set; } = "";
-
-        /// <summary>true = 这一项是出厂默认值，界面上会在文字后面补一个强调色「（推荐）」。</summary>
-        public bool IsDefault { get; set; }
-    }
-
-    /// <summary>课表里的一节课：第几节（1 起）+ 起止时间。只给 <see cref="SubjectFolderTiming"/> 用。</summary>
-    public sealed class LessonPeriod
-    {
-        public LessonPeriod() { }
-
-        public LessonPeriod(int period, TimeSpan start, TimeSpan end)
-        {
-            Period = period;
-            Start = start;
-            End = end;
-        }
-
-        /// <summary>第几节，1 起（和课表读出顺序一致）。</summary>
-        public int Period { get; set; }
-
-        public TimeSpan Start { get; set; }
-
-        public TimeSpan End { get; set; }
-    }
-
-    /// <summary>一次「该不该打开文件夹」判定的结果。</summary>
-    public sealed class FolderMomentHit
-    {
-        /// <summary>true = 这一刻正好落在打开窗口里。</summary>
-        public bool Hit { get; set; }
-
-        /// <summary>命中的是哪一档。</summary>
-        public SubjectFolderMoment Moment { get; set; }
-
-        /// <summary>命中的是第几节（1 起）；没命中是 0。</summary>
-        public int Period { get; set; }
-
-        /// <summary>
-        /// 去重键：日期 + 档位 + 第几节 + 起止时间。同一节课同一个键，
-        /// 所以「同一节课只开一次」；键里带日期，第二天同一节课照样能开。
-        /// </summary>
-        public string Key { get; set; } = "";
-
-        /// <summary>写进 app.log 的中文说明，例："上课前 2 分钟 · 第3节 09:40 开始"。</summary>
-        public string Reason { get; set; } = "";
-    }
-
-    /// <summary>
-    /// 「什么时候打开学科课件文件夹」的时间判定（2026-10-31）。
-    /// 纯计算：不碰 ClassIsland、不自己读系统时间（<c>now</c> 由调用方给），
-    /// 所以离屏测试能把一天里的任意时刻直接喂进来。
-    /// </summary>
-    public static class SubjectFolderTiming
-    {
-        /// <summary>分钟数的上限，设置页 NumericUpDown 的 Maximum 也用这个（30）。</summary>
-        public const int MaxOpenMinutes = 30;
-
-        /// <summary>N = 0 时用的窗口长度：退化成"打铃那一刻之后的一分钟"，否则窗口是空的、永远不触发。</summary>
-        static readonly TimeSpan ZeroMinuteWindow = TimeSpan.FromMinutes(1);
-
-        /// <summary>
-        /// 判定 <paramref name="now"/> 这一刻该不该打开文件夹。
-        /// <list type="bullet">
-        /// <item>上课开始时：[start, end]（和原来"正课一开始"完全一致）。</item>
-        /// <item>上课前 N 分钟：N &gt; 0 时取 [start - N 分钟, start)，N = 0 时取 [start, start + 1 分钟)。</item>
-        /// <item>下课后 N 分钟：N &gt; 0 时取 (end, end + N 分钟]，N = 0 时取 (end, end + 1 分钟]。</item>
-        /// </list>
-        /// 窗口左闭右开/左开右闭是为了让相邻两节的窗口不重叠（上一节的下课窗口 vs 下一节的上课窗口）。
-        /// </summary>
-        public static FolderMomentHit Evaluate(SubjectFolderMoment moment, DateTime now,
-            IList<LessonPeriod> periods, int beforeMinutes, int afterMinutes)
-        {
-            var hit = new FolderMomentHit { Moment = moment };
-            if (periods == null || periods.Count == 0) return hit;
-
-            TimeSpan t = now.TimeOfDay;
-            string day = now.ToString("yyyy-MM-dd");
-            int n = moment == SubjectFolderMoment.BeforeClass ? beforeMinutes : afterMinutes;
-            if (n < 0) n = 0;
-            if (n > MaxOpenMinutes) n = MaxOpenMinutes;
-            TimeSpan window = TimeSpan.FromMinutes(n);
-
-            for (int i = 0; i < periods.Count; i++)
-            {
-                var p = periods[i];
-                if (p == null) continue;
-                switch (moment)
-                {
-                    case SubjectFolderMoment.LessonStart:
-                        if (t >= p.Start && t <= p.End)
-                        {
-                            return Make(hit, p, day, "start",
-                                "上课开始 · 第" + p.Period + "节 "
-                                + LessonWindow.Fmt(p.Start) + "-" + LessonWindow.Fmt(p.End));
-                        }
-                        break;
-
-                    case SubjectFolderMoment.BeforeClass:
-                    {
-                        TimeSpan lo = n == 0 ? p.Start : p.Start - window;
-                        TimeSpan hi = n == 0 ? p.Start + ZeroMinuteWindow : p.Start;
-                        if (t >= lo && t < hi)
-                        {
-                            return Make(hit, p, day, "before",
-                                (n == 0 ? "上课前 0 分钟（打铃那一刻）" : "上课前 " + n + " 分钟")
-                                + " · 第" + p.Period + "节 " + LessonWindow.Fmt(p.Start) + " 开始");
-                        }
-                        break;
-                    }
-
-                    case SubjectFolderMoment.AfterClass:
-                    {
-                        TimeSpan hi = n == 0 ? p.End + ZeroMinuteWindow : p.End + window;
-                        if (t > p.End && t <= hi)
-                        {
-                            return Make(hit, p, day, "after",
-                                (n == 0 ? "下课后 0 分钟（打铃那一刻）" : "下课后 " + n + " 分钟")
-                                + " · 第" + p.Period + "节 " + LessonWindow.Fmt(p.End) + " 下课");
-                        }
-                        break;
-                    }
-                }
-            }
-
-            return hit;
-        }
-
-        static FolderMomentHit Make(FolderMomentHit hit, LessonPeriod p, string day, string kind, string reason)
-        {
-            hit.Hit = true;
-            hit.Period = p.Period;
-            hit.Key = day + "|" + kind + "|" + p.Period + "|"
-                      + LessonWindow.Fmt(p.Start) + "-" + LessonWindow.Fmt(p.End);
-            hit.Reason = reason;
-            return hit;
-        }
-
-        /// <summary>
-        /// 「同一节课只打开一次」：键和上一次开过的键一样就不再触发。
-        /// 判定放在这里、而不是写在服务里，是为了离屏测试能直接断言（服务那边只是记一记 <c>lastKey</c>）。
-        /// </summary>
-        public static bool ShouldFire(string lastKey, FolderMomentHit hit)
-        {
-            return hit != null && hit.Hit && !string.IsNullOrEmpty(hit.Key) && !string.Equals(hit.Key, lastKey, StringComparison.Ordinal);
-        }
-    }
-
-    /// <summary>
-    /// 滑条上「出厂默认值在哪」那根短线的位置换算（2026-10-31 任务B）。
-    /// 纯数学、不碰 Avalonia：界面把滑条的实际宽度喂进来，得到短线的左边距。
-    /// 为什么要它：Avalonia 11 的 Slider 没有原生默认值标记，只能在同一个 Grid 里叠一条 2px 的 Border，
-    /// 而它落在哪儿必须同时跟着「滑条长度」「最小值/最大值」「当前宽度」换算 —— 换个窗口宽度还写死像素就偏了。
-    /// </summary>
-    public static class DefaultMarkGeometry
-    {
-        /// <summary>刻度线宽度（与两个界面里 Border 的 Width="2" 一致）。</summary>
-        public const double MarkWidth = 2;
-
-        /// <summary>滑块半径（Fluent 的拇指约 20px 宽），拇指中心走不到滑条两头，所以两端各留这么多。</summary>
-        public const double ThumbRadius = 10;
-
-        /// <summary>
-        /// 算出刻度线左边距：<c>inset + 百分比 * (宽度 - 2*inset) - 线宽/2</c>，
-        /// 再夹到 <c>[0, 宽度-线宽]</c>（宽度未知/太窄/范围非法时返回 0，不让界面炸）。
-        /// </summary>
-        public static double Offset(double width, double min, double max, double value)
-        {
-            if (double.IsNaN(width) || double.IsInfinity(width) || width <= 0) return 0;
-            if (double.IsNaN(min) || double.IsNaN(max) || double.IsInfinity(min) || double.IsInfinity(max)) return 0;
-            if (max <= min) return 0;
-            if (double.IsNaN(value)) value = min;
-
-            double fraction = (value - min) / (max - min);
-            if (fraction < 0) fraction = 0;
-            if (fraction > 1) fraction = 1;
-
-            double travel = width - 2 * ThumbRadius;
-            if (travel < 0) travel = 0;
-            double left = ThumbRadius + fraction * travel - MarkWidth / 2;
-
-            double maxLeft = width - MarkWidth;
-            if (maxLeft < 0) maxLeft = 0;
-            if (left < 0) left = 0;
-            if (left > maxLeft) left = maxLeft;
-            return left;
-        }
-
-        /// <summary>默认值在整条滑条上的百分比（0–100），写日志和报告时好读。</summary>
-        public static double Percent(double min, double max, double value)
-        {
-            if (max <= min) return 0;
-            double f = (value - min) / (max - min);
-            if (f < 0) f = 0;
-            if (f > 1) f = 1;
-            return f * 100;
-        }
-
-        /// <summary>把 "最小,最大,默认值" 这样的 ConverterParameter 拆成三个数；拆不动返回 false。</summary>
-        public static bool TryParseParameter(string? parameter, out double min, out double max, out double value)
-        {
-            min = 0;
-            max = 0;
-            value = 0;
-            if (string.IsNullOrWhiteSpace(parameter)) return false;
-            var parts = parameter!.Split(',');
-            if (parts.Length < 3) return false;
-            // 界面上的小数点可能是逗号（某些区域设置），这里只认点号，和 XAML 里写的保持一样。
-            if (!double.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out min)) return false;
-            if (!double.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out max)) return false;
-            if (!double.TryParse(parts[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return false;
-            return true;
-        }
+        internal Action<string>? LogSink { get; set; }
     }
 }

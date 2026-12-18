@@ -13,6 +13,8 @@
 | ✅ 2 | 8 项缺陷修复（见 PR #17） | 课件续页设置入口、导出回退、GoBackOrHome、欢迎页加宽、DPI 模糊、背景白闪、ClassIsland 联动开关、ci-widget 双版本 |
 | ✅ 3 | AppSettings 抽到 `src/Domain/` | 纯数据类物理挪出 SettingsStore，命名空间仍 Services（554 处引用不动）；SelfCheck 加**设置往返 10 断言**，92→102 |
 | ✅ 4 | 架构第 1 步：DI 组合根 + `ISettingsStore` 接缝 | 加 `Microsoft.Extensions.DependencyInjection` 6.0.0 + `CommunityToolkit.Mvvm` 8.2.1；`App.Container` 在 `Settings.Load()` 后 Build；容器复用 App 单例并加 `ReferenceEquals` 自守卫。当前**只接线不消费**，行为零变化 |
+| ✅ 5 | 大文件拆分（9 个 god class + 2 个桥接 + 2 个课件续页内部文件） | ToolSidebarWindow / NativeOverlayCard / MainWindow / HubAiPage / SettingsPage / SessionEngine / ControlPanel / SidebarLibraryPage / ShellPage；2026-12-14 补拆 `PptBridge`（1038）、`SeewoBridge`（783）、`DeckRemap`（835）、`SyncSettings`（953）。**拆分尚待 Windows 编译验证** |
+| ✅ 6 | 同步正式版 dv1.2.4（`e4e1a71`） | 65 个文件改动全部合入重构目录：三个必修 bug（关于页、网页遮挡、协议跳转）+ 性能/审计优化 + 版本号 1.2.4 |
 
 > ⚠️ 修正一处旧数：`AppSettings` 可持久化属性实测 **149 个**（早期记的 155/156 混入了 PinnedApp 等嵌套类属性）。往返测试的哨兵即钉 ≥149，只增不减。
 
@@ -22,7 +24,7 @@
 |---|---|---|---|---|---|---|
 | **阶段 0** | 安全网补齐 | ① 设置序列化往返测试（已完成，149 属性 10 断言）；② 每页冒烟用 `--resource-check` 离屏代验（70/70），真逐页 VM 冒烟并入阶段 2 | 部分完成 | 低 | SelfCheck 现 102/102；离屏 resource-check 70/70 | 🟡 大部分完成 |
 | **阶段 1** | 空 catch 收口 | 699 处空 `catch` 分类处理：能补日志的补日志，确属忽略的加注释说明为何忽略。**用户决定：与后期代码重写一起做，本轮不动** | 699 处 / 2686 catch | 低（不改逻辑） | 编译 0 错误 + SelfCheck | ⏸ 推迟到重写期 |
-| **阶段 2** | 拆神类 | `ToolSidebarWindow`(4480行)、`NativeOverlayCard`(2950)、`MainWindow`(2755)、`ControlPanel`(1703) 按职责拆 partial / 独立类 | 4 个文件 ≈ 11000 行 | 中（引用密集） | 每拆一个编译 + 冒烟；保留原文件名做 facade | ⬜ 待开始 |
+| **阶段 2** | 拆神类 | 9 个 god class 已按职责拆 partial（最大 3288 行），`PptBridge` / `SeewoBridge` / `DeckRemap` / `SyncSettings` 已拆；下一步在 Windows 上补跑编译 + SelfCheck | 已完成 | 中（引用密集） | 每拆一个编译 + 冒烟；保留原文件名做 facade | ✅ 完成（待 Windows 编译验证） |
 | **阶段 3** | 拆 AppSettings | 已抽出到 `src/Domain/AppSettings.cs` 并有往返测试兜底；下一步按域分组（外观 / 侧边栏 / 工具 / 课件续页 / ClassIsland…），`SyncSettings`(14) 同样处理 | 149 属性 | 中（序列化兼容敏感，已有往返网） | 往返测试 + 旧设置文件读入测试 | 🟡 抽取完成，分组待做 |
 | **阶段 4** | 单一事实源 | 找出多来源状态（如主题、窗口尺寸、侧边栏开关），统一到一个 Store；删重复字段 | 待审计 | 中高 | 逐项对照行为不变 | ⬜ 待开始 |
 | **阶段 5** | 命名空间对齐 | `Features/Xxx` 的命名空间改成 `ClassSoftwareHub.Desktop.Features.Xxx`，目录与命名空间一致 | 284 个文件 | 低（纯机械，编译可验证） | 每批改完编译 + SelfCheck | ⬜ 待开始（可穿插做） |

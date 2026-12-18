@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -84,7 +84,7 @@ public sealed partial class VirtualKeyboardPage : PageBase
             _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
             _saveTimer.Tick += (timer, _) =>
             {
-                ((DispatcherTimer)timer).Stop();
+                (timer as DispatcherTimer)?.Stop();
                 App.Settings.Save();
             };
         }

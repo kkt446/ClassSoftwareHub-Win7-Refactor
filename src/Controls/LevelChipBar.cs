@@ -156,8 +156,7 @@ public sealed class LevelChipBar
 
         var chip = new Chip { Level = level, Label = label, Button = button, Content = content, CountText = count, Icon = icon, Host = host };
 
-        button.Checked += (_, _) => Sync(chip);
-        button.Unchecked += (_, _) => Sync(chip);
+        button.IsCheckedChanged += (_, _) => Sync(chip);
         button.Click += (_, _) => SelectionChanged?.Invoke();
 
         _chips.Add(chip);

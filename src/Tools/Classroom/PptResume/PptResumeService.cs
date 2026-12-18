@@ -89,7 +89,7 @@ public sealed class PptResumeSnapshot
 /// 下，两份数据互不覆盖。
 /// </para>
 /// </summary>
-public sealed class PptResumeService
+public sealed partial class PptResumeService
 {
     public static PptResumeService Current { get; } = new();
 
@@ -124,11 +124,22 @@ public sealed class PptResumeService
         "slidesync");
 
     /// <summary>
-    /// 台账目录。在 ClassIsland 联动页打开「共用课件记录」后，直接用插件的配置目录，
+    /// 台账目录。只有主设置里的「ClassIsland 联动」为自动时才可能共用记录：
+    /// 发现 ClassIsland 且它装了完整「课件续页」插件时，直接用插件的配置目录，
     /// 两边的课件进度就是同一份；设置与外观仍留在 CSH 自己的目录里，互不覆盖。
-    /// 目录在启动时定一次，运行中改开关要重启才生效。
+    /// 目录在启动时定一次，运行中改联动方式要重启才生效。
     /// </summary>
-    private static string LedgerDir => ClassIslandLink.SharedLedgerDir() ?? DataDir;
+    private static string LedgerDir
+    {
+        get
+        {
+            var mode = App.Settings.Current.ClassIslandLinkMode;
+            // 老配置里的 manual 与 off 一致：不再从课件续页面板手动操作 ClassIsland。
+            var auto = string.IsNullOrEmpty(mode)
+                       || string.Equals(mode, "auto", StringComparison.OrdinalIgnoreCase);
+            return auto ? (ClassIslandLink.SharedLedgerDir() ?? DataDir) : DataDir;
+        }
+    }
 
     private static string SettingsPath => Path.Combine(DataDir, "SyncSettings.json");
 
@@ -149,8 +160,8 @@ public sealed class PptResumeService
         _ciWidgetTried = true;
         try
         {
-            // 2026-12-08：尊重「ClassIsland 联动方式」——
-            //   auto（默认）：发现就自动装；manual/off：启动时不主动动 ClassIsland 的文件。
+            // 尊重主设置里的「ClassIsland 联动方式」（2026-12-14 起只有 auto / off）——
+            //   auto（默认）：发现就自动装精简版挂件并共用课件记录；off：不碰 ClassIsland 的文件。
             var mode = App.Settings.Current.ClassIslandLinkMode;
             if (mode is not ("auto" or null or ""))
             {
@@ -159,7 +170,12 @@ public sealed class PptResumeService
             }
 
             if (ClassIslandLink.Detect().Found)
+            {
                 ClassIslandLink.EnsureCiWidget(out var msg);
+                // 自动联动同时沿用「共用课件记录」：面板里的 ClassIsland 页已删除，
+                // 老师没有别的地方去勾这个开关了。只有装了完整插件时 SharedLedgerDir 才会生效。
+                if (!ClassIslandLink.ShareLedger) ClassIslandLink.ShareLedger = true;
+            }
         }
         catch (Exception ex)
         {
@@ -249,6 +265,17 @@ public sealed class PptResumeService
         }
     }
 
+    /// <summary>
+    /// 需要读写的操作在 EnsureStarted 之外还要确认「总开关没关且真的加载起来了」。
+    /// 否则关闭后残留的控件 / 调用会拿一份空 _data 去落盘，把已有记录清掉。
+    /// </summary>
+    private bool EnsureReady()
+    {
+        if (!IsEnabledBySettings) return false;
+        EnsureStarted();
+        lock (_gate) return _loaded;
+    }
+
     // ── 查询 ─────────────────────────────────────────────────────────────
 
     public PptResumeSnapshot Snapshot()
@@ -309,134 +336,10 @@ public sealed class PptResumeService
         }
     }
 
-    public PptLesson? CurrentLesson(DateTime? now = null)
-    {
-        EnsureStarted();
-        lock (_gate)
-        {
-            return CsesSchedule.FindLesson(_timetable, _data.SemesterStart, now ?? DateTime.Now);
-        }
-    }
-
-    /// <summary>严格当前课：start ≤ now &lt; end，不带任何前后宽限。</summary>
-    public PptScheduledLesson? CurrentOngoingLesson(DateTime? now = null)
-    {
-        EnsureStarted();
-        lock (_gate)
-        {
-            return FindOngoingLessonLocked(now ?? DateTime.Now);
-        }
-    }
-
-    /// <summary>下一节严格未来的课（start &gt; now），最多向后查两周以覆盖单双周。</summary>
-    public PptScheduledLesson? NextLesson(DateTime? now = null)
-    {
-        EnsureStarted();
-        lock (_gate)
-        {
-            return FindNextLessonLocked(now ?? DateTime.Now);
-        }
-    }
-
-    private PptScheduledLesson? FindOngoingLessonLocked(DateTime now)
-    {
-        var table = _timetable;
-        if (table is null) return null;
-
-        var weekday = WeekdayOf(now);
-        var parity = CsesSchedule.WeekParity(_data.SemesterStart, now);
-        foreach (var schedule in table.Schedules)
-        {
-            if (schedule.EnableDay != weekday) continue;
-            if (!ScheduleApplies(schedule, parity)) continue;
-
-            foreach (var item in schedule.Classes)
-            {
-                var lesson = CreateScheduledLesson(schedule, item, now.Date, true);
-                if (lesson is not null && now >= lesson.StartAt && now < lesson.EndAt)
-                    return lesson;
-            }
-        }
-
-        return null;
-    }
-
-    private PptScheduledLesson? FindNextLessonLocked(DateTime now)
-    {
-        var table = _timetable;
-        if (table is null) return null;
-
-        PptScheduledLesson? best = null;
-        for (var offset = 0; offset < 14; offset++)
-        {
-            var date = now.Date.AddDays(offset);
-            var weekday = WeekdayOf(date);
-            var parity = CsesSchedule.WeekParity(_data.SemesterStart, date);
-
-            foreach (var schedule in table.Schedules)
-            {
-                if (schedule.EnableDay != weekday) continue;
-                if (!ScheduleApplies(schedule, parity)) continue;
-
-                foreach (var item in schedule.Classes)
-                {
-                    var lesson = CreateScheduledLesson(schedule, item, date, false);
-                    if (lesson is null || lesson.StartAt <= now) continue;
-                    if (best is null || lesson.StartAt < best.StartAt) best = lesson;
-                }
-            }
-        }
-
-        return best;
-    }
-
-    private static PptScheduledLesson? CreateScheduledLesson(
-        CsesDaySchedule schedule, CsesClass item, DateTime date, bool ongoing)
-    {
-        var subject = (item.Subject ?? "").Trim();
-        if (subject.Length == 0) return null;
-        if (!TryTime(item.StartTime, out var start) || !TryTime(item.EndTime, out var end)) return null;
-        if (end <= start) return null;
-
-        return new PptScheduledLesson
-        {
-            Subject = subject,
-            Date = date,
-            Weekday = schedule.EnableDay,
-            Weeks = NormalizeWeeks(schedule.Weeks),
-            Start = start,
-            End = end,
-            Ongoing = ongoing,
-        };
-    }
-
-    private static bool ScheduleApplies(CsesDaySchedule schedule, string? parity)
-    {
-        var weeks = NormalizeWeeks(schedule.Weeks);
-        return weeks == "all" || parity is null || weeks == parity;
-    }
-
-    private static string NormalizeWeeks(string? weeks)
-    {
-        var value = (weeks ?? "all").Trim().ToLowerInvariant();
-        return value == "odd" || value == "even" ? value : "all";
-    }
-
-    private static int WeekdayOf(DateTime date) => ((int)date.DayOfWeek + 6) % 7 + 1;
-
-    private static bool TryTime(string? text, out TimeSpan time)
-    {
-        time = default;
-        var value = (text ?? "").Trim();
-        if (value.Length == 0) return false;
-
-        return TimeSpan.TryParseExact(value, @"hh\:mm\:ss", CultureInfo.InvariantCulture, out time)
-               || TimeSpan.TryParseExact(value, @"hh\:mm", CultureInfo.InvariantCulture, out time)
-               || TimeSpan.TryParse(value, CultureInfo.InvariantCulture, out time);
-    }
 
     public string? RecordFile(string subject)
     {
+        if (!EnsureReady()) return null;
         lock (_gate)
         {
             return _data.Subjects.TryGetValue(subject ?? "", out var record) && record.File.Length > 0
@@ -449,7 +352,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) ImportCses(string path)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动，无法导入课表。");
         try
         {
             var json = File.ReadAllText(path);
@@ -462,10 +365,10 @@ public sealed class PptResumeService
         }
     }
 
-    /// <summary>直接导入 CSES JSON / YAML 文本（本机 API 与 CI 联动用）。</summary>
+    /// <summary>直接导入 CSES JSON / YAML 文本（本机 API 与课表面板用）。</summary>
     public (bool Ok, string Message) ImportCsesJson(string json, string source)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动，无法导入课表。");
         try
         {
             var table = CsesSchedule.Parse(json, out var error);
@@ -495,6 +398,7 @@ public sealed class PptResumeService
 
     public void ClearTimetable()
     {
+        if (!EnsureReady()) return;
         lock (_gate)
         {
             _data.TimetableJson = "";
@@ -508,7 +412,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) ApplySemesterStart(string text)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动。");
         var value = (text ?? "").Trim();
 
         if (value.Length > 0)
@@ -535,7 +439,7 @@ public sealed class PptResumeService
 
     public (bool Ok, string Message) AssignFile(string subject, string file)
     {
-        EnsureStarted();
+        if (!EnsureReady()) return (false, "课件续页已关闭或尚未启动。");
         subject = (subject ?? "").Trim();
         if (subject.Length == 0) return (false, "先确定科目：导入课表或等程序从放映的 PPT 里识别。");
         if (!File.Exists(file)) return (false, "课件文件不存在：" + file);
@@ -568,6 +472,7 @@ public sealed class PptResumeService
 
     public void RemoveRecord(string subject)
     {
+        if (!EnsureReady()) return;
         lock (_gate)
         {
             if (_data.Subjects.Remove(subject))
@@ -589,9 +494,13 @@ public sealed class PptResumeService
 
     // ── 续播 ─────────────────────────────────────────────────────────────
 
-    public void Resume(string subject)
+    public bool Resume(string subject)
     {
-        EnsureStarted();
+        if (!EnsureReady())
+        {
+            SetMessage("课件续页已关闭或尚未启动。");
+            return false;
+        }
         subject = (subject ?? "").Trim();
 
         PptRecord? record;
@@ -603,14 +512,14 @@ public sealed class PptResumeService
         if (record is null || record.File.Length == 0)
         {
             SetMessage("「" + subject + "」还没有课件记录：先在控制面板的「课件库」里选择这个科目的课件。");
-            return;
+            return false;
         }
 
         bool seewo = SeewoBridge.IsSeewoKey(record.File);
         if (!seewo && !File.Exists(record.File))
         {
             SetMessage("课件文件找不到了：" + record.File + "（可能被移动或重命名）");
-            return;
+            return false;
         }
 
         var (slide, note) = ResolveResumeSlide(record);
@@ -618,24 +527,29 @@ public sealed class PptResumeService
         if (engine is null)
         {
             SetMessage("续播引擎还没启动，请稍后再试。");
-            return;
+            return false;
         }
 
         SetMessage("正在唤起演示程序，从第 " + slide + " 页继续…" + (note.Length > 0 ? " " + note : ""));
         engine.RequestJumpTo(record.File, slide);
+        return true;
     }
 
-    public void ResumeCurrent()
+    public bool ResumeCurrent()
     {
-        EnsureStarted();
+        if (!EnsureReady())
+        {
+            SetMessage("课件续页已关闭或尚未启动。");
+            return false;
+        }
         var lesson = CurrentLesson();
         if (lesson is null)
         {
             SetMessage("现在没有找到对应课程：先导入 CSES 课表，或直接按科目续播。");
-            return;
+            return false;
         }
 
-        Resume(lesson.Subject);
+        return Resume(lesson.Subject);
     }
 
     /// <summary>
@@ -1055,163 +969,6 @@ public sealed class PptResumeService
         try { api?.Dispose(); } catch { }
     }
 
-    private void OnAppThemeVariantChanged(object? sender, EventArgs e)
-    {
-        try
-        {
-            Dispatcher.UIThread.Post(() =>
-            {
-                try
-                {
-                    lock (_gate)
-                    {
-                        if (!_loaded) return;
-                        RecomputeAppearanceLocked();
-                    }
-                    RaiseChanged();
-                }
-                catch (Exception ex)
-                {
-                    AppLog.Catch("ppt-resume", "跟随软件主题刷新卡片颜色", ex, LogLevel.Debug);
-                }
-            });
-        }
-        catch { }
-    }
-
-    private System.Threading.Timer? _saveTimer;
-
-    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        // 滑块一拖就是几十次变更，攒 600 ms 写一次盘。
-        _saveTimer ??= new System.Threading.Timer(_ => SaveSettings(), null,
-            System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
-        try { _saveTimer.Change(600, System.Threading.Timeout.Infinite); } catch { }
-
-        if (e.PropertyName == nameof(SyncSettings.ApiEnabled)
-            || e.PropertyName == nameof(SyncSettings.ApiPort)
-            || e.PropertyName == nameof(SyncSettings.ApiToken))
-        {
-            lock (_gate)
-            {
-                if (_loaded)
-                {
-                    StopApiLocked();
-                    StartApiLocked();
-                }
-            }
-        }
-
-        Dispatcher.UIThread.Post(ApplySettingsToCard);
-    }
-
-    private void ApplySettingsToCard()
-    {
-        try
-        {
-            DeckLauncher.Preferred = _settings.DeckOpenApp;
-            RecomputeAppearanceLocked();
-            _card?.Configure(_appearance ?? new CardAppearance(),
-                _settings.AutoShowOverlay, _settings.AutoHide, _settings.AutoHideSeconds,
-                _settings.EnableControlPanel);
-            if (_engine is not null) _engine.Diag = _settings.DiagnosticLog;
-        }
-        catch (Exception ex)
-        {
-            AppLog.Catch("ppt-resume", "应用课件续页设置", ex, LogLevel.Debug);
-        }
-    }
-
-    private void SaveSettings()
-    {
-        try
-        {
-            Directory.CreateDirectory(DataDir);
-            var json = JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(SettingsPath, json);
-        }
-        catch (Exception ex)
-        {
-            AppLog.Catch("ppt-resume", "保存课件续页设置", ex, LogLevel.Debug);
-        }
-    }
-
-    /// <summary>重新算一遍「软件主题 ⊕ 用户自定义」。</summary>
-    public CardAppearance RecomputeAppearance()
-    {
-        EnsureStarted();
-        RecomputeAppearanceLocked();
-        return _appearance ?? new CardAppearance();
-    }
-
-    private void RecomputeAppearanceLocked()
-    {
-        _theme ??= AppTheme.Load(DataDir, null);
-        ProbeUiThemeLocked();
-        _appearance = CardAppearance.Resolve(_settings, _theme);
-        _card?.SetAppearance(_appearance);
-    }
-
-    /// <summary>强调色优先取 Avalonia 运行时的系统强调色（软件主题色）。</summary>
-    private void ProbeUiThemeLocked()
-    {
-        if (_theme is null) return;
-        try
-        {
-            if (TryBrush("AccentFillColorDefaultBrush", out var c)
-                || TryBrush("SystemAccentColor", out c)
-                || TryBrush("SystemAccentColorDark1", out c))
-            {
-                _theme.AccentR = c.R;
-                _theme.AccentG = c.G;
-                _theme.AccentB = c.B;
-                _theme.AccentFromUi = true;
-                _theme.AccentNote = "avalonia:accent";
-            }
-            else
-            {
-                _theme.AccentFromUi = false;
-                _theme.AccentNote = "default";
-            }
-
-            // 工具浮窗 / 文件搜索窗用的就是这把画刷；卡片底色跟着它，
-            // 换主题时 ActualThemeVariantChanged 会再探一次。
-            if (TryBrush("ApplicationPageBackgroundThemeBrush", out var bg))
-            {
-                _theme.BgR = bg.R;
-                _theme.BgG = bg.G;
-                _theme.BgB = bg.B;
-                _theme.BackgroundHex = string.Format("#{0:X2}{1:X2}{2:X2}", bg.R, bg.G, bg.B);
-            }
-        }
-        catch
-        {
-            _theme.AccentFromUi = false;
-        }
-    }
-
-    private static bool TryBrush(string key, out Avalonia.Media.Color color)
-    {
-        color = default;
-        try
-        {
-            var app = Avalonia.Application.Current;
-            if (app is null) return false;
-            if (!app.TryFindResource(key, out var value) || value is null) return false;
-            if (value is Avalonia.Media.SolidColorBrush brush)
-            {
-                color = brush.Color;
-                return true;
-            }
-            if (value is Avalonia.Media.Color direct)
-            {
-                color = direct;
-                return true;
-            }
-        }
-        catch { }
-        return false;
-    }
 
     // ── 引擎事件 ─────────────────────────────────────────────────────────
 

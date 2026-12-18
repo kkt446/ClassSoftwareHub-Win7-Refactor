@@ -56,8 +56,8 @@ public sealed partial class MiniPickNumber : UserControl
         // ⚠️ 移植说明：原版是 SelectorBar 的 SelectionChanged（还要等 Loaded 后排队拨档，防它自动选第一项）；
         //    本仓库用一排同 GroupName 的 RadioButton（见 LogViewerPage 的既有约定），不存在"自动选第一项"，
         //    Checked 直接回调即可，不需要排队拨档。
-        ModeRangeRadio.Checked += (s, _) => OnPoolModeChanged(s);
-        ModeRosterRadio.Checked += (s, _) => OnPoolModeChanged(s);
+        ModeRangeRadio.IsCheckedChanged += (s, _) => { if (s is RadioButton rb && rb.IsChecked == true) OnPoolModeChanged(s); };
+        ModeRosterRadio.IsCheckedChanged += (s, _) => { if (s is RadioButton rb && rb.IsChecked == true) OnPoolModeChanged(s); };
 
         ToNumberBox.ValueChanged += (_, _) => OnSettingChanged();
         CountNumberBox.ValueChanged += (_, _) => OnSettingChanged();

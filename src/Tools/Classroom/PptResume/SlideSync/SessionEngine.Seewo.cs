@@ -1,4 +1,4 @@
-﻿// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
+// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
 using System;
 using System.Collections.Generic;
 
@@ -89,7 +89,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             }
         }
 
-        PptSnapshot NewSeewoSnapshot(bool showingNow, string title, int current, int total, string diag = null)
+        PptSnapshot NewSeewoSnapshot(bool showingNow, string title, int current, int total, string? diag = null)
         {
             return new PptSnapshot
             {
@@ -281,6 +281,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 return;
             }
 
+            if (current == null) return;
             if (snap.Current > highest) highest = snap.Current;
             // 记“翻到过的最远页”，不是“关掉时停在哪一页”：老师上完课常把课件翻回第 1 页再关，
             // 那一页不是下次要接着讲的地方。EndSlide 的语义就是这份课件讲到哪儿了。

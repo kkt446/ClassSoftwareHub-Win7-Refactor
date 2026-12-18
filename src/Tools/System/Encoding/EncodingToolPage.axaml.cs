@@ -259,7 +259,7 @@ public sealed partial class EncodingToolPage : PageBase
         try
         {
             // 原版经 DataView.GetStorageItemsAsync() 取文件 → Avalonia 直接给文件名列表
-            var path = e.Data?.GetFileNames()?.FirstOrDefault();
+            var path = e.Data?.GetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => !string.IsNullOrEmpty(p));
             if (path is not null) await LoadFileAsync(path);
         }
         catch (Exception ex)
@@ -396,7 +396,7 @@ public sealed partial class EncodingToolPage : PageBase
             return;
         }
 
-        var hit = Algorithms.FirstOrDefault(a => Norm(_fileHashTexts[a].Text) == expected);
+        var hit = Algorithms.FirstOrDefault(a => Norm(_fileHashTexts[a].Text ?? "") == expected);
         if (hit is not null)
         {
             MatchText.Text = $"✓ 与 {hit} 一致";

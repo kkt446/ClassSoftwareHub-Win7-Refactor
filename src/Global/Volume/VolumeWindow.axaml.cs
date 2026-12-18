@@ -249,7 +249,7 @@ public sealed partial class VolumeWindow : Window
 
     private PixelRect WorkArea()
     {
-        try { return Screens.Primary.WorkingArea; }
+        try { return Screens.Primary?.WorkingArea ?? new PixelRect(0, 0, 1920, 1040); }
         catch { return new PixelRect(0, 0, 1920, 1040); }
     }
 

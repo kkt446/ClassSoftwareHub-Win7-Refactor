@@ -1,0 +1,60 @@
+name: Build Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'refactor/**'
+      - 'sync-1.2.4'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Build Release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet build src/ClassSoftwareHub.Win7.csproj -c Release -m:1 -v:minimal 2>&1 | Tee-Object -FilePath build.log
+          $code = $LASTEXITCODE
+          Write-Host "=== BUILD EXIT CODE: $code ==="
+          $warn = Select-String -Path build.log -Pattern 'warning [A-Z]+[0-9]+' -AllMatches
+          $count = 0
+          $codes = @{}
+          foreach ($line in Get-Content build.log) {
+            foreach ($m in [regex]::Matches($line, 'warning ([A-Z]+[0-9]+)')) {
+              $count++
+              $c = $m.Groups[1].Value
+              if ($codes.ContainsKey($c)) { $codes[$c]++ } else { $codes[$c] = 1 }
+            }
+          }
+          Write-Host "=== WARNING COUNT: $count ==="
+          $codes.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { Write-Host ("{0}: {1}" -f $_.Key, $_.Value) }
+          if ($code -ne 0) { exit $code }
+
+      - name: SelfCheck
+        shell: pwsh
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet run --project tests/ClassSoftwareHub.SelfCheck/ClassSoftwareHub.SelfCheck.csproj -c Release 2>&1 | Tee-Object -FilePath selfcheck.log
+          Write-Host "=== SELFCHECK EXIT CODE: $LASTEXITCODE ==="
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-check-logs
+          path: |
+            build.log
+            selfcheck.log

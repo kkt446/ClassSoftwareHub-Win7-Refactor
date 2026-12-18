@@ -195,6 +195,25 @@ public sealed partial class SettingsPage
     /// <summary>一键清除：删掉全部旧版本缓存目录（当前正在用的保留），先确认再后台执行。</summary>
     private async void ClearCache_Click(object? sender, RoutedEventArgs e)
     {
+        // ⛔ async void 漏出去的异常没人接：Release 下被全局兜底吞掉（用户看到对话框
+        //    一直不关、什么也没发生），DEBUG 下直接带走进程。
+        //    这个方法里 CacheHome.Scan() 要遍历磁盘目录 —— 教室机上有受管权限、
+        //    有杀软占用，UnauthorizedAccessException / IOException 都不是罕见情况，
+        //    而且它们发生在第一行，连后面的 try 都碰不到。整段兜住。
+        try
+        {
+            await ClearCacheCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Exception("cache", ex, "清除旧版本缓存");
+            try { await ShowCacheMessageAsync("清除缓存失败", ex.Message, "关闭"); }
+            catch { /* 连提示都弹不出来就只能记日志了 */ }
+        }
+    }
+
+    private async Task ClearCacheCoreAsync()
+    {
         var stale = Services.CacheHome.Scan().Where(x => !x.IsCurrent).ToList();
 
         if (stale.Count == 0)

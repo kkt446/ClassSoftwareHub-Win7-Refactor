@@ -527,7 +527,7 @@ public sealed partial class ToolPaletteWindow : Window
             var hDip = s.PaletteH > 0 ? Math.Max(MinHeight, s.PaletteH) : PaletteHeightDip;
             ClientSize = new Size(wDip, hDip);
 
-            var work = Screens.Primary.WorkingArea;    // 物理像素（= 原版 DisplayArea.Primary.WorkArea）
+            var work = Screens.Primary?.WorkingArea ?? new PixelRect(0, 0, 1920, 1040);    // 物理像素（= 原版 DisplayArea.Primary.WorkArea）
             var sizeW = ClientWidthPx();
             var sizeH = ClientHeightPx();
 

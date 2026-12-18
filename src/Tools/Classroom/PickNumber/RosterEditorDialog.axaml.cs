@@ -229,7 +229,7 @@ public sealed partial class RosterEditorDialog : ContentDialog
         // 先用 Items.IndexOf 换下标再取容器。
         var index = RosterList.Items.IndexOf(entry);
         if (index < 0) return;
-        if (RosterList.ItemContainerGenerator.ContainerFromIndex(index) is not Visual container) return;
+        if (RosterList.ContainerFromIndex(index) is not Visual container) return;
 
         var box = FindDescendant<TextBox>(container);
         if (box is null) return;

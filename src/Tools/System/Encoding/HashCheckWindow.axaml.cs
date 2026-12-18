@@ -1,3 +1,5 @@
+using Avalonia.Platform.Storage;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -100,7 +102,7 @@ public sealed partial class HashCheckWindow : Window
     /// <summary>
     /// 摊开这扇窗；已经开着就把它调到前面（不重新建、不丢当前算好的结果）。
     /// </summary>
-    public static void Show()
+    public static new void Show()
     {
         try
         {
@@ -404,7 +406,7 @@ public sealed partial class HashCheckWindow : Window
             DropTitle.Text = IdleTitle;
 
             // 原版经 DataView.GetStorageItemsAsync() 取文件 → Avalonia 直接给文件名列表
-            var path = e.Data?.GetFileNames() is { } names ? System.Linq.Enumerable.FirstOrDefault(names) : null;
+            var path = e.Data?.GetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => !string.IsNullOrEmpty(p));
             if (path is not null) await LoadFileAsync(path);
         }
         catch (Exception ex)
