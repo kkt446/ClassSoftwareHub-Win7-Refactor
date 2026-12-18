@@ -1,6 +1,6 @@
 # 重构总账
 
-> 分支 `refactor-continue`（PR #1 合并基线 `6ef5b2d` 之上继续）· 最后更新 2026-12-18（B6 真解耦三刀：CardGeometry（进度+顶部齿轮/竖带几何）/ FileSearchMatcher 两个纯函数抽型 + SelfCheck 154 断言；见第五、六节）
+> 分支 `refactor-continue`（基于 PR #1 头提交 `6ef5b2d` 继续；PR 尚未合并）· 最后更新 2026-12-18（B6 真解耦三刀：CardGeometry（进度+顶部齿轮/竖带几何）/ FileSearchMatcher 两个纯函数抽型 + SelfCheck 154 断言；见第五、六节）
 > 配套文档：[REFACTOR-PLAN.md](REFACTOR-PLAN.md)（计划）、[ARCHITECTURE.md](ARCHITECTURE.md)（目标架构）
 
 ## 一、拆了多少
@@ -38,7 +38,7 @@
 | `MarkdownToolPage.axaml.cs` | 1089 | **484** | **-56%** | `.Editing.cs` `.Layout.cs` `.Export.cs` |
 | `SnipOverlayWindow.axaml.cs` | 1080 | **418** | **-61%** | `.Selection.cs` `.Lens.cs` `.Commit.cs` |
 
-> 2026-12-15 夜：在 PR #1 合并基线（6ef5b2d）上继续第二轮拆分；全部 .cs 文件已压到 **800 行以下**，
+> 2026-12-15 夜：在 PR #1 头提交基线（6ef5b2d）上继续第二轮拆分；全部 .cs 文件已压到 **800 行以下**，
 > 剩余两个 800+ 文件是 XAML 视图（SettingsPage.axaml 1050 行、ControlPanel.axaml 991 行），按约定不拆视图。
 
 **合计**：本轮（含 2026-12-15 iPhone 侧追加拆分）累计拆出 **92 个职责清晰的 partial / 独立类型文件**，

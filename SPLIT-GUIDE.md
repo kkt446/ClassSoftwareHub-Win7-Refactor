@@ -61,6 +61,6 @@
 
 - **别**手工把 obj 中间 dll 拷到 bin —— XAML 资源未嵌入，运行报 `No precompiled XAML found`。
 - **别**动主仓库 `C:\Users\xzq\Desktop\github\ClassSoftwareHub-windows7`（另一会话在维护）。
-- **别**动 `refactor-preview` 分支（PR #1 已合并）；工作分支是 `refactor-continue`。
+- **别**动 `refactor-preview` / `pr-1` 分支（PR 尚未合并，它们是 PR 的源/基线）；工作分支是 `refactor-continue`。
 - `pwsh cd` 不改变 .NET 进程的 CWD，**永远用绝对路径**读写文件。
 - 拆完**立刻** `git status` + `git ls-files --error-unmatch <newfile>` 确认新文件已 `git add`。
