@@ -11,7 +11,9 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         }
 
         /// <summary>
-        /// 右上角齿轮（控制面板入口）的几何（纯函数；测试工程反射调用，在 96/144 dpi 下验命中区）。
+        /// 右上角齿轮（控制面板入口）的几何（纯函数，只依赖入参与类内 const 尺寸）。
+        /// 与下面移走的 ProgressRatio 等不同：本函数要 <c>Rect32</c> 与 NativeOverlayCard 的 const 尺寸，
+        /// 暂未纳入 SelfCheck 离线断言（2026-10-24 原注释称"测试工程反射调用"与事实不符，已更正）。
         /// 2026-10-24 改版：文件夹图标删了（卡片上不再有「课件库」入口，代码保留但暂时不可达），
         /// 齿轮占它原来的右上角位置；右上角那个收起箭头也搬去了左边缘的竖带（见 RailRect）。
         /// 图标顶端对齐标题行中线，命中区四周外扩 6px 免瞄准，但顶端仍压在客户区里（144 dpi 也不为负）。
@@ -46,36 +48,9 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 : new Rect32(0, 0, railW, height);
         }
 
-        /// <summary>进度比例 = 已讲页数 / 总页数，夹到 0..1：超过总页数（老师手动翻到片尾）算 100%。</summary>
-        internal static double ProgressRatio(int page, int total)
-        {
-            if (total <= 0 || page <= 0) return 0;
-            if (page >= total) return 1;
-            return page / (double)total;
-        }
-
-        /// <summary>展开卡片底部那条横向进度条的填充宽度（从左往右）。</summary>
-        internal static int ProgressFillWidth(int width, int page, int total)
-        {
-            if (width <= 0) return 0;
-            int w = (int)Math.Round(width * ProgressRatio(page, total));
-            if (w < 0) w = 0;
-            if (w > width) w = width;
-            // 讲了一页也要看得见：算出 0 但确实讲过时至少留 2px，否则会被圆角整段吃掉。
-            if (w == 0 && page > 0 && total > 0) w = Math.Min(width, 2);
-            return w;
-        }
-
-        /// <summary>收起药丸里那条竖向进度条的填充高度（从下往上）。</summary>
-        internal static int PillFillHeight(int height, int page, int total)
-        {
-            if (height <= 0) return 0;
-            int hh = (int)Math.Round(height * ProgressRatio(page, total));
-            if (hh < 0) hh = 0;
-            if (hh > height) hh = height;
-            if (hh == 0 && page > 0 && total > 0) hh = Math.Min(height, 2);
-            return hh;
-        }
+        // 注：ProgressRatio / ProgressFillWidth / PillFillHeight 三个纯函数已于 2026-12-17
+        //     抽到同命名空间的独立类型 <see cref="CardGeometry"/>（脱离卡片 Win32 依赖，
+        //     SelfCheck 可直接链入离线断言）。此处不再保留。
 
         /// <summary>
         /// 药丸里画不画那两行竖排数字（2026-10-25 用户第 3 条「设置里记得加悬浮窗缩成药丸时页码关闭」）。

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using ClassSoftwareHub.Desktop.Services;
+using ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 namespace ClassSoftwareHub.SelfCheck;
 
@@ -171,6 +172,43 @@ internal static class Program
             SoftwareSlug.EnsureUnique("demo", new[] { "demo" }) == "demo-2");
         Check("软件 ID 未占用时保持原样",
             SoftwareSlug.EnsureUnique("demo", System.Array.Empty<string>()) == "demo");
+
+        // ── 评审 B6（2026-12-17）：课件卡片进度几何纯函数 ──────────────
+        // ══════════════════════════════════════════════════════════════
+        //  三个纯函数从 NativeOverlayCard 抽到独立类型 CardGeometry（只依赖入参，
+        //  不碰卡片实例状态 / Win32 句柄），SelfCheck 直接链入本文件离线断言。
+        //  固化语义：比例夹 0..1；宽度/高度夹界；真讲过但算出 0 时至少留 2px。
+        foreach (var (page, total, want) in new[]
+        {
+            (0, 10, 0.0),   // 没讲：0
+            (1, 10, 0.1),   // 讲 1/10
+            (5, 10, 0.5),
+            (9, 10, 0.9),
+            (10, 10, 1.0),  // 到片尾：100%
+            (12, 10, 1.0),  // 老师手动翻过片尾：仍算 100%，不越界
+            (3, 0, 0.0),    // 无总页数：0
+            (0, 3, 0.0),    // 没讲
+        })
+        {
+            Check($"进度比例 [{page}/{total}]",
+                System.Math.Abs(CardGeometry.ProgressRatio(page, total) - System.Math.Round(want, 3)) < 0.001,
+                $"实际={CardGeometry.ProgressRatio(page, total)} 期望={want}");
+        }
+
+        // 横向进度条：宽度夹 0..width；讲了一页但按比例算成 0 时至少留 2px。
+        Check("进度条 0 页不画", CardGeometry.ProgressFillWidth(200, 0, 10) == 0);
+        Check("进度条 1/10", CardGeometry.ProgressFillWidth(200, 1, 10) == 20);
+        Check("进度条 1/2", CardGeometry.ProgressFillWidth(200, 5, 10) == 100);
+        Check("进度条 满页封顶", CardGeometry.ProgressFillWidth(200, 10, 10) == 200);
+        Check("进度条 窄条至少 2px", CardGeometry.ProgressFillWidth(4, 1, 1000) == 2);
+        Check("进度条 宽度为 0", CardGeometry.ProgressFillWidth(0, 5, 10) == 0);
+
+        // 竖向药丸进度条：同一语义换成高度。
+        Check("药丸 0 页不画", CardGeometry.PillFillHeight(100, 0, 10) == 0);
+        Check("药丸 1/10", CardGeometry.PillFillHeight(100, 1, 10) == 10);
+        Check("药丸 满页封顶", CardGeometry.PillFillHeight(100, 10, 10) == 100);
+        Check("药丸 窄药丸至少 2px", CardGeometry.PillFillHeight(3, 1, 1000) == 2);
+
 
         CheckElevatedArtifact();
         CheckMarkdownToHtml();

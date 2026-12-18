@@ -167,7 +167,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                                 // 30% 那一点点填充会画成一颗圆球，看不出「条」的意思（出图确认过）。
                                 int barRadius = Math.Min(Scaled(4), (bxr - bx) / 2);
                                 g.FillRounded(ProgressTrack, new Rect32(bx, barTop, bxr, barBottom), barRadius, true, true);
-                                int fh = PillFillHeight(pillRange, pillPage, pillTotal);
+                                int fh = CardGeometry.PillFillHeight(pillRange, pillPage, pillTotal);
                                 if (fh > 0)
                                 {
                                     g.FillRounded(barColor, new Rect32(bx, barBottom - fh, bxr, barBottom),
@@ -506,7 +506,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                                 // 参照 ClassIsland 的课程时间条：长度本身就是信息，不用再写字。
                                 var bar = new Rect32(pad, y, w - padR, y + barH);
                                 g.FillRounded(ProgressTrack, bar, barH / 2, true, true);
-                                int barFill = ProgressFillWidth(bar.R - bar.L, page, st.SlideCount);
+                                int barFill = CardGeometry.ProgressFillWidth(bar.R - bar.L, page, st.SlideCount);
                                 if (barFill > 0)
                                     g.FillRounded(accent, new Rect32(bar.L, bar.T, bar.L + barFill, bar.B), barH / 2, true, true);
                                 y += barH + Scaled(HistGapTop96);
