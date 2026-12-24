@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -153,7 +155,7 @@ public static partial class TeachingActions
                 count++;
                 if (detail.Length < 300) detail.Append($"[{TitleOf(hwnd)}/{cls}→{ok}] ");
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "教学操作窗口工具", __ex, LogLevel.Debug); }
             return true;
         }, IntPtr.Zero);
 
@@ -175,10 +177,10 @@ public static partial class TeachingActions
                     if (!IsOwnWindow(now)) return;              // 焦点已经不在我们身上了，别乱抢
                     NativeMethods.SetForegroundWindow(previous);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "教学操作窗口工具", __ex, LogLevel.Debug); }
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "教学操作窗口工具", __ex, LogLevel.Debug); }
     }
 
     // ── Win32 ────────────────────────────────────────────────
@@ -230,7 +232,7 @@ public static partial class TeachingActions
                 using var p = System.Diagnostics.Process.GetProcessById((int)pid);
                 ours = string.Equals(p.ProcessName, "ClassSoftwareHub", StringComparison.OrdinalIgnoreCase);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "教学操作窗口工具", __ex, LogLevel.Debug); }
 
             _ourPidCache[pid] = ours;
             return ours;
@@ -350,6 +352,6 @@ public static partial class TeachingActions
         {
             Core.AppLog.Write("teaching", level, message);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "教学操作窗口工具", __ex, LogLevel.Debug); }
     }
 }

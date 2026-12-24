@@ -199,7 +199,7 @@ public sealed partial class PptMenuWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页菜单窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=放映菜单｜触发=程序化 Close");
     }
 
@@ -214,7 +214,7 @@ public sealed partial class PptMenuWindow : Window
         // 上一次还开着（连按两下）：先按「收起」处理，再重新铺一遍。
         // ⚠️ 不走 Dismiss —— 那会把前台还给 PowerPoint，紧接着又抢回来，中间会闪。
         _closing = true;
-        try { CloseSubmenu(); } catch { }
+        try { CloseSubmenu(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页菜单窗口", __ex, LogLevel.Debug); }
         _closing = false;
 
         BuildMenu();
@@ -242,7 +242,7 @@ public sealed partial class PptMenuWindow : Window
 
         Activate();
         EnsureForeground();
-        try { Root.Focus(); } catch { }
+        try { Root.Focus(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页菜单窗口", __ex, LogLevel.Debug); }
 
         ArmWatchdog();
 
@@ -397,7 +397,7 @@ public sealed partial class PptMenuWindow : Window
         if (_closing) return;
         _closing = true;
 
-        try { CloseSubmenu(); } catch { }
+        try { CloseSubmenu(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页菜单窗口", __ex, LogLevel.Debug); }
         StopWatchdog();
 
         try { Hide(); } catch (Exception ex) { AppLog.Catch("pptmenu", "收起长按菜单", ex, LogLevel.Debug); }
@@ -523,7 +523,7 @@ public sealed partial class PptMenuWindow : Window
             AppLog.Catch("pptmenu", "长按菜单圆角", ex, LogLevel.Debug);
         }
 
-        try { _frame?.RefreshFrame("长按菜单显示后"); } catch { }
+        try { _frame?.RefreshFrame("长按菜单显示后"); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页菜单窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

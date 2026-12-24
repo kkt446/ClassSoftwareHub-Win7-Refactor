@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 /// <summary>
@@ -144,7 +146,7 @@ public sealed class RoundedCorners
     {
         if (!_attached) return;
         _attached = false;
-        try { _window.Resized -= OnResized; } catch { }
+        try { _window.Resized -= OnResized; } catch (Exception __ex) { AppLog.Catch("ui", "圆角窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>按窗口**当前**的实测尺寸重裁一次。尺寸没变就是空转。</summary>
@@ -181,7 +183,7 @@ public sealed class RoundedCorners
             var hwnd = Backdrop.TryGetHwnd(_window);
             if (hwnd != IntPtr.Zero) Clear(hwnd);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "圆角窗口", __ex, LogLevel.Debug); }
     }
 
     private void OnResized(object? sender, EventArgs e) => Refresh();
@@ -288,14 +290,14 @@ public sealed class RoundedCorners
             if (wasLogged)
                 PortLog.Step("圆角裁剪: 已清除（恢复矩形窗口）");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "圆角窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>按窗口句柄取句柄来清（只是省得调用方自己取）。</summary>
     public static void Clear(Window window)
     {
         if (window is null) return;
-        try { Clear(Backdrop.TryGetHwnd(window)); } catch { }
+        try { Clear(Backdrop.TryGetHwnd(window)); } catch (Exception __ex) { AppLog.Catch("ui", "圆角窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -321,7 +323,7 @@ public sealed class RoundedCorners
         {
             if (hdc != IntPtr.Zero)
             {
-                try { _ = NativeMethods.ReleaseDC(hwnd, hdc); } catch { }
+                try { _ = NativeMethods.ReleaseDC(hwnd, hdc); } catch (Exception __ex) { AppLog.Catch("ui", "圆角窗口", __ex, LogLevel.Debug); }
             }
         }
     }

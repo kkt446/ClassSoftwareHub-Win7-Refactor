@@ -185,7 +185,7 @@ public sealed partial class LogViewerPage : PageBase
                 catch { /* 单个文件读不到就跳过，别拖垮整张列表 */ }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志查看页", __ex, LogLevel.Debug); }
 
         // app.log 恒排第一（它是主文件），其余按最后写入倒序
         return list
@@ -270,7 +270,7 @@ public sealed partial class LogViewerPage : PageBase
         // ⚠️ 先量长度、再读内容：万一读的这一刻文件还在长，长度会大于实际解析到的内容，
         //    下一轮就会因为"又长了"再跟一次；反过来（先读后量）会把这批新增**永久漏掉**。
         long size = 0;
-        try { size = new FileInfo(f.Path).Length; } catch { }
+        try { size = new FileInfo(f.Path).Length; } catch (Exception __ex) { AppLog.Catch("ui", "日志查看页", __ex, LogLevel.Debug); }
 
         var (text, _) = LogReader.ReadTail(f.Path, LogReader.ListMaxBytes, LogReader.ListMaxLines);
 
@@ -387,7 +387,7 @@ public sealed partial class LogViewerPage : PageBase
             size = info.Length;
             modified = info.LastWriteTime;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志查看页", __ex, LogLevel.Debug); }
 
         var truncated = _all.Count >= LogReader.ListMaxLines;
         StatusText.Text = BuildStatus(f, size, modified, truncated);
@@ -422,7 +422,7 @@ public sealed partial class LogViewerPage : PageBase
             LogList.UpdateLayout();
             LogList.ScrollIntoView(_view[^1]);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志查看页", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -503,7 +503,7 @@ public sealed partial class LogViewerPage : PageBase
                 UseShellExecute = true,
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志查看页", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

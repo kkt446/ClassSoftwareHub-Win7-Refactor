@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>长截屏结束后的产物。</summary>
@@ -122,7 +124,7 @@ public sealed class ScrollCaptureSession : IDisposable
     public ScrollShot Finish()
     {
         _stopped = true;
-        try { _cts.Cancel(); } catch { }
+        try { _cts.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "滚动截图", __ex, LogLevel.Debug); }
 
         lock (_gate)
         {
@@ -134,14 +136,14 @@ public sealed class ScrollCaptureSession : IDisposable
     public void Cancel()
     {
         _stopped = true;
-        try { _cts.Cancel(); } catch { }
+        try { _cts.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "滚动截图", __ex, LogLevel.Debug); }
         lock (_gate) { _header = _footer = _body = _last = null; }
     }
 
     public void Dispose()
     {
-        try { _cts.Cancel(); } catch { }
-        try { _cts.Dispose(); } catch { }
+        try { _cts.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "滚动截图", __ex, LogLevel.Debug); }
+        try { _cts.Dispose(); } catch (Exception __ex) { AppLog.Catch("svc", "滚动截图", __ex, LogLevel.Debug); }
     }
 
     // ── 主循环 ─────────────────────────────────────────────────
@@ -485,7 +487,7 @@ public sealed class ScrollCaptureSession : IDisposable
 
     private void Notify()
     {
-        try { Progress?.Invoke(); } catch { }
+        try { Progress?.Invoke(); } catch (Exception __ex) { AppLog.Catch("svc", "滚动截图", __ex, LogLevel.Debug); }
     }
 
     // ── 像素工具 ───────────────────────────────────────────────

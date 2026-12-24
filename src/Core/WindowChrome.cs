@@ -1,6 +1,8 @@
 using System;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 /// <summary>
@@ -110,7 +112,7 @@ public static class WindowChrome
         {
             AppLog.Write("chrome", level, message);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "窗口边框", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -267,7 +269,7 @@ public static class WindowChrome
             var corner = rounded ? CornerRound : CornerDoNotRound;
             _ = NativeMethods.DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref corner, sizeof(int));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "窗口边框", __ex, LogLevel.Debug); }
     }
 
     // ── Win10 的窗口圆角（自上游 1.2.0 移植）──────────────────────
@@ -355,7 +357,7 @@ public static class WindowChrome
                 _ = NativeMethods.DwmSetWindowAttribute(hwnd, 19, ref value, sizeof(int));
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "窗口边框", __ex, LogLevel.Debug); }
     }
 
     /// <summary>恢复系统默认边框（要用的时候再说，先留着）。</summary>
@@ -369,7 +371,7 @@ public static class WindowChrome
             var color = unchecked((int)ColorDefault);
             _ = NativeMethods.DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref color, sizeof(int));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "窗口边框", __ex, LogLevel.Debug); }
     }
 
     /// <summary>小圆角（浮窗想更收敛一点时用）。</summary>
@@ -381,7 +383,7 @@ public static class WindowChrome
             var corner = CornerRoundSmall;
             _ = NativeMethods.DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref corner, sizeof(int));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "窗口边框", __ex, LogLevel.Debug); }
     }
 
 }

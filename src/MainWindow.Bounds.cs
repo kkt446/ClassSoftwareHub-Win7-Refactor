@@ -44,7 +44,7 @@ public sealed partial class MainWindow
 
             _settings.Save();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
     }
 
     /// <summary>窗口随时在动，别每拖一帧都落一次盘（1.2 秒防抖，与上游一致）。</summary>
@@ -181,16 +181,16 @@ public sealed partial class MainWindow
     {
         Core.AppLog.Info("exit", $"主窗口已关闭｜exitRequested={_exitRequested}");
         DownloadManager.Current.Finished -= OnDownloadFinished;
-        try { _settings.Save(); } catch { }
-        try { _sheetHost?.Dispose(); } catch { }
+        try { _settings.Save(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
+        try { _sheetHost?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
         _sheetHost = null;
-        try { _tray?.Dispose(); } catch { }
+        try { _tray?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
         _tray = null;
-        try { _trayTools?.Dispose(); } catch { }
+        try { _trayTools?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
         _trayTools = null;
 
         // 全局快捷键必须显式注销：窗口关了但热键还挂着，那些组合键会被系统一直算作已占用
-        try { _hotkeys?.Dispose(); } catch { }
+        try { _hotkeys?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口边界", __ex, LogLevel.Debug); }
         _hotkeys = null;
 
         NativeMethods.DestroyIcon(_hIconBig);

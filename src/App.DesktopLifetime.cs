@@ -6,6 +6,8 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 public partial class App
@@ -157,14 +159,14 @@ public partial class App
             //    程序退出时必须还原，否则用户关掉程序之后屏幕还一直暗着，只能重启才恢复。
             desktop.Exit += (_, _) =>
             {
-                try { Services.BrightnessService.RestoreGamma(); } catch { }
+                try { Services.BrightnessService.RestoreGamma(); } catch (Exception __ex) { AppLog.Catch("app", "桌面生命周期", __ex, LogLevel.Debug); }
 
                 // 停止卡死看门狗：Dispatcher 关掉之后再 Post 只会一直抛异常空转，
                 // 而且退出阶段本来就有正常等待（关窗、释放 WebView2），不该报成卡死。
-                try { Platform.HangWatchdog.Stop(); } catch { }
+                try { Platform.HangWatchdog.Stop(); } catch (Exception __ex) { AppLog.Catch("app", "桌面生命周期", __ex, LogLevel.Debug); }
 
                 // 停止置顶守卫：摘掉 WinEvent 钩子与定时器，别让退出阶段还在改窗口层级。
-                try { Services.TopmostGuard.Stop(); } catch { }
+                try { Services.TopmostGuard.Stop(); } catch (Exception __ex) { AppLog.Catch("app", "桌面生命周期", __ex, LogLevel.Debug); }
             };
 
             // 侧边栏「未钉住时点别处收起」的触摸路径：触摸走 WM_POINTER，不会置 VK_LBUTTON，
@@ -205,7 +207,7 @@ public partial class App
                 Window.WindowOpenedEvent.AddClassHandler<Views.ToolSidebarWindow>(
                     (w, _) => w.Closed += (_, _) =>
                     {
-                        try { Services.TopmostGuard.Untrack(Platform.Backdrop.TryGetHwnd(w)); } catch { }
+                        try { Services.TopmostGuard.Untrack(Platform.Backdrop.TryGetHwnd(w)); } catch (Exception __ex) { AppLog.Catch("app", "桌面生命周期", __ex, LogLevel.Debug); }
                     });
             }
             catch (Exception ex)
@@ -277,7 +279,7 @@ public partial class App
                     File.AppendAllText(Path.Combine(SettingsStore.Dir, "crash.log"),
                         $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] [MainWindow ctor] {ex}\n\n");
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("app", "桌面生命周期", __ex, LogLevel.Debug); }
 
                 MainWindow = null;
                 desktop.MainWindow = BuildStartupFailureWindow(ex);

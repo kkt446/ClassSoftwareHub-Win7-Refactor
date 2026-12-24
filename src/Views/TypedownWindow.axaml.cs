@@ -102,7 +102,7 @@ public sealed partial class TypedownWindow : Window
     {
         var window = _instance;
         _instance = null;
-        try { window?.Close(); } catch { }
+        try { window?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Typedown 窗口", __ex, LogLevel.Debug); }
     }
 
     private void Configure()
@@ -206,7 +206,7 @@ public sealed partial class TypedownWindow : Window
                 // 用户选「打开旧写作页」的话，这扇空窗口就没有留着的意思了，替他关掉。
                 if (await WebSheetHost.ShowWebView2MissingAsync(this))
                 {
-                    try { _allowClose = true; Close(); } catch { }
+                    try { _allowClose = true; Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Typedown 窗口", __ex, LogLevel.Debug); }
                 }
                 return;
             }
@@ -241,7 +241,7 @@ public sealed partial class TypedownWindow : Window
             }
             _web = host;
             // 真编辑器起来了，撤掉缺运行时 / 起不来时放的占位说明。
-            try { Host.Child = null; } catch { }
+            try { Host.Child = null; } catch (Exception __ex) { AppLog.Catch("ui", "Typedown 窗口", __ex, LogLevel.Debug); }
 
             var core = host.Core;
             if (core is null)
@@ -658,7 +658,7 @@ document.addEventListener('keydown', function (e) {
         _bridge = null;
 
         if (web is null) return;
-        try { web.Dispose(); } catch { }
+        try { web.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "Typedown 窗口", __ex, LogLevel.Debug); }
         AppLog.Step("markdown", $"网页编辑器已释放（{reason}）");
     }
 
@@ -708,7 +708,7 @@ document.addEventListener('keydown', function (e) {
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Typedown 窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>窗口布局变了，子窗口跟着 Host 边框重摆（物理像素）。</summary>

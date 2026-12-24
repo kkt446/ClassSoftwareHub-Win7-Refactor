@@ -432,7 +432,7 @@ public static partial class SystemRepair
         // ⚠️ 计时从这里开始，**不是**从父进程写 run.json 那一刻 —— 中间隔着 UAC 等待，
         //    用户按确认的早晚不该算进"命令跑了多久"（真机反馈过计时与日志对不上）。
         var startedUtc = DateTime.UtcNow;
-        try { File.WriteAllText(manifestPath + ".start", startedUtc.Ticks.ToString()); } catch { }
+        try { File.WriteAllText(manifestPath + ".start", startedUtc.Ticks.ToString()); } catch (Exception __ex) { AppLog.Catch("svc", "系统修复", __ex, LogLevel.Debug); }
 
         // ── 起子进程 ──
         // ⚠️ 统一走 cmd.exe /c：卡里的命令要么是单条，要么用 & 串了几条，交给 cmd 解释最省事。
@@ -458,7 +458,7 @@ public static partial class SystemRepair
             return new RepairOutcome(false, -1, "命令没能启动", startedUtc.Ticks, DateTime.UtcNow.Ticks);
         }
 
-        try { process.StandardInput.Close(); } catch { }
+        try { process.StandardInput.Close(); } catch (Exception __ex) { AppLog.Catch("svc", "系统修复", __ex, LogLevel.Debug); }
 
         var cancelled = false;
         var lastBeat = DateTime.MinValue;
@@ -544,7 +544,7 @@ public static partial class SystemRepair
                 if ((DateTime.UtcNow - lastBeat).TotalSeconds >= 2)
                 {
                     lastBeat = DateTime.UtcNow;
-                    try { File.WriteAllText(beatPath, DateTime.UtcNow.Ticks.ToString()); } catch { }
+                    try { File.WriteAllText(beatPath, DateTime.UtcNow.Ticks.ToString()); } catch (Exception __ex) { AppLog.Catch("svc", "系统修复", __ex, LogLevel.Debug); }
                 }
 
                 // ── 中止哨兵 ──
@@ -597,7 +597,7 @@ public static partial class SystemRepair
         try { exitCode = process.HasExited ? process.ExitCode : -1; }
         catch { exitCode = -1; }
 
-        try { File.WriteAllText(beatPath, DateTime.UtcNow.Ticks.ToString()); } catch { }
+        try { File.WriteAllText(beatPath, DateTime.UtcNow.Ticks.ToString()); } catch (Exception __ex) { AppLog.Catch("svc", "系统修复", __ex, LogLevel.Debug); }
 
         var note = cancelled ? "已中止" : (exitCode == 0 ? "" : $"命令返回代码 {exitCode}");
 
@@ -632,7 +632,7 @@ public static partial class SystemRepair
                 if (percent != lastPct)
                 {
                     lastPct = percent;
-                    try { File.WriteAllText(pctPath, percent.ToString()); } catch { }
+                    try { File.WriteAllText(pctPath, percent.ToString()); } catch (Exception __ex) { AppLog.Catch("svc", "系统修复", __ex, LogLevel.Debug); }
                 }
             }
 

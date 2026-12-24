@@ -1,4 +1,4 @@
-﻿// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
+// 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -14,6 +14,8 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Services;
+
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui
 {
@@ -300,7 +302,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 settings.SubjectFolders.Add(new SubjectFolder());
                 RefreshSubjectsSafe();
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页设置面板", __ex, LogLevel.Debug); }
         }
 
         /// <summary>学科文件夹表：删掉这一行（按钮的 Tag 里带着那一行）。</summary>
@@ -316,7 +318,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     RefreshSubjectsSafe();
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页设置面板", __ex, LogLevel.Debug); }
         }
 
         /// <summary>科目配色表：加一行（用户 2026-10-25 第 9 条）。</summary>
@@ -328,7 +330,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 // 顺手把课表里的科目再对一遍：新行的下拉不能是空的（理由同 OnAddSubjectFolder）。
                 RefreshSubjectsSafe();
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页设置面板", __ex, LogLevel.Debug); }
         }
 
         /// <summary>科目配色表：删掉这一行（按钮的 Tag 里带着那一行）。删掉的科目就用主题强调色。</summary>
@@ -344,7 +346,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     RefreshSubjectsSafe();
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页设置面板", __ex, LogLevel.Debug); }
         }
 
         /// <summary>科目配色表：一键恢复内置预设色（清空后由 SyncSettings 重灌默认表）。</summary>
@@ -356,7 +358,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 settings.SeedDefaultSubjectColors();
                 RefreshSubjectsSafe();
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页设置面板", __ex, LogLevel.Debug); }
         }
 
         /// <summary>预览卡片：服务在就用它把卡片叫出来（和设置页的按钮同一条链路）。</summary>

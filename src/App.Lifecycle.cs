@@ -12,6 +12,8 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
@@ -225,7 +227,7 @@ public partial class App
             if (e.ExceptionObject is Exception ex) Core.AppLog.Exception("crash", ex, tail);
             else Core.AppLog.Error("crash", tail + "｜异常对象=" + e.ExceptionObject);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "应用生命周期", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -235,8 +237,8 @@ public partial class App
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
         try { Core.AppLog.Exception("crash", e.Exception, "后台任务未观察异常｜处置=标记已观察，不升级为进程级"); }
-        catch { }
-        try { e.SetObserved(); } catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "应用生命周期", __ex, LogLevel.Debug); }
+        try { e.SetObserved(); } catch (Exception __ex) { AppLog.Catch("app", "应用生命周期", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -259,12 +261,12 @@ public partial class App
 
             Core.AppLog.Info("exit", $"进程终止｜方式=正常｜退出码={Environment.ExitCode}");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "应用生命周期", __ex, LogLevel.Debug); }
         finally
         {
             // 日志走的是常驻句柄（见 AppLog），这里主动关掉，否则退出后日志目录仍被占用、
             // 用户看着「删不掉」会当成新问题。
-            try { Core.AppLog.Shutdown(); } catch { }
+            try { Core.AppLog.Shutdown(); } catch (Exception __ex) { AppLog.Catch("app", "应用生命周期", __ex, LogLevel.Debug); }
         }
     }
 

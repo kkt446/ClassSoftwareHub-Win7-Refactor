@@ -67,9 +67,9 @@ namespace ClassSoftwareHub.Desktop.Services
 
         public void Dispose()
         {
-            try { _cts.Cancel(); } catch { }
-            try { _listener.Stop(); } catch { }
-            try { _cts.Dispose(); } catch { }
+            try { _cts.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "课件续页 API", __ex, LogLevel.Debug); }
+            try { _listener.Stop(); } catch (Exception __ex) { AppLog.Catch("svc", "课件续页 API", __ex, LogLevel.Debug); }
+            try { _cts.Dispose(); } catch (Exception __ex) { AppLog.Catch("svc", "课件续页 API", __ex, LogLevel.Debug); }
         }
 
         private async Task AcceptLoopAsync(CancellationToken token)
@@ -247,7 +247,7 @@ namespace ClassSoftwareHub.Desktop.Services
                     if (plus > 0) version = version.Substring(0, plus);
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "课件续页 API", __ex, LogLevel.Debug); }
 
             return JsonSerializer.Serialize(new
             {

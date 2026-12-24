@@ -10,6 +10,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     // ======================================================================================
@@ -338,7 +340,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         static void PutQuiet(string folder, DeckPages deck)
         {
             if (string.IsNullOrWhiteSpace(folder) || deck == null || deck.Count == 0) return;
-            try { CacheFor(folder).Put(deck); } catch { }
+            try { CacheFor(folder).Put(deck); } catch (Exception __ex) { AppLog.Catch("ppt", "课件重映射", __ex, LogLevel.Debug); }
         }
 
         // ==================================================================================
@@ -415,13 +417,13 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                     dirs.Add(full);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "课件重映射", __ex, LogLevel.Debug); }
             };
             if (folders != null)
             {
                 foreach (var f in folders) addDir(f);
             }
-            try { addDir(System.IO.Path.GetDirectoryName(missingFull) ?? ""); } catch { }
+            try { addDir(System.IO.Path.GetDirectoryName(missingFull) ?? ""); } catch (Exception __ex) { AppLog.Catch("ppt", "课件重映射", __ex, LogLevel.Debug); }
             if (dirs.Count == 0) return res;
 
             var files = new List<string>();
@@ -440,11 +442,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         {
                             if (string.Equals(System.IO.Path.GetFullPath(f), missingFull, StringComparison.OrdinalIgnoreCase)) continue;
                         }
-                        catch { }
+                        catch (Exception __ex) { AppLog.Catch("ppt", "课件重映射", __ex, LogLevel.Debug); }
                         files.Add(f);
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "课件重映射", __ex, LogLevel.Debug); }
                 if (files.Count >= maxFiles) break;
             }
             if (files.Count == 0) return res;

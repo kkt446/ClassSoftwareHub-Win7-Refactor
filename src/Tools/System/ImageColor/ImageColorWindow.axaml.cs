@@ -113,7 +113,7 @@ public sealed partial class ImageColorWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "取色窗口", __ex, LogLevel.Debug); }
     }
 
     // ── 窗口配置 ─────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ public sealed partial class ImageColorWindow : Window
             ExtendClientAreaToDecorationsHint = false;
             AttachSelfDrawnFrame();
 
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "取色窗口", __ex, LogLevel.Debug); }
 
             // 跟应用主题（⛔ 不传 external：分体只作用于侧边栏与常用工具浮窗）
             ThemeCompat.Apply(Root);
@@ -203,7 +203,7 @@ public sealed partial class ImageColorWindow : Window
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "取色窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>页面告诉我们"有图了 / 又空了"，窗口跟着长高或收短。</summary>
@@ -299,10 +299,10 @@ public sealed partial class ImageColorWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "取色窗口", __ex, LogLevel.Debug); }
 
             var hwnd = Backdrop.TryGetHwnd(this);
-            try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+            try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "取色窗口", __ex, LogLevel.Debug); }
             Activate();
         }
         catch (Exception ex)

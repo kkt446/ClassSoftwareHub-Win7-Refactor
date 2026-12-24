@@ -68,7 +68,7 @@ public sealed partial class ToolHostPage : PageBase
         // 若上一个工具留下的宿主还挂着（未到闲置回收时间），直接恢复它而不是重开一条渲染进程。
         if (_host is { } pending && pending.IsSuspended)
         {
-            try { pending.Resume(); } catch { }
+            try { pending.Resume(); } catch (Exception __ex) { AppLog.Catch("ui", "工具宿主页", __ex, LogLevel.Debug); }
             // 复用的是已加载完的页面，不必再显示"正在加载"（显示出来反而闪一下）
         }
         else
@@ -101,7 +101,7 @@ public sealed partial class ToolHostPage : PageBase
             LoadingPanel.IsVisible = false;
             if (LoadingRing is { } ring) ring.IsActive = false;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "工具宿主页", __ex, LogLevel.Debug); }
     }
 
     public override void OnNavigatedFrom()
@@ -141,7 +141,7 @@ public sealed partial class ToolHostPage : PageBase
                 if (!ReferenceEquals(_host, host)) return;   // 已被别的实例替换
             }
 
-            try { host.Dispose(); } catch { }
+            try { host.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "工具宿主页", __ex, LogLevel.Debug); }
             if (ReferenceEquals(_host, host)) _host = null;
 
             ClassSoftwareHub.Desktop.Core.AppLog.Step("webview", "网页工具闲置超时，已释放渲染进程");
@@ -283,8 +283,8 @@ public sealed partial class ToolHostPage : PageBase
 
     private void TeardownHost()
     {
-        try { _host?.Hide(); } catch { }
-        try { _host?.Dispose(); } catch { }
+        try { _host?.Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "工具宿主页", __ex, LogLevel.Debug); }
+        try { _host?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "工具宿主页", __ex, LogLevel.Debug); }
         _host = null;
     }
 

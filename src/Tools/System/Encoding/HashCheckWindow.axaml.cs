@@ -141,7 +141,7 @@ public sealed partial class HashCheckWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "哈希校验窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=哈希校验｜触发=程序化 Close");
     }
 
@@ -162,7 +162,7 @@ public sealed partial class HashCheckWindow : Window
             ExtendClientAreaToDecorationsHint = false;
             AttachSelfDrawnFrame();
 
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "哈希校验窗口", __ex, LogLevel.Debug); }
 
             ThemeCompat.Apply(Root);
 
@@ -225,7 +225,7 @@ public sealed partial class HashCheckWindow : Window
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "哈希校验窗口", __ex, LogLevel.Debug); }
     }
 
     private void ApplySize()
@@ -348,10 +348,10 @@ public sealed partial class HashCheckWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "哈希校验窗口", __ex, LogLevel.Debug); }
 
             var hwnd = Backdrop.TryGetHwnd(this);
-            try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+            try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "哈希校验窗口", __ex, LogLevel.Debug); }
             Activate();
         }
         catch (Exception ex)
