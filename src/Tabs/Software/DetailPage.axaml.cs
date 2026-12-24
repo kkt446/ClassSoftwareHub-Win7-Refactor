@@ -90,7 +90,7 @@ public sealed partial class DetailPage : PageBase
         PreviewStrip.Children.Clear();   // 先把控件对 Bitmap 的引用断开，再 Dispose
         foreach (var old in _previewBitmaps.Values)
         {
-            try { old.Dispose(); } catch { }
+            try { old.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "软件详情页", __ex, LogLevel.Debug); }
         }
         _previewBitmaps.Clear();
     }
@@ -136,7 +136,7 @@ public sealed partial class DetailPage : PageBase
             PreviewStrip.Children.Clear();
             foreach (var old in _previewBitmaps.Values)
             {
-                try { old.Dispose(); } catch { }
+                try { old.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "软件详情页", __ex, LogLevel.Debug); }
             }
             _previewBitmaps.Clear();
             _previewUrls.Clear();
@@ -400,9 +400,7 @@ public sealed partial class DetailPage : PageBase
             IconFallback.Background = _app.AvatarBrush;
             IconFallbackText.Text = _app.AvatarText;
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("ui", "软件详情页", __ex, LogLevel.Debug); }
     }
 
     /// <summary>详细信息里的一行（左侧标签固定宽度，右侧值可选中复制）。</summary>

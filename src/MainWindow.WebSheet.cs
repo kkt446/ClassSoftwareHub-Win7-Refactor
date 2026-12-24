@@ -10,6 +10,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
@@ -165,7 +167,7 @@ public sealed partial class MainWindow
                 (int)Math.Round(size.Height * scale),
                 scale);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口网页浮层", __ex, LogLevel.Debug); }
     }
 
     /// <summary>显示/收起浮层：位移 + 透明度一起动（由下往上淡入）。</summary>
@@ -225,7 +227,7 @@ public sealed partial class MainWindow
 
         _ = anim.RunAsync(target).ContinueWith(_ =>
         {
-            try { Dispatcher.UIThread.Post(() => done?.Invoke()); } catch { }
+            try { Dispatcher.UIThread.Post(() => done?.Invoke()); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口网页浮层", __ex, LogLevel.Debug); }
         });
     }
 
@@ -238,7 +240,7 @@ public sealed partial class MainWindow
     private void WebSheetExternal_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         var url = _sheetUrl;
-        try { url = _sheetHost?.Core?.Source ?? url; } catch { }
+        try { url = _sheetHost?.Core?.Source ?? url; } catch (Exception __ex) { AppLog.Catch("ui", "主窗口网页浮层", __ex, LogLevel.Debug); }
         OpenExternal(url);
     }
 }

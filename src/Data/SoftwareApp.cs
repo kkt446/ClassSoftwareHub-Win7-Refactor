@@ -9,6 +9,8 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Data;
 
 /// <summary>一条下载项（对应 app JSON 里 downloads[] 的元素）。</summary>
@@ -223,7 +225,7 @@ public sealed class SoftwareApp : System.ComponentModel.INotifyPropertyChanged
             var dir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "ClassSoftwareHub", "icons");
-            try { Directory.CreateDirectory(dir); } catch { }
+            try { Directory.CreateDirectory(dir); } catch (Exception __ex) { AppLog.Catch("data", "软件条目", __ex, LogLevel.Debug); }
             return dir;
         }
     }
@@ -382,7 +384,7 @@ public sealed class SoftwareApp : System.ComponentModel.INotifyPropertyChanged
                 PostIcon(legacyBmp!);
                 return;
             }
-            try { File.Delete(legacy); } catch { }   // 缓存坏了 → 删掉，走下面的路径
+            try { File.Delete(legacy); } catch (Exception __ex) { AppLog.Catch("data", "软件条目", __ex, LogLevel.Debug); }   // 缓存坏了 → 删掉，走下面的路径
         }
 
         // ② 统一图标缓存（AppIconCache）：陈旧/没有都由它按需刷新。
@@ -494,9 +496,7 @@ public sealed class SoftwareApp : System.ComponentModel.INotifyPropertyChanged
             File.AppendAllText(Path.Combine(dir, "icons.log"),
                 $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] 图标取不到 {uri.Host}: {reason}\n");
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("data", "软件条目", __ex, LogLevel.Debug); }
     }
 
     // 搜索用：名称 + 简介 + id 都参与匹配

@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -146,18 +148,18 @@ internal sealed class ElevatedArtifact : IDisposable
         _disposed = true;
 
         // ⛔ 顺序不能反：先放行句柄再删，否则 Windows 上删除会失败并留下垃圾文件。
-        try { _guard.Dispose(); } catch { }
+        try { _guard.Dispose(); } catch (Exception __ex) { AppLog.Catch("svc", "提权产物", __ex, LogLevel.Debug); }
         TryDelete(Path);
         TryDeleteDirectory(_directory);
     }
 
     private static void TryDelete(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); } catch { }
+        try { if (File.Exists(path)) File.Delete(path); } catch (Exception __ex) { AppLog.Catch("svc", "提权产物", __ex, LogLevel.Debug); }
     }
 
     private static void TryDeleteDirectory(string path)
     {
-        try { if (Directory.Exists(path)) Directory.Delete(path, recursive: false); } catch { }
+        try { if (Directory.Exists(path)) Directory.Delete(path, recursive: false); } catch (Exception __ex) { AppLog.Catch("svc", "提权产物", __ex, LogLevel.Debug); }
     }
 }

@@ -202,7 +202,7 @@ public sealed partial class ToolSidebarWindow
                 w.RefreshGridCellSize();
                 w.SnapToSetting();                        // 尺寸变了要重新量 + 重新贴边
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "侧栏网格", __ex, LogLevel.Debug); }
         }
     }
 
@@ -226,7 +226,7 @@ public sealed partial class ToolSidebarWindow
 
         // 网格高度是按边长算死的（见 RenderGridPage）：尺寸变了这里也得跟着改，
         // 否则行高还是老值，格子会被拉扁或被裁。
-        try { RenderGridPageNow(); } catch { }
+        try { RenderGridPageNow(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏网格", __ex, LogLevel.Debug); }
     }
 
     /// <summary>网格里那两颗固定格子（主页 / 设置）的动作；其余格子转给经典那套 <see cref="Tool_Click"/>。</summary>
@@ -401,7 +401,7 @@ public sealed partial class ToolSidebarWindow
         _gridFadeTarget = -1;
         _gridFadingOut = false;
         StopGridFade();
-        try { ToolGrid.Opacity = 1; } catch { }
+        try { ToolGrid.Opacity = 1; } catch (Exception __ex) { AppLog.Catch("ui", "侧栏网格", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

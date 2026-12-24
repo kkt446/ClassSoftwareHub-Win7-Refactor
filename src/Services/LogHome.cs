@@ -254,7 +254,7 @@ public static class LogHome
             var marker = Path.Combine(SessionDir, LiveMarker);
             if (File.Exists(marker)) File.Delete(marker);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "日志目录", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -309,9 +309,9 @@ public static class LogHome
                             + $"发现时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}\r\n{detail}\r\n",
                             new UTF8Encoding(false));
                     }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("svc", "日志目录", __ex, LogLevel.Debug); }
 
-                    try { File.Delete(marker); } catch { }
+                    try { File.Delete(marker); } catch (Exception __ex) { AppLog.Catch("svc", "日志目录", __ex, LogLevel.Debug); }
 
                     abnormal.Add(name);
 

@@ -98,7 +98,7 @@ public sealed partial class ToolSidebarWindow
                     WindowChrome.RemoveBorder(Backdrop.TryGetHwnd(this), rounded: true,
                                               dark: Root.ActualThemeVariant == ThemeVariant.Dark);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "侧栏窗口", __ex, LogLevel.Debug); }
             };
 
             ApplyEdgeLayout();
@@ -168,7 +168,7 @@ public sealed partial class ToolSidebarWindow
             //    白做一次全窗重设/重画，动画起步会顿一下。只在 Win7 / 无 DWM 时保留区域裁剪。
             if (!BackdropTheme.SupportsAlphaCorners)
             {
-                try { _corners ??= RoundedCorners.Attach(this, RoundedCorners.DefaultCornerRadiusDip, force: true); } catch { }
+                try { _corners ??= RoundedCorners.Attach(this, RoundedCorners.DefaultCornerRadiusDip, force: true); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏窗口", __ex, LogLevel.Debug); }
                 _corners?.Refresh();
             }
         }
@@ -188,7 +188,7 @@ public sealed partial class ToolSidebarWindow
         // 音量浮窗（主音量 + 合成器）跟着一起收
         VolumeFlyoutGroup.CloseAll();
 
-        try { NativeMethods.ShowWindow(Backdrop.TryGetHwnd(this), SW_HIDE); } catch { }
+        try { NativeMethods.ShowWindow(Backdrop.TryGetHwnd(this), SW_HIDE); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>亚克力上面再压一层很淡的色：深色主题压深、浅色主题压白，保证字看得清。

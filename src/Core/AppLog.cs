@@ -251,7 +251,7 @@ public static class AppLog
                     detail.Replace("写日志失败", "写日志失败 dir=" + dirSnapshot),
                     new UTF8Encoding(false));
             }
-            catch { }
+            catch (Exception) { /* 日志系统自身的收尾失败不再记日志，避免递归 */ }
         }
     }
 
@@ -353,15 +353,15 @@ public static class AppLog
     {
         if (!Writers.TryGetValue(path, out var writer)) return;
         Writers.Remove(path);
-        try { writer.Dispose(); } catch { }
+        try { writer.Dispose(); } catch (Exception) { /* 日志系统自身的收尾失败不再记日志，避免递归 */ }
     }
 
     private static void CloseWriters()
     {
         foreach (var writer in Writers.Values)
         {
-            try { writer.Flush(); } catch { }
-            try { writer.Dispose(); } catch { }
+            try { writer.Flush(); } catch (Exception) { /* 日志系统自身的收尾失败不再记日志，避免递归 */ }
+            try { writer.Dispose(); } catch (Exception) { /* 日志系统自身的收尾失败不再记日志，避免递归 */ }
         }
         Writers.Clear();
     }
@@ -372,6 +372,6 @@ public static class AppLog
     /// </summary>
     public static void Shutdown()
     {
-        try { lock (Gate) CloseWriters(); } catch { }
+        try { lock (Gate) CloseWriters(); } catch (Exception) { /* 日志系统自身的收尾失败不再记日志，避免递归 */ }
     }
 }

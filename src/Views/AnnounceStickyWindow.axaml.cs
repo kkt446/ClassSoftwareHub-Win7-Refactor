@@ -83,7 +83,7 @@ public sealed partial class AnnounceStickyWindow : Window
     /// <summary>退出程序时一并关掉，别留一个浮窗吊住进程（MainWindow.FinishExit 调它）。</summary>
     public static void CloseForExit()
     {
-        try { _current?.Close(); } catch { }
+        try { _current?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "公告便签窗口", __ex, LogLevel.Debug); }
         _current = null;
     }
 
@@ -144,7 +144,7 @@ public sealed partial class AnnounceStickyWindow : Window
                     list.Add(new Rect(p.X, p.Y, button.Bounds.Width, button.Bounds.Height));
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "公告便签窗口", __ex, LogLevel.Debug); }
     }
 
     private void Start()
@@ -301,7 +301,7 @@ public sealed partial class AnnounceStickyWindow : Window
 
     private void CloseButton_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "公告便签窗口", __ex, LogLevel.Debug); }
     }
 
     // ── 拖动（系统模态循环，避免 Win7 捕获丢失）──────────────

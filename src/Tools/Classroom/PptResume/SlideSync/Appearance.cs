@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>
@@ -133,7 +135,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     dir = dir.Parent;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
             return null;
         }
 
@@ -170,7 +172,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (File.Exists(candidate)) return candidate;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
             return "";
         }
 
@@ -529,7 +531,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     return list;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
             for (int i = 0; i < SyncSettings.DefaultColorSubjects.Length; i++)
             {
                 if (!AppTheme.TryParseColor(SyncSettings.DefaultColorHexes[i], out r, out g, out b, out alpha)) continue;

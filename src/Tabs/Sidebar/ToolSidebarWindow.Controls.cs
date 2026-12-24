@@ -143,7 +143,7 @@ public sealed partial class ToolSidebarWindow : Window
             e.Pointer.Capture(GridPanel);
             e.Handled = true;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏控件", __ex, LogLevel.Debug); }
     }
 
     private void GridPanel_PointerMoved(object? sender, PointerEventArgs e)
@@ -167,14 +167,14 @@ public sealed partial class ToolSidebarWindow : Window
             }
             e.Handled = true;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏控件", __ex, LogLevel.Debug); }
     }
 
     private void GridPanel_PointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         if (!_gridColDrag) return;
         _gridColDrag = false;
-        try { e.Pointer.Capture(null); ApplySize(); MoveToEdge(); ApplyCornerRadius(); } catch { }
+        try { e.Pointer.Capture(null); ApplySize(); MoveToEdge(); ApplyCornerRadius(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏控件", __ex, LogLevel.Debug); }
     }
 
     private void SyncStyleViews()

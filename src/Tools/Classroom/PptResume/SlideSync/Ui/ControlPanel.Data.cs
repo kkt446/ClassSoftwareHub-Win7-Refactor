@@ -22,6 +22,8 @@ using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 using ClassSoftwareHub.Desktop.SlideSync.Ui;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 /// <summary>
@@ -111,7 +113,7 @@ public partial class ControlPanel
             finally
             {
                 exporting = false;
-                try { UpdateExportState(); } catch { }
+                try { UpdateExportState(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页面板数据", __ex, LogLevel.Debug); }
             }
         }
 
@@ -145,7 +147,7 @@ public partial class ControlPanel
                     ? "把整本台账导出成 CSV（Excel 可直接打开）"
                     : "还没有记录");
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页面板数据", __ex, LogLevel.Debug); }
 
             if (!has)
             {
@@ -243,7 +245,7 @@ public partial class ControlPanel
                 }
                 return asm.GetName().Version?.ToString(3) ?? "未知";
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "课件续页面板数据", __ex, LogLevel.Debug); }
             return "未知";
         }
 }

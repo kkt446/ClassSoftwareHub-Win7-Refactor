@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>一块抓下来的屏幕像素（BGRA，行自上而下）。</summary>
@@ -333,7 +335,7 @@ public static class ScreenCapture
             if (NativeMethodsEx.DwmGetWindowAttribute(hwnd, NativeMethodsEx.DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<NativeMethods.RECT>()) == 0)
                 b = dwm;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "屏幕截图", __ex, LogLevel.Debug); }
 
         if (b.Right <= b.Left || b.Bottom <= b.Top) b = r;
 
@@ -379,7 +381,7 @@ public static class ScreenCapture
                     if (NativeMethodsEx.DwmGetWindowAttribute(hwnd, NativeMethodsEx.DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<NativeMethods.RECT>()) == 0)
                         b = dwm;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "屏幕截图", __ex, LogLevel.Debug); }
 
                 if (b.Right <= b.Left || b.Bottom <= b.Top) b = r;
 
@@ -427,6 +429,6 @@ public static class ScreenCapture
         {
             Core.AppLog.Info("snip", msg);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "屏幕截图", __ex, LogLevel.Debug); }
     }
 }

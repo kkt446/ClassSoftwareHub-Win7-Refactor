@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>
@@ -102,7 +104,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (File.Exists(p)) return p;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件启动器", __ex, LogLevel.Debug); }
 
             // WPS 新版的默认安装目录：LocalAppData\Kingsoft\WPS Office\<版本>\office6\wpp.exe
             try
@@ -121,7 +123,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件启动器", __ex, LogLevel.Debug); }
 
             return "";
         }
@@ -144,7 +146,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     v = v.Trim().Trim('"');
                     if (v.Length > 0 && File.Exists(v)) return v;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "课件启动器", __ex, LogLevel.Debug); }
             }
             return "";
         }

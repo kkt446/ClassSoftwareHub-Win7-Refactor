@@ -7,6 +7,8 @@ using System.Text;
 using ClassSoftwareHub.Desktop.Platform;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 /// <summary>
@@ -321,7 +323,7 @@ public static partial class SystemInfo
                     total += d.TotalSize;
                     free += d.TotalFreeSpace;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("core", "系统信息", __ex, LogLevel.Debug); }
             }
             if (total <= 0) return models.Count > 0 ? string.Join(" + ", models) : "";
 
@@ -359,7 +361,7 @@ public static partial class SystemInfo
                 if (model.Length > 0 && !result.Contains(model)) result.Add(model);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("core", "系统信息", __ex, LogLevel.Debug); }
         return result;
     }
 
@@ -453,7 +455,7 @@ public static partial class SystemInfo
         {
             if (hdc != IntPtr.Zero)
             {
-                try { NativeMethods.ReleaseDC(IntPtr.Zero, hdc); } catch { }
+                try { NativeMethods.ReleaseDC(IntPtr.Zero, hdc); } catch (Exception __ex) { AppLog.Catch("core", "系统信息", __ex, LogLevel.Debug); }
             }
         }
     }

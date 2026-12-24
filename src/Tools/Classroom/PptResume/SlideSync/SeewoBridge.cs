@@ -9,6 +9,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>
@@ -134,7 +136,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             cooldownUntil = DateTime.UtcNow.AddSeconds(CooldownSeconds);
             lastError = "希沃响应慢（" + ms + " ms）";
             try { ledger.Log("seewo: GetState took " + ms + " ms -- cooldown " + CooldownSeconds + "s"); }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接", __ex, LogLevel.Debug); }
         }
 
         /// <summary>一次真正的取数：可能发 3 个 HTTP 请求，任何失败都折成 Diag。</summary>
@@ -357,7 +359,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     using (var doc = JsonDocument.Parse(trimmed))
                         WalkFields(doc.RootElement, delegate (string name, JsonElement value) { ApplyField(name, value, st); }, 0);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接", __ex, LogLevel.Debug); }
             }
             else
             {
@@ -379,7 +381,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     using (var doc = JsonDocument.Parse(trimmed))
                         WalkFields(doc.RootElement, delegate (string name, JsonElement value) { ApplyField(name, value, st); }, 0);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接", __ex, LogLevel.Debug); }
             }
             else
             {

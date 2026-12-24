@@ -18,6 +18,8 @@ using ClassSoftwareHub.Desktop.Services;
 using ClassSoftwareHub.Desktop.Views;
 using FluentAvalonia.UI.Controls;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
@@ -366,7 +368,7 @@ public sealed partial class SidebarLookPage : PageBase
     private void HeightSaveTimer_Tick(object? sender, EventArgs e)
     {
         _heightSaveTimer?.Stop();
-        try { App.Settings.Save(); } catch { }
+        try { App.Settings.Save(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏外观页", __ex, LogLevel.Debug); }
     }
     /// <summary>
     /// 「自适应高度」开关：开 = 面板高度随模块数量伸缩，上面的比例只当上限；
@@ -423,14 +425,14 @@ public sealed partial class SidebarLookPage : PageBase
         var v = (int)Math.Clamp((double)(GridColsBox.Value ?? 4m), 2, 6);
         App.Settings.Current.SidebarGridColumns = v;
         App.Settings.Save();
-        try { Views.ToolSidebarWindow.ApplySetting(); } catch { }
+        try { Views.ToolSidebarWindow.ApplySetting(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏外观页", __ex, LogLevel.Debug); }
     }
     private void TogglePanelStyle_Click(object? sender, RoutedEventArgs e)
     {
         var s2 = App.Settings.Current;
         s2.SidebarPanelStyle = string.Equals(s2.SidebarPanelStyle, "grid", StringComparison.OrdinalIgnoreCase) ? "classic" : "grid";
         App.Settings.Save();
-        try { Views.ToolSidebarWindow.ApplySetting(); } catch { }
+        try { Views.ToolSidebarWindow.ApplySetting(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏外观页", __ex, LogLevel.Debug); }
         ClassSoftwareHub.Desktop.Core.AppLog.Info("sidebar", "布局切换｜样式=" + s2.SidebarPanelStyle);
     }
     /// <summary>

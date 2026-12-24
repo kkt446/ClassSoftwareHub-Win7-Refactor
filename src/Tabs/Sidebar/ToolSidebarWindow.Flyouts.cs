@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -409,7 +409,7 @@ public sealed partial class ToolSidebarWindow
                         if (ReferenceEquals(_confirmFlyout, flyout)) HideConfirmFlyout();
                     });
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "侧栏浮窗", __ex, LogLevel.Debug); }
             });
         }
         catch (Exception ex)
@@ -427,7 +427,7 @@ public sealed partial class ToolSidebarWindow
             _confirmFlyout = null;
             f?.Hide();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏浮窗", __ex, LogLevel.Debug); }
     }
 
     /// <summary>边条贴哪条边 → Flyout 往哪边弹（贴左往右弹，依此类推）。
@@ -447,7 +447,7 @@ public sealed partial class ToolSidebarWindow
                 if (r.Y + r.Height >= work.Y + work.Height - tol) return PlacementMode.Top;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏浮窗", __ex, LogLevel.Debug); }
         return PlacementMode.Right;
     }
 }

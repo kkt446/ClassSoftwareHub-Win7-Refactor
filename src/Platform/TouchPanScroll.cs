@@ -7,6 +7,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -173,7 +175,7 @@ internal static class TouchPanScroll
                         state.Inertia = true;
                         state.LastTickMs = state.Clock.ElapsedMilliseconds;
 
-                        try { pe.Pointer.Capture(null); } catch { }
+                        try { pe.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "触摸平移滚动", __ex, LogLevel.Debug); }
                         return;
                     }
                 }
@@ -182,7 +184,7 @@ internal static class TouchPanScroll
 
                 if (wasDragging && pe is not null)
                 {
-                    try { pe.Pointer.Capture(null); } catch { }
+                    try { pe.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "触摸平移滚动", __ex, LogLevel.Debug); }
                 }
             }
 
@@ -294,7 +296,7 @@ internal static class TouchPanScroll
 
     private static void StopPump(State state)
     {
-        try { state.Pump?.Stop(); } catch { }
+        try { state.Pump?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "触摸平移滚动", __ex, LogLevel.Debug); }
         state.Pump = null;
         state.Inertia = false;
         state.HasTarget = false;

@@ -11,6 +11,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     // ======================================================================================
@@ -55,7 +57,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         public DeckPageCache(string dataFolder)
         {
             dir = string.IsNullOrWhiteSpace(dataFolder) ? "." : dataFolder;
-            try { dir = System.IO.Path.GetFullPath(dir); } catch { }
+            try { dir = System.IO.Path.GetFullPath(dir); } catch (Exception __ex) { AppLog.Catch("ppt", "课件页面缓存", __ex, LogLevel.Debug); }
             file = System.IO.Path.Combine(dir, "deckpages.json");
             temp = file + ".tmp";
         }
@@ -108,7 +110,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 map.Clear();
                 at.Clear();
                 loaded = true;
-                try { if (File.Exists(file)) File.Delete(file); } catch { }
+                try { if (File.Exists(file)) File.Delete(file); } catch (Exception __ex) { AppLog.Catch("ppt", "课件页面缓存", __ex, LogLevel.Debug); }
             }
         }
 
@@ -138,7 +140,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件页面缓存", __ex, LogLevel.Debug); }
         }
 
         void PruneLocked()

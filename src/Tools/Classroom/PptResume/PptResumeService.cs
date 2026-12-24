@@ -224,7 +224,7 @@ public sealed partial class PptResumeService
 
                 var ledger = Ledger.Load(LedgerDir);
                 _settings.DataFolder = ledger.Root;
-                _settings.LogSink = m => { try { ledger.Log(m); } catch { } };
+                _settings.LogSink = m => { try { ledger.Log(m); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页服务", __ex, LogLevel.Debug); } };
 
                 var engine = new SessionEngine(ledger, _settings)
                 {
@@ -237,7 +237,7 @@ public sealed partial class PptResumeService
                 _engine = engine;
                 engine.Start();
 
-                _theme = AppTheme.Load(DataDir, m => { try { ledger.Log("theme: " + m); } catch { } });
+                _theme = AppTheme.Load(DataDir, m => { try { ledger.Log("theme: " + m); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页服务", __ex, LogLevel.Debug); } });
                 RecomputeAppearanceLocked();
                 _appearance = CardAppearance.Resolve(_settings, _theme);
                 BuildCardLocked();
@@ -249,7 +249,7 @@ public sealed partial class PptResumeService
                     if (Avalonia.Application.Current is not null)
                         Avalonia.Application.Current.ActualThemeVariantChanged += OnAppThemeVariantChanged;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "课件续页服务", __ex, LogLevel.Debug); }
 
                 _armed = true;
                 _armReason = "随软件启动";

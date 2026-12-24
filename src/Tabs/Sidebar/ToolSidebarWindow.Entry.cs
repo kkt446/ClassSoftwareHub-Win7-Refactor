@@ -4,6 +4,8 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 public sealed partial class ToolSidebarWindow : Window
@@ -56,7 +58,7 @@ public sealed partial class ToolSidebarWindow : Window
     {
         foreach (var w in _pool.Values.ToList())
         {
-            try { w.Close(); } catch { }
+            try { w.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏入口", __ex, LogLevel.Debug); }
         }
         _pool.Clear();
         _topmostWatch?.Stop();
@@ -152,7 +154,7 @@ public sealed partial class ToolSidebarWindow : Window
                 if (App.Settings.Current.SidebarPinned) continue;
                 w.Collapse();
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "侧栏入口", __ex, LogLevel.Debug); }
         }
     }
 
@@ -169,7 +171,7 @@ public sealed partial class ToolSidebarWindow : Window
                 if (!w._expanded) continue;
                 w.Collapse(animate: false);               // 截图前必须当帧收干净，不然把淡出中的边条也照进去
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "侧栏入口", __ex, LogLevel.Debug); }
         }
     }
 

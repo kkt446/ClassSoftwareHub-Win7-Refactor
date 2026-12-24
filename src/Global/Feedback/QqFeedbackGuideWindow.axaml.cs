@@ -82,7 +82,7 @@ public sealed partial class QqFeedbackGuideWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "反馈引导窗口", __ex, LogLevel.Debug); }
         Core.AppLog.Info("window", "窗口关闭请求｜窗口=QQ 反馈引导｜触发=程序化 Close");
     }
 
@@ -163,7 +163,7 @@ public sealed partial class QqFeedbackGuideWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "反馈引导窗口", __ex, LogLevel.Debug); }
         return default;
     }
 
@@ -191,7 +191,7 @@ public sealed partial class QqFeedbackGuideWindow : Window
     private void HideSelf()
     {
         _visible = false;
-        try { Hide(); } catch { }
+        try { Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "反馈引导窗口", __ex, LogLevel.Debug); }
     }
 
     // ── 截图 ─────────────────────────────────────────────────────────────

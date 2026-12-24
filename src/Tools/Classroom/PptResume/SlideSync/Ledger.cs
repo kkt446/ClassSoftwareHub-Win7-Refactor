@@ -6,6 +6,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>One recorded slideshow session -- one lesson's progress through one deck.</summary>
@@ -189,7 +191,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 }
                 catch (Exception ex)
                 {
-                    // 以前这里是 catch {}，连序列化失败都是无声的。至少在 app.log 留一条：
+                    // 以前这里是 catch (Exception __ex) { AppLog.Catch("ppt", "课件台账", __ex, LogLevel.Debug); }，连序列化失败都是无声的。至少在 app.log 留一条：
                     // 老师报"记录丢了"时，才能分清是根本没写下去、还是被别的实例覆盖了。
                     Log("ledger save failed (serialize): " + ex.GetType().Name + " " + ex.Message);
                     return;
@@ -220,7 +222,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 {
                     // 磁盘满、目标被别的程序独占、ledger.json 被设成只读 —— 这些都会让这次落盘
                     // 失败而内存里一切正常，重启后整本台账回到上一次成功的状态。留日志是唯一线索。
-                    try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                    try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("ppt", "课件台账", __ex, LogLevel.Debug); }
                     Log("ledger save failed (write): " + ex.GetType().Name + " " + ex.Message);
                 }
             }
@@ -229,7 +231,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         public void Log(string message)
         {
             // 统一写到 CSH 自己的 app.log，不要把日志散落到数据目录里。
-            try { ClassSoftwareHub.Desktop.Core.AppLog.Info("ppt-resume", message); } catch { }
+            try { ClassSoftwareHub.Desktop.Core.AppLog.Info("ppt-resume", message); } catch (Exception __ex) { AppLog.Catch("ppt", "课件台账", __ex, LogLevel.Debug); }
         }
 
         public static string Key(string path)
