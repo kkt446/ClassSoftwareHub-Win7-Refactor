@@ -359,7 +359,7 @@ public static class AppIconCache
         var tmp = target + "." + Environment.ProcessId + ".tmp";
         await File.WriteAllBytesAsync(tmp, bytes, ct).ConfigureAwait(false);
         try { File.Move(tmp, target, overwrite: true); }
-        catch { try { File.Delete(tmp); } catch { } throw; }
+        catch { try { File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("svc", "AppIconCache", __ex, LogLevel.Debug); } throw; }
     }
 
     /// <summary>日志里只留域名就够定位了（整条 URL 可能很长还带签名）。</summary>

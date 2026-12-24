@@ -180,7 +180,7 @@ public static class AnnounceSound
 
         if (_usingPlaySound)
         {
-            try { PlaySoundW(null, IntPtr.Zero, 0); } catch { }
+            try { PlaySoundW(null, IntPtr.Zero, 0); } catch (Exception __ex) { AppLog.Catch("ui", "AnnounceSound", __ex, LogLevel.Debug); }
             _usingPlaySound = false;
         }
 
@@ -236,7 +236,7 @@ public static class AnnounceSound
                 if (p2 >= 0 && p2 == p1)
                     AppLog.Warn("announce", "提示音播放无进度｜判据=MCI play 后 position 未前进｜可能原因=解码器或音频设备异常｜文件=" + path);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "AnnounceSound", __ex, LogLevel.Debug); }
         });
 
         AppLog.Info("announce", $"提示音已交由 MCI 播放｜文件={path}｜设备状态={MciStatus()}");
@@ -313,7 +313,7 @@ public static class AnnounceSound
             Mci("pause " + Alias);
             Mci("seek " + Alias + " to start");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "AnnounceSound", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

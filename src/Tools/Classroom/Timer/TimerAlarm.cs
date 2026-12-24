@@ -181,7 +181,7 @@ public static class TimerAlarm
 
         if (_usingPlaySound)
         {
-            try { PlaySoundW(null, IntPtr.Zero, 0); } catch { }
+            try { PlaySoundW(null, IntPtr.Zero, 0); } catch (Exception __ex) { AppLog.Catch("app", "TimerAlarm", __ex, LogLevel.Debug); }
             _usingPlaySound = false;
         }
 
@@ -236,7 +236,7 @@ public static class TimerAlarm
                 if (p2 >= 0 && p2 == p1)
                     AppLog.Warn("ring", $"MCI 播放疑似无声｜判据=play 后 800ms 内位置未前进｜文件={path}｜可能原因=解码器缺失或音频设备异常");
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("app", "TimerAlarm", __ex, LogLevel.Debug); }
         });
 
         AppLog.Info("ring", $"MCI 播放已启动｜文件={path}｜设备={(ext == ".mp3" ? "mpegvideo" : "自动选择")}");
@@ -299,7 +299,7 @@ public static class TimerAlarm
             Mci("pause " + Alias);
             Mci("seek " + Alias + " to start");   // 归位，下次 play 从头放
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "TimerAlarm", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

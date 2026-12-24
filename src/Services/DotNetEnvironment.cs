@@ -11,6 +11,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>装的东西有四种，一个通道里各占一行。</summary>
@@ -427,9 +429,7 @@ public static class DotNetEnvironment
         {
             if (File.Exists(path)) File.Delete(path);
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("svc", "DotNetEnvironment", __ex, LogLevel.Debug); }
     }
 
     // ───────────────────────────── 工具 ─────────────────────────────

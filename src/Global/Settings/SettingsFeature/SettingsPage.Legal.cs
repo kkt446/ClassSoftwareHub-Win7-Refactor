@@ -8,6 +8,8 @@ using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Views;
 using FluentAvalonia.UI.Controls;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Pages;
 
 public sealed partial class SettingsPage : PageBase
@@ -28,7 +30,7 @@ public sealed partial class SettingsPage : PageBase
         //    按钮只会让人以为"这版还要激活"。已用激活码激活的自行编译版同理 —
         //    按钮留着也没意义（点开只是再念一遍状态），一并隐藏。
         var hideAction = Core.BuildIdentity.IsOfficial || Services.License.LicenseStore.IsActivated;
-        try { LicenseActionButton.IsVisible = !hideAction; } catch { }
+        try { LicenseActionButton.IsVisible = !hideAction; } catch (Exception __ex) { AppLog.Catch("ui", "SettingsPage.Legal", __ex, LogLevel.Debug); }
 
         if (Core.BuildIdentity.IsOfficial)
         {

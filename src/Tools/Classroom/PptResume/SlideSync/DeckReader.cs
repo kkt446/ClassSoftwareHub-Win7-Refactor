@@ -11,6 +11,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>一页课件能拿到的东西：整页文字（若干段用 \n 连）+ 第一段（标题味儿的那行）。</summary>
@@ -162,7 +164,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "DeckReader", __ex, LogLevel.Debug); }
             if (cur.Length > 0) paras.Add(cur.ToString());
 
             var page = new DeckPage();
@@ -245,7 +247,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "DeckReader", __ex, LogLevel.Debug); }
             return dict;
         }
 

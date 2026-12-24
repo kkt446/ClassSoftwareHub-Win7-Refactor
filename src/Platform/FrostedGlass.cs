@@ -9,6 +9,8 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -124,7 +126,7 @@ internal static class FrostedGlass
             {
                 IBrush? brush = null;
                 try { brush = BuildCore(decoded!, dark); }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "FrostedGlass", __ex, LogLevel.Debug); }
                 finally { decoded!.Dispose(); }
 
                 if (brush is ImageBrush image && key.Length > 0) CachePut(key, image);

@@ -89,7 +89,7 @@ public sealed partial class UpdateService
                 ? $"（{AppLog.Size(new FileInfo(installerPath).Length)}）"
                 : "（⚠ 文件不存在，安装必然失败）";
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("net", "UpdateService.Install", __ex, LogLevel.Debug); }
         AppLog.Info("update", $"拉起安装程序｜程序={installerPath}{sizeText}");
 
         // Inno Setup 静默参数：/SP- 不显示"准备安装"提示，/CLOSEAPPLICATIONS 自动关掉占用的应用。

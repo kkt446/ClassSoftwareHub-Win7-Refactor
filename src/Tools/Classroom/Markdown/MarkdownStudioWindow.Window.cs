@@ -58,7 +58,7 @@ public sealed partial class MarkdownStudioWindow : Window
 
         if (web is null) return;
 
-        try { web.Dispose(); } catch { }
+        try { web.Dispose(); } catch (Exception __ex) { AppLog.Catch("app", "MarkdownStudioWindow.Window", __ex, LogLevel.Debug); }
         AppLog.Step("markdown", "工作台预览已释放");
     }
 
@@ -107,7 +107,7 @@ public sealed partial class MarkdownStudioWindow : Window
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("app", "MarkdownStudioWindow.Window", __ex, LogLevel.Debug); }
     }
 
     /// <summary>窗口布局变了，预览子窗口跟着 PreviewHost 边框重摆（物理像素）。</summary>

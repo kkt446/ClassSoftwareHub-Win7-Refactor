@@ -24,7 +24,7 @@ public sealed partial class LogDetailWindow : Window
 
     private void StopFollow()
     {
-        try { _followTimer?.Stop(); } catch { }
+        try { _followTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "LogDetailWindow.Follow", __ex, LogLevel.Debug); }
         _followTimer = null;
     }
 
@@ -61,7 +61,7 @@ public sealed partial class LogDetailWindow : Window
 
             ScrollToEnd();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "LogDetailWindow.Follow", __ex, LogLevel.Debug); }
     }
 
     /// <summary>增量续读：只把新多出来的那几行解析出来追加进列表。

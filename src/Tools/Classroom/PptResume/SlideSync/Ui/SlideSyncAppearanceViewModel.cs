@@ -5,6 +5,8 @@ using Avalonia.Media;
 using ClassSoftwareHub.Desktop.SlideSync;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 /// <summary>
@@ -33,7 +35,7 @@ public sealed class SlideSyncAppearanceViewModel : INotifyPropertyChanged, IDisp
     {
         if (_disposed) return;
         _disposed = true;
-        try { _settings.PropertyChanged -= OnSettingsChanged; } catch { }
+        try { _settings.PropertyChanged -= OnSettingsChanged; } catch (Exception __ex) { AppLog.Catch("ppt", "SlideSyncAppearanceViewModel", __ex, LogLevel.Debug); }
     }
 
     bool _disposed;

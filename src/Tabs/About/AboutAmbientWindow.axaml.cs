@@ -93,7 +93,7 @@ public sealed partial class AboutAmbientWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "AboutAmbientWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     private void StartScene()
@@ -225,7 +225,7 @@ public sealed partial class AboutAmbientWindow : Window
             var start = Environment.TickCount64;
             DispatcherTimer.RunOnce(() =>
             {
-                try { MeteorCanvas.Children.Remove(line); } catch { }
+                try { MeteorCanvas.Children.Remove(line); } catch (Exception __ex) { AppLog.Catch("ui", "AboutAmbientWindow.axaml", __ex, LogLevel.Debug); }
             }, TimeSpan.FromMilliseconds(900));
 
             _ = start;   // 只占个位：动画由下面的定时回调驱动
@@ -308,7 +308,7 @@ public sealed partial class AboutAmbientWindow : Window
     private void Root_PointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         _dragging = false;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "AboutAmbientWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     private void Root_Wheel(object? sender, PointerWheelEventArgs e)

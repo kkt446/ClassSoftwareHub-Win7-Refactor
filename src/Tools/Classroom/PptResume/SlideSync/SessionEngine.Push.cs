@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SessionEngine : IDisposable
@@ -115,7 +117,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             var ev = StateChanged;
             if (ev != null)
             {
-                try { ev(st); } catch { }
+                try { ev(st); } catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.Push", __ex, LogLevel.Debug); }
             }
         }
 
@@ -146,7 +148,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     var tag = ctx();
                     if (tag != null) st.Context = tag.Context;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.Push", __ex, LogLevel.Debug); }
             }
 
             // 只认“这份课件”的记录。以前查不到时会退回到 ledger.Newest()（全库最新一条），

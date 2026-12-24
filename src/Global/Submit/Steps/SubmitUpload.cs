@@ -280,7 +280,7 @@ internal sealed class DeferredBindings
     {
         foreach (var sub in _live)
         {
-            try { sub.Dispose(); } catch { }
+            try { sub.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "SubmitUpload", __ex, LogLevel.Debug); }
         }
 
         _live.Clear();

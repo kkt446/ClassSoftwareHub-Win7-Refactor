@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Data;
 
 /// <summary>
@@ -148,7 +150,7 @@ public static class NameRoster
         }
         catch
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("app", "NameRoster", __ex, LogLevel.Debug); }
             throw;
         }
     }

@@ -96,7 +96,7 @@ public sealed partial class TypedownWindow : Window
             _ = _web?.Core?.ExecuteScriptAsync(
                 "document.querySelector('.muya-editor')?.focus()");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "TypedownWindow.Find", __ex, LogLevel.Debug); }
     }
 
     // ── 复制 ────────────────────────────────────────────────────

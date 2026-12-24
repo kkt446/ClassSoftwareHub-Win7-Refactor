@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 
 using ClassSoftwareHub.Desktop.Services.Diagnostics;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services.HubAi;
 
 /// <summary>
@@ -300,7 +302,7 @@ public sealed class HubAiRuntime
     /// <summary>停止生成（保留已写出来的部分，与成熟工具一致）。</summary>
     public void Stop()
     {
-        try { _cts?.Cancel(); } catch { }
+        try { _cts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "HubAiRuntime", __ex, LogLevel.Debug); }
     }
 
     /// <summary>清空这个会话（新建对话用）。</summary>

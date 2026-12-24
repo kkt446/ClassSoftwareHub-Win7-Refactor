@@ -39,7 +39,7 @@ public sealed partial class SnipEditorWindow : Window
 
         _drawing = true;
         _start = pt;
-        try { e.Pointer.Capture(InkLayer); } catch { }
+        try { e.Pointer.Capture(InkLayer); } catch (Exception __ex) { AppLog.Catch("ui", "SnipEditorWindow.Draw", __ex, LogLevel.Debug); }
 
         var brush = new SolidColorBrush(_color);
 
@@ -128,7 +128,7 @@ public sealed partial class SnipEditorWindow : Window
     {
         if (!_drawing) return;
         _drawing = false;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "SnipEditorWindow.Draw", __ex, LogLevel.Debug); }
 
         var end = e.GetPosition(InkLayer);
         var moved = Math.Abs(end.X - _start.X) + Math.Abs(end.Y - _start.Y);

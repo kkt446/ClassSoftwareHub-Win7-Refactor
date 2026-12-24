@@ -12,6 +12,8 @@ using ClassSoftwareHub.Desktop.Services;
 //     改为在 Finish() 里 Stop() 收口，等效于原版的一次性定时器；超时仍为 2000ms。
 //   · 计时语义、时序、容错分支与全部中文注释均与原版一致，未做精简。
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 /// <summary>
@@ -84,7 +86,7 @@ public static class PerfLog
             // 是**一次性**回调（执行完自动失效），没有可解绑的订阅，故此处只剩停超时定时器。
             if (guard is not null)
             {
-                try { guard.Stop(); } catch { }
+                try { guard.Stop(); } catch (Exception __ex) { AppLog.Catch("core", "PerfLog", __ex, LogLevel.Debug); }
             }
             Write($"{Clock.ElapsedMilliseconds,7}ms  切页 {tag,-16} → {pageName,-20} 构造+解析 {constructMs,5}ms   到首帧 {frameText}");
         }
@@ -124,7 +126,7 @@ public static class PerfLog
             guard.Tick += (_, _) => Finish("  超时");
             guard.Start();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("core", "PerfLog", __ex, LogLevel.Debug); }
     }
 
     /// <summary>可复用的计时块：<c>using (PerfLog.Scope("加载软件清单")) { ... }</c>。</summary>

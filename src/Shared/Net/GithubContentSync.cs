@@ -206,8 +206,8 @@ public static class GithubContentSync
             // ⚠️ 列目录被 GitHub 截断时**不删**：那种情况下 paths 是残缺的，删了等于误伤。
             if (!truncated) DeleteUnknownFiles(keep);
 
-            try { await File.WriteAllTextAsync(stamp, head, Utf8NoBom, ct).ConfigureAwait(false); } catch { }
-            try { await File.WriteAllTextAsync(formatFile, SyncFormat, Utf8NoBom, ct).ConfigureAwait(false); } catch { }
+            try { await File.WriteAllTextAsync(stamp, head, Utf8NoBom, ct).ConfigureAwait(false); } catch (Exception __ex) { AppLog.Catch("net", "GithubContentSync", __ex, LogLevel.Debug); }
+            try { await File.WriteAllTextAsync(formatFile, SyncFormat, Utf8NoBom, ct).ConfigureAwait(false); } catch (Exception __ex) { AppLog.Catch("net", "GithubContentSync", __ex, LogLevel.Debug); }
 
             // 图标跟着软件数据一起旧：Apps JSON 里记着图标地址，站点换了图 / 换了地址就该往下拉新的。
             // ⛔ 只有**真有文件变化**才失效 —— head 换了但内容一字未改时不必让上百个图标白重下一次。

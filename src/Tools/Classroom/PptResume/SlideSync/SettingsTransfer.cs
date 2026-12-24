@@ -2,6 +2,8 @@ using System;
 using System.Reflection;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>
@@ -48,7 +50,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     p.SetValue(settings, v);
                     applied++;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "SettingsTransfer", __ex, LogLevel.Debug); }
             }
             return applied == 0 ? "文件里没有能识别的设置项" : null;
         }

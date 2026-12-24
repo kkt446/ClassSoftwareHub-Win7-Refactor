@@ -186,7 +186,7 @@ internal static class HangWatchdog
             catch
             {
                 // 看门狗自己绝不能把进程搞挂。
-                try { Interlocked.Exchange(ref _posted, 0); } catch { }
+                try { Interlocked.Exchange(ref _posted, 0); } catch (Exception __ex) { AppLog.Catch("ui", "HangWatchdog", __ex, LogLevel.Debug); }
             }
         }
     }
@@ -299,7 +299,7 @@ internal static class HangWatchdog
                 while (ElapsedMs(t0, Stopwatch.GetTimestamp()) < seconds * 1000)
                     Thread.Sleep(50);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "HangWatchdog", __ex, LogLevel.Debug); }
             AppLog.Warn("hang", "看门狗自测结束｜UI 线程已放行");
         }, TimeSpan.FromSeconds(seconds + 3));
     }

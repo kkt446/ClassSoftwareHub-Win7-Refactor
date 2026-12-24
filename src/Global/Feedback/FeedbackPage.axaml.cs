@@ -118,7 +118,7 @@ public sealed partial class FeedbackPage : PageBase
 
             HeroBanner.Background = brush;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "FeedbackPage.axaml", __ex, LogLevel.Debug); }
     }
 
     // ════════════════════════════════════════════════════════════════

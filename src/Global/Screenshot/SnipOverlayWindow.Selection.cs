@@ -12,6 +12,8 @@ using Avalonia.Controls.Shapes;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -84,7 +86,7 @@ public sealed partial class SnipOverlayWindow
             _pressDip = pt;
         }
 
-        try { e.Pointer.Capture(Root); } catch { }
+        try { e.Pointer.Capture(Root); } catch (Exception __ex) { AppLog.Catch("ui", "SnipOverlayWindow.Selection", __ex, LogLevel.Debug); }
         HideLens();
     }
 
@@ -128,7 +130,7 @@ public sealed partial class SnipOverlayWindow
 
         var wasNew = _drag == DragKind.New;
         _drag = DragKind.None;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "SnipOverlayWindow.Selection", __ex, LogLevel.Debug); }
 
         if (_sel is Rect s && (s.Width < 4 || s.Height < 4))
         {

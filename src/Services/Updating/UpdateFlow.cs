@@ -519,7 +519,7 @@ public static partial class UpdateFlow
                 if (tracked is not null)
                 {
                     var size = 0L;
-                    try { size = new FileInfo(downloaded.FilePath).Length; } catch { }
+                    try { size = new FileInfo(downloaded.FilePath).Length; } catch (Exception __ex) { AppLog.Catch("svc", "UpdateFlow", __ex, LogLevel.Debug); }
                     RunOnUi(() => DownloadManager.Current.CompleteExternal(tracked, downloaded.FilePath, size));
                 }
 

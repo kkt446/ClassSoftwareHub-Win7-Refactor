@@ -459,7 +459,7 @@ public static class AppDataScan
             // ⚠️ 取不到就按 0 算 —— 进度条少走一点，比因为一个权限错误把整个清理停掉强。
             long size = 0;
             try { size = new FileInfo(file).Length; }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "AppDataScan", __ex, LogLevel.Debug); }
 
             try
             {

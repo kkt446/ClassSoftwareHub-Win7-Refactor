@@ -3,6 +3,8 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Shared.Backend;
 
 /// <summary>
@@ -76,7 +78,7 @@ public static class PresenceHeartbeat
         {
             if (!_running) return;
             _running = false;
-            try { _loopCts?.Cancel(); } catch { }
+            try { _loopCts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("net", "PresenceHeartbeat", __ex, LogLevel.Debug); }
             _loopCts?.Dispose();
             _loopCts = null;
         }
@@ -164,6 +166,6 @@ public static class PresenceHeartbeat
 
     private static void SafeLog(string module, string message)
     {
-        try { SharedHost.Current.Info(module, message); } catch { }
+        try { SharedHost.Current.Info(module, message); } catch (Exception __ex) { AppLog.Catch("net", "PresenceHeartbeat", __ex, LogLevel.Debug); }
     }
 }

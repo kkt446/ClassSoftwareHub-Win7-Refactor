@@ -12,6 +12,8 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
@@ -155,7 +157,7 @@ public partial class App
                 }
             }
             catch { /* 探测本身出问题 → 保持 ok=false，按僵尸处理 */ }
-            finally { try { done.Set(); } catch { } }
+            finally { try { done.Set(); } catch (Exception __ex) { AppLog.Catch("app", "App.SingleInstance", __ex, LogLevel.Debug); } }
         })
         {
             IsBackground = true,          // 万一真被卡住，绝不能拖住进程退出
@@ -212,7 +214,7 @@ public partial class App
         {
             MessageBoxW(IntPtr.Zero, message, "ClassSoftwareHub", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "App.SingleInstance", __ex, LogLevel.Debug); }
 #endif
     }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
@@ -296,6 +296,6 @@ public sealed partial class MainWindow
             if (hwnd == IntPtr.Zero) return;
             WindowChrome.SetRounded(hwnd, WindowState != WindowState.Maximized);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.TitleBar", __ex, LogLevel.Debug); }
     }
 }

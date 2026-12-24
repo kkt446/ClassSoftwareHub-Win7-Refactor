@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.Versioning;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync;
 
 /// <summary>
@@ -62,10 +64,10 @@ internal static class PlatformGuard
         string line = "platform: skipped (non-windows) " + what;
         if (log != null)
         {
-            try { log(line); } catch { }
+            try { log(line); } catch (Exception __ex) { AppLog.Catch("ppt", "PlatformGuard", __ex, LogLevel.Debug); }
             return;
         }
-        try { Console.Error.WriteLine(line); } catch { }
+        try { Console.Error.WriteLine(line); } catch (Exception __ex) { AppLog.Catch("ppt", "PlatformGuard", __ex, LogLevel.Debug); }
     }
 
     /// <summary>测试用：清空去重表，让同一批断言可以重跑。生产代码不调用。</summary>

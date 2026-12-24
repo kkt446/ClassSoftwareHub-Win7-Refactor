@@ -7,6 +7,8 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>下载任务的状态。</summary>
@@ -664,7 +666,7 @@ public sealed class DownloadManager
         }
         finally
         {
-            try { task.Cancellation.Dispose(); } catch { }
+            try { task.Cancellation.Dispose(); } catch (Exception __ex) { AppLog.Catch("svc", "DownloadManager", __ex, LogLevel.Debug); }
             Changed?.Invoke();
         }
     }

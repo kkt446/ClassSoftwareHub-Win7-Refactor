@@ -225,7 +225,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     SubjectPill.Background = new SolidColorBrush(Color.FromArgb(0x33, (byte)r, (byte)g, (byte)b));
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "SidebarResumePanel.Panels", __ex, LogLevel.Debug); }
         }
     }
 }

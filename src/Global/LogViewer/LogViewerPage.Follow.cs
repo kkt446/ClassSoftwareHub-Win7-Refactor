@@ -28,7 +28,7 @@ public sealed partial class LogViewerPage : PageBase
 
     private void StopFollow()
     {
-        try { _followTimer?.Stop(); } catch { }
+        try { _followTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "LogViewerPage.Follow", __ex, LogLevel.Debug); }
         _followTimer = null;
     }
 

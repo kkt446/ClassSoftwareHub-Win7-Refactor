@@ -1,6 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -161,7 +163,7 @@ internal static class SystemIdentification
             Release(factory);
             if (hstring != IntPtr.Zero)
             {
-                try { WindowsDeleteString(hstring); } catch { }
+                try { WindowsDeleteString(hstring); } catch (Exception __ex) { AppLog.Catch("ui", "SystemIdentification", __ex, LogLevel.Debug); }
             }
         }
     }
@@ -190,7 +192,7 @@ internal static class SystemIdentification
     private static void Release(IntPtr ptr)
     {
         if (ptr == IntPtr.Zero) return;
-        try { Marshal.Release(ptr); } catch { }
+        try { Marshal.Release(ptr); } catch (Exception __ex) { AppLog.Catch("ui", "SystemIdentification", __ex, LogLevel.Debug); }
     }
 
     private static string Hr(string what, int hr) => $"{what} 失败（HRESULT 0x{hr:X8}）";

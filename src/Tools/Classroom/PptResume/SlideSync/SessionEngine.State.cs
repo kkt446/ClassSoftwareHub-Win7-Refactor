@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SessionEngine : IDisposable
@@ -108,10 +110,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // ClassIsland 进程 FailFast。这种情况宁可把这几组 RCW 留给 GC（进程退出前不会出乱子），
             // 也不要为了"关 WPS 更干净"去冒崩进程的险。
             if (joined) DropBridge();
-            else { try { ledger.Log("engine thread still busy in COM -- 这次不释放 COM 引用，避免释放竞态"); } catch { } }
+            else { try { ledger.Log("engine thread still busy in COM -- 这次不释放 COM 引用，避免释放竞态"); } catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.State", __ex, LogLevel.Debug); } }
 
             // HTTP 客户端没有 COM 的释放竞态问题，无论线程是否退出都可以安全关闭。
-            try { seewo.Dispose(); } catch { }
+            try { seewo.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.State", __ex, LogLevel.Debug); }
         }
 
         public void Dispose() { Stop(); }

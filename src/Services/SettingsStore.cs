@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 
@@ -394,7 +396,7 @@ public sealed class SettingsStore : ISettingsStore
             catch
             {
                 // 中途失败要把自己的临时文件收掉，否则每次失败都在数据目录里留一份残渣
-                try { File.Delete(tmp); } catch { }
+                try { File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("svc", "SettingsStore", __ex, LogLevel.Debug); }
                 throw;
             }
         }

@@ -10,6 +10,8 @@ using Avalonia.Platform.Storage;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 public sealed partial class SnipEditorWindow : Window
@@ -134,6 +136,6 @@ public sealed partial class SnipEditorWindow : Window
             _statusTimer?.Stop();
             _statusTimer?.Start();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "SnipEditorWindow.Actions", __ex, LogLevel.Debug); }
     }
 }

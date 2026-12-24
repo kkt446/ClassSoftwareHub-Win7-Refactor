@@ -128,7 +128,7 @@ public sealed partial class SidebarLibraryPage
         // ⚠️⚠️ 原版还要调 CancelDirectManipulations() 让 WinUI 的 ScrollViewer 当场松开触点
         //     （DirectManipulation 会反手抢走我们的捕获）。Avalonia 没有 DirectManipulation
         //     这一套，指针一旦被捕获、移动事件就只发给我们，所以这一步在移植版里不存在。
-        try { _heldPointer.Capture(_pressSource); } catch { }
+        try { _heldPointer.Capture(_pressSource); } catch (Exception __ex) { AppLog.Catch("ui", "SidebarLibraryPage.Drag", __ex, LogLevel.Debug); }
         Log($"触摸闸门到点 -> 接管 {_dragId}");
     }
 
@@ -293,7 +293,7 @@ public sealed partial class SidebarLibraryPage
         //    用 _ending 把这段圈起来：自己收尾的时候，CaptureLost 不参与。
         //    （原版 ReleasePointerCapture → Avalonia 的 Pointer.Capture(null)。）
         _ending = true;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "SidebarLibraryPage.Drag", __ex, LogLevel.Debug); }
         _ending = false;
         EndDrag(keepGhost: keepGhost);
 

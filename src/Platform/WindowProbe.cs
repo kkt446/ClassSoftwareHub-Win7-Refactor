@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -149,7 +151,7 @@ internal static class WindowProbe
                 finally { p.Dispose(); }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "WindowProbe", __ex, LogLevel.Debug); }
         return false;
     }
 

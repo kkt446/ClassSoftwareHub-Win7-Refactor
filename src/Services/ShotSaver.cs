@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -36,7 +38,7 @@ public static class ShotSaver
             var d = App.Settings.Current.ShotSaveDir;
             if (!string.IsNullOrWhiteSpace(d)) return d;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ShotSaver", __ex, LogLevel.Debug); }
         return Dir();
     }
 

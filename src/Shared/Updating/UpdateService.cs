@@ -296,7 +296,7 @@ public sealed partial class UpdateService
                     File.Move(temp, destinationFile, overwrite: true);
 
                     long finalSize = 0;
-                    try { finalSize = new FileInfo(destinationFile).Length; } catch { }
+                    try { finalSize = new FileInfo(destinationFile).Length; } catch (Exception __ex) { AppLog.Catch("net", "UpdateService", __ex, LogLevel.Debug); }
                     AppLog.Done("update",
                         $"更新包就绪｜文件={package.Name}｜体积={AppLog.Size(finalSize)}｜校验={note}", sw.Elapsed);
 
@@ -471,7 +471,7 @@ public sealed partial class UpdateService
 
     private static void TryDelete(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); } catch { }
+        try { if (File.Exists(path)) File.Delete(path); } catch (Exception __ex) { AppLog.Catch("net", "UpdateService", __ex, LogLevel.Debug); }
     }
 
 

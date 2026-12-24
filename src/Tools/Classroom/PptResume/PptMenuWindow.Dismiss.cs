@@ -91,7 +91,7 @@ public sealed partial class PptMenuWindow : Window
     private void DisarmWatchdog()
     {
         if (_watchdog is null) return;
-        try { _watchdog.Stop(); } catch { }
+        try { _watchdog.Stop(); } catch (Exception __ex) { AppLog.Catch("ppt", "PptMenuWindow.Dismiss", __ex, LogLevel.Debug); }
         _watchdog = null;
     }
 

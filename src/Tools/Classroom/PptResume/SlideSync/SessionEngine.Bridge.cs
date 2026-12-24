@@ -1,6 +1,8 @@
 // 本文件移植自 ClassSlideSync（MIT License, Copyright (c) 2026 kkt446），原项目见 NOTICE.md。
 using System;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SessionEngine : IDisposable
@@ -12,11 +14,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // 丢指针之前先把会话记完。
             if (showing && current != null)
             {
-                try { EndSession(lastSlide); } catch { }
+                try { EndSession(lastSlide); } catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.Bridge", __ex, LogLevel.Debug); }
             }
             var b = bridge;
             bridge = null;
-            if (b != null) { try { b.Dispose(); } catch { } }
+            if (b != null) { try { b.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.Bridge", __ex, LogLevel.Debug); } }
         }
     }
 }

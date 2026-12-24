@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Data;
 
 /// <summary>
@@ -417,7 +419,7 @@ public static class FeedbackDraftStore
 
     public static void Clear()
     {
-        try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { }
+        try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch (Exception __ex) { AppLog.Catch("data", "Feedback", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

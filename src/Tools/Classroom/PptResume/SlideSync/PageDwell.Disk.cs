@@ -5,6 +5,8 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class PageDwell
@@ -45,7 +47,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     File.Move(fileName, fileName + ".corrupt-"
                         + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture));
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PageDwell.Disk", __ex, LogLevel.Debug); }
                 lock (sync) lastError = "read: " + why;
                 WriteLog("dwell load failed (" + why + "), starting empty");
             }
@@ -140,7 +142,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
         void WriteLog(string message)
         {
-            try { if (log != null) log(message); } catch { }
+            try { if (log != null) log(message); } catch (Exception __ex) { AppLog.Catch("ppt", "PageDwell.Disk", __ex, LogLevel.Debug); }
         }
     }
 }

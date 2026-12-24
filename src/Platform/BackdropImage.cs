@@ -138,7 +138,7 @@ public static class BackdropImage
         var qH = Math.Max(16, (smallH / 64) * 64);
 
         var stamp = 0L;
-        try { stamp = File.GetLastWriteTimeUtc(path).Ticks; } catch { }
+        try { stamp = File.GetLastWriteTimeUtc(path).Ticks; } catch (Exception __ex) { AppLog.Catch("ui", "BackdropImage", __ex, LogLevel.Debug); }
 
         var key = path + "|" + stamp + "|" + blur.ToString("0.0") + "|" + dim.ToString("0.00")
                   + "|" + stretch + "|" + qW + "x" + qH;
@@ -239,7 +239,7 @@ public static class BackdropImage
             var h = (int)Math.Round(win.ClientSize.Height * scale);
             if (w >= 64 && h >= 64) return new PixelSize(w, h);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "BackdropImage", __ex, LogLevel.Debug); }
         return new PixelSize(1600, 900);
     }
 }

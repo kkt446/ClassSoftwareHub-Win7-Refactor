@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Shared.Updating;
 
 /// <summary>
@@ -204,7 +206,7 @@ public static class RuntimeProbe
             {
                 if (attempt < 2)
                 {
-                    try { System.Threading.Thread.Sleep(80); } catch { }
+                    try { System.Threading.Thread.Sleep(80); } catch (Exception __ex) { AppLog.Catch("net", "RuntimeProbe", __ex, LogLevel.Debug); }
                 }
             }
         }

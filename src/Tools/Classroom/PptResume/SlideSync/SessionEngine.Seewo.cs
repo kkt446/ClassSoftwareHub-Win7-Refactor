@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     // 从 SessionEngine.cs 抽出的希沃白板桥接 + 会话生命周期（2026-12-11）。
@@ -232,7 +234,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         current.PeriodName = tag.PeriodName;
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "SessionEngine.Seewo", __ex, LogLevel.Debug); }
             }
 
             // 指纹在方法开头就算好了（认领改名旧记录要用），这里不再重复读文件。

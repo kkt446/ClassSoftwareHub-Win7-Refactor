@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using ClassSoftwareHub.Desktop.SlideSync;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui;
 
 /// <summary>
@@ -285,7 +287,7 @@ public sealed partial class NativeOverlayCard
                 SetWindowRgn(hwnd, rgn, true);
                 // 交给系统之后不能再 DeleteObject，那个 region 已经归窗口所有。
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "NativeOverlayCard.Layout", __ex, LogLevel.Debug); }
         }
 
         /// <summary>
@@ -411,7 +413,7 @@ public sealed partial class NativeOverlayCard
 
                 SetLayeredWindowAttributes(hwnd, 0, (byte)Math.Max(20, Math.Min(255, alpha)), LWA_ALPHA);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "NativeOverlayCard.Layout", __ex, LogLevel.Debug); }
         }
 
         /// <summary>The monitor's DPI for this window, with a screen-wide fallback.</summary>

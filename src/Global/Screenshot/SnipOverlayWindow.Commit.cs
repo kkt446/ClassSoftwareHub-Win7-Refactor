@@ -12,6 +12,8 @@ using Avalonia.Controls.Shapes;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -155,7 +157,7 @@ public sealed partial class SnipOverlayWindow
         {
             if (RenderScaling > 0) return RenderScaling;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "SnipOverlayWindow.Commit", __ex, LogLevel.Debug); }
         return 1.0;
     }
 

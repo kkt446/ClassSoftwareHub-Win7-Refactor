@@ -71,8 +71,8 @@ public sealed partial class SubmitWizardWindow : Window
     {
         if (_instance is not null)
         {
-            try { if (_instance.WindowState == WindowState.Minimized) _instance.WindowState = WindowState.Normal; } catch { }
-            try { _instance.Activate(); } catch { }
+            try { if (_instance.WindowState == WindowState.Minimized) _instance.WindowState = WindowState.Normal; } catch (Exception __ex) { AppLog.Catch("ui", "SubmitWizardWindow.axaml", __ex, LogLevel.Debug); }
+            try { _instance.Activate(); } catch (Exception __ex) { AppLog.Catch("ui", "SubmitWizardWindow.axaml", __ex, LogLevel.Debug); }
             return;
         }
 

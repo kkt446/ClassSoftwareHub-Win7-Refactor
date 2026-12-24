@@ -1,6 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -35,7 +37,7 @@ internal readonly struct TimerResolutionScope : IDisposable
     public void Dispose()
     {
         if (!_raised) return;
-        try { timeEndPeriod(1); } catch { }
+        try { timeEndPeriod(1); } catch (Exception __ex) { AppLog.Catch("ui", "TimerResolution", __ex, LogLevel.Debug); }
     }
 
     [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]

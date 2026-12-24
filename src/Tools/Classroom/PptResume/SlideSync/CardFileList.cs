@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>
@@ -417,7 +419,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if (SeewoBridge.IsSeewoKey(p)) return p;
                 if (fallback.Length == 0) fallback = p;
                 bool exists = false;
-                try { exists = File.Exists(p); } catch { }
+                try { exists = File.Exists(p); } catch (Exception __ex) { AppLog.Catch("ppt", "CardFileList", __ex, LogLevel.Debug); }
                 if (exists) return p;
             }
             return fallback;

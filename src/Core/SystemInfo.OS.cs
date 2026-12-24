@@ -2,6 +2,8 @@ using System;
 using ClassSoftwareHub.Desktop.Platform;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 public static partial class SystemInfo
@@ -37,7 +39,7 @@ public static partial class SystemInfo
             if (k?.GetValue("InstallTime") is long ft && ft > 0)
                 return DateTime.FromFileTime(ft).ToString("yyyy-MM-dd");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("core", "SystemInfo.OS", __ex, LogLevel.Debug); }
         return "";
     }
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using ClassSoftwareHub.Desktop.Data;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -143,7 +145,7 @@ public static class PluginRegistry
     private static bool Reject(string reason, string owner)
     {
         try { Core.AppLog.Warning("plugin", "注册被拒｜插件=" + (owner ?? "?") + "｜原因=" + reason); }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "PluginRegistry", __ex, LogLevel.Debug); }
         return false;
     }
 }

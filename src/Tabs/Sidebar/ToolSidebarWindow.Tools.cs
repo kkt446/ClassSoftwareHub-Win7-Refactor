@@ -171,7 +171,7 @@ public sealed partial class ToolSidebarWindow
             if (StyleToggleButton is not null)
                 Avalonia.Controls.ToolTip.SetTip(StyleToggleButton, UseGridStyle ? "切回竖排列表" : "切换成网格");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Tools", __ex, LogLevel.Debug); }
     }
 
 
@@ -373,6 +373,6 @@ public sealed partial class ToolSidebarWindow
             // 移植说明：上游 dv1.1.0 起日志统一走 Core.AppLog（带级别、写 logs\ 子目录）。
             Core.AppLog.Info("sidebar", message);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Tools", __ex, LogLevel.Debug); }
     }
 }

@@ -158,7 +158,7 @@ public sealed partial class MainWindow
             if (_sheetHost is { IsReady: true } host)
                 await host.ExecuteScriptAsync(script);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Ui", __ex, LogLevel.Debug); }
     }
 
     // ============================================================
@@ -234,7 +234,7 @@ public sealed partial class MainWindow
                         Platform.NativeMethods.ShowWindow(h, 3);
                     Core.AppLog.Info("window", "启动最大化｜补正完成｜状态=" + WindowState + "｜zoomed=" + (h != IntPtr.Zero && Platform.NativeMethods.IsZoomed(h)));
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Ui", __ex, LogLevel.Debug); }
             }, Avalonia.Threading.DispatcherPriority.Loaded);
         }
         catch (Exception ex)

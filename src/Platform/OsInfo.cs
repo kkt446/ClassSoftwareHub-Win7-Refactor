@@ -1,6 +1,8 @@
 using System;
 using System.Runtime.Versioning;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -102,7 +104,7 @@ public static class OsInfo
                 // 这条必须落进 app.log：判定结果直接决定「有没有系统材质」，
                 // 而它以前只写在 port.log 的材质行里，用户交上来的日志看不出来是谁挡的。
                 try { Core.AppLog.Info("backdrop", "系统材质判定｜" + DescribeDwmMaterials()); }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "OsInfo", __ex, LogLevel.Debug); }
             }
             return _dwmMaterials.Value;
         }

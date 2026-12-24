@@ -75,6 +75,6 @@ public sealed partial class PptResumeService
     {
         var api = _api;
         _api = null;
-        try { api?.Dispose(); } catch { }
+        try { api?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "PptResumeService.Settings", __ex, LogLevel.Debug); }
     }
 }

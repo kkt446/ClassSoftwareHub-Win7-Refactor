@@ -252,7 +252,7 @@ public sealed partial class ToolSidebarWindow
             var v = Application.Current?.PlatformSettings?.GetColorValues();
             if (v is not null) return v.AccentColor1;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.OutsideWatch", __ex, LogLevel.Debug); }
         return Color.FromArgb(255, 0, 120, 212);
     }
 }

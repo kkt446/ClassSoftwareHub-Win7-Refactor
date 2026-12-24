@@ -7,6 +7,8 @@ using System.Text.Json;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Data;
 
 /// <summary>
@@ -208,7 +210,7 @@ public static class ProcessGuard
                 return true;
             }, IntPtr.Zero);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("data", "ProcessGuard", __ex, LogLevel.Debug); }
         return found;
     }
 

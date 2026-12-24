@@ -318,7 +318,7 @@ public sealed partial class WelcomeWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "WelcomeWindow.axaml", __ex, LogLevel.Debug); }
         return default;
     }
 
@@ -397,7 +397,7 @@ public sealed partial class WelcomeWindow : Window
     /// <summary>自绘标题栏的关闭键：与系统 × 走同一条收尾（Closed → FinishOobe 会落定设置）。</summary>
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "WelcomeWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     // ── 换页（由 OobeSession 调） ─────────────────────────────────────────

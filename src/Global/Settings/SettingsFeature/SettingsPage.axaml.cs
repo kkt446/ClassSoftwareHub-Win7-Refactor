@@ -334,7 +334,7 @@ public sealed partial class SettingsPage : PageBase
 
         if (target is null)
         {
-            try { RootScroll.Offset = new Vector(0, 0); } catch { }
+            try { RootScroll.Offset = new Vector(0, 0); } catch (Exception __ex) { AppLog.Catch("ui", "SettingsPage.axaml", __ex, LogLevel.Debug); }
             AppLog.Info("ui", $"设置跳转｜结果=未识别分组｜分组={section}｜处置=停在页面顶部");
             return;
         }
@@ -343,7 +343,7 @@ public sealed partial class SettingsPage : PageBase
         //    排到 Background 优先级（布局之后）再滚，并隔一拍补一次，避开"第一次没量到"。
         void ScrollNow()
         {
-            try { target.BringIntoView(); } catch { }
+            try { target.BringIntoView(); } catch (Exception __ex) { AppLog.Catch("ui", "SettingsPage.axaml", __ex, LogLevel.Debug); }
         }
 
         Dispatcher.UIThread.Post(ScrollNow, DispatcherPriority.Background);

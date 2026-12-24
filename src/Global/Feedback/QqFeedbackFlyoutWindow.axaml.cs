@@ -7,6 +7,8 @@ using Avalonia.Styling;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -171,7 +173,7 @@ public sealed partial class QqFeedbackFlyoutWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "QqFeedbackFlyoutWindow.axaml", __ex, LogLevel.Debug); }
 
         // 兜底：整块虚拟屏（原生 GetSystemMetrics 那一套）
         var vx = NativeMethods.GetSystemMetrics(NativeMethods.SM_XVIRTUALSCREEN);

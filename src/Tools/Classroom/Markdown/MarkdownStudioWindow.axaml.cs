@@ -119,7 +119,7 @@ public sealed partial class MarkdownStudioWindow : Window
     {
         var window = _instance;
         _instance = null;
-        try { window?.Close(); } catch { }
+        try { window?.Close(); } catch (Exception __ex) { AppLog.Catch("app", "MarkdownStudioWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     private void Configure()
@@ -433,7 +433,7 @@ public sealed partial class MarkdownStudioWindow : Window
     {
         if (FontBox.SelectedItem is not string family || Editor is null) return;
 
-        try { Editor.FontFamily = new FontFamily(family); } catch { }
+        try { Editor.FontFamily = new FontFamily(family); } catch (Exception __ex) { AppLog.Catch("app", "MarkdownStudioWindow.axaml", __ex, LogLevel.Debug); }
         App.Settings.Current.MarkdownEditorFontFamily = family;
         App.Settings.Save();
     }

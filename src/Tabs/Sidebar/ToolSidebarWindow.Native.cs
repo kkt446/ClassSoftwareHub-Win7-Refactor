@@ -2,6 +2,8 @@ using System;
 using Avalonia;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -74,7 +76,7 @@ public sealed partial class ToolSidebarWindow
             if (hwnd != IntPtr.Zero && NativeMethods.GetWindowRect(hwnd, out var r))
                 return new PixelPoint(r.Left, r.Top);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Native", __ex, LogLevel.Debug); }
         return Position;
     }
 
@@ -86,7 +88,7 @@ public sealed partial class ToolSidebarWindow
             if (hwnd != IntPtr.Zero && NativeMethods.GetWindowRect(hwnd, out var r))
                 return new PixelSize(r.Width, r.Height);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Native", __ex, LogLevel.Debug); }
         return new PixelSize((int)Math.Round(ClientSize.Width * Scale()), (int)Math.Round(ClientSize.Height * Scale()));
     }
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services.Docs;
 
 /// <summary>文档库里的一篇文章（来自桌面端仓库「文档库/&lt;id&gt;/meta.json」）。</summary>
@@ -156,7 +158,7 @@ public sealed class DocContent
         var text = (value ?? "").Trim().Replace('\\', '/');
         if (text.StartsWith("./", StringComparison.Ordinal)) text = text[2..];
         text = text.TrimStart('/');
-        try { text = Uri.UnescapeDataString(text); } catch { }
+        try { text = Uri.UnescapeDataString(text); } catch (Exception __ex) { AppLog.Catch("svc", "DocArticle", __ex, LogLevel.Debug); }
         return text;
     }
 }

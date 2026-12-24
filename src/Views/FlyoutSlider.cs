@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -93,7 +95,7 @@ public sealed class FlyoutSlider
                 _ = NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, to.X, to.Y, 0, 0,
                     SWP_NOSIZE | SWP_NOZORDER | SWP_NOREDRAW | SWP_NOACTIVATE);      // 最后一帧对到准确位置
             // Win7 / 无 DWM：滑动期间不发 WM_PAINT，落位后补一次重画，别停在半路的旧像素。
-            if (!BackdropTheme.SupportsAlphaCorners) { try { window.InvalidateVisual(); } catch { } }
+            if (!BackdropTheme.SupportsAlphaCorners) { try { window.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "FlyoutSlider", __ex, LogLevel.Debug); } }
             done?.Invoke();
         };
 

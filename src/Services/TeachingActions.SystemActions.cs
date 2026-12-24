@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -49,7 +51,7 @@ public static partial class TeachingActions
                 var fg = NativeMethods.GetForegroundWindow();
                 if (EligibleAppWindowHot(fg, classBuf)) _lastForeign = fg;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "TeachingActions.SystemActions", __ex, LogLevel.Debug); }
         };
         timer.Start();
         _focusWatcher = timer;
@@ -295,7 +297,7 @@ public static partial class TeachingActions
                 Log($"剪贴板历史｜阶段=SendInput｜事件数={sent}"
                 + (sent == 0 ? $"｜结果=被拦截｜Win32={Marshal.GetLastWin32Error()}" : "｜结果=已下发"));
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "TeachingActions.SystemActions", __ex, LogLevel.Debug); }
         };
         timer.Start();
         return null;

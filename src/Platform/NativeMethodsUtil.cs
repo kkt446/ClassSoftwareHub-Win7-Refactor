@@ -1,6 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -111,7 +113,7 @@ internal static class NativeMethodsUtil
         {
             if (hdc != IntPtr.Zero)
             {
-                try { _ = NativeMethods.ReleaseDC(hwnd, hdc); } catch { }
+                try { _ = NativeMethods.ReleaseDC(hwnd, hdc); } catch (Exception __ex) { AppLog.Catch("ui", "NativeMethodsUtil", __ex, LogLevel.Debug); }
             }
         }
     }

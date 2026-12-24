@@ -180,7 +180,7 @@ public sealed partial class MarkdownStageWindow : Window
 
     private void Exit_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("app", "MarkdownStageWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     /// <summary>进来亮 3 秒提示操作方式，之后自动收起。</summary>

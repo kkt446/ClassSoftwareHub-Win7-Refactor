@@ -2,6 +2,8 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -24,6 +26,6 @@ public sealed class CursorGrid : Grid
     public void SetCursor(Cursor? cursor)
     {
         try { Cursor = cursor; }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "CursorGrid", __ex, LogLevel.Debug); }
     }
 }

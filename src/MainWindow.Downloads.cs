@@ -78,7 +78,7 @@ public sealed partial class MainWindow
         // 同一时刻只允许一个 ContentDialog：上一条下载的弹窗先收掉（它自己的下载转后台继续）
         if (_downloadDialog is { } previous)
         {
-            try { previous.Hide(); } catch { }
+            try { previous.Hide(); } catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Downloads", __ex, LogLevel.Debug); }
             await Task.Yield();
         }
 
@@ -119,7 +119,7 @@ public sealed partial class MainWindow
             // 跑完了（成功/失败/取消）→ 把进度框收掉，下面接着弹结果
             if (task.IsFinished)
             {
-                try { dialog.Hide(); } catch { }
+                try { dialog.Hide(); } catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Downloads", __ex, LogLevel.Debug); }
             }
         }
 
@@ -130,7 +130,7 @@ public sealed partial class MainWindow
         {
             _downloadDialog = dialog;
             try { await dialog.ShowAsync(this); }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Downloads", __ex, LogLevel.Debug); }
             finally
             {
                 task.PropertyChanged -= OnTaskChanged;

@@ -223,7 +223,7 @@ internal static class PopupSurfaceFix
                 if (!root.TryFindResource(key, variant, out var value)) continue;
                 if (value is ISolidColorBrush brush && brush.Color.A == 0xFF) return brush.Color;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "PopupSurfaceFix", __ex, LogLevel.Debug); }
         }
 
         // 实在取不到就按当前主题给一个不透明的兜底色
@@ -252,7 +252,7 @@ internal static class PopupSurfaceFix
                 if (value is double d) return d;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "PopupSurfaceFix", __ex, LogLevel.Debug); }
 
         return FallbackCornerRadiusDip;
     }

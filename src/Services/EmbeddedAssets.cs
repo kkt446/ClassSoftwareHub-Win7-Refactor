@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>读取内嵌的注入脚本 / 图标资源（单文件发布下也能用）。</summary>
@@ -97,7 +99,7 @@ public static class EmbeddedAssets
                 }
                 finally
                 {
-                    try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                    try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("svc", "EmbeddedAssets", __ex, LogLevel.Debug); }
                 }
             }
             return outPath;

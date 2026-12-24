@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SyncSettings : INotifyPropertyChanged
@@ -41,7 +43,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     LogSink("ambiguous subject folder: " + want + " -> " + chosenSubject +
                         "（" + hits + " 个候选，按配置顺序取第一个）");
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "SyncSettings.Folders", __ex, LogLevel.Debug); }
             }
             return chosen;
         }

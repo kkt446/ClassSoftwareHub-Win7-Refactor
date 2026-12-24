@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services.VirtualKeyboard;
 
 /// <summary>
@@ -20,7 +22,7 @@ namespace ClassSoftwareHub.Desktop.Services.VirtualKeyboard;
 ///
 /// <b>⛔ 回调里有三条纪律</b>：① 只记数据，绝不做耗时的事（超时会**被系统静默摘掉钩子**）；
 /// ② 委托实例用静态字段一直持有，否则 GC 收掉之后回调跳野指针；
-/// ③ <c>catch { }</c> 是**故意**的 —— 异常抛出去会连累整条系统输入链。
+/// ③ <c>catch (Exception __ex) { AppLog.Catch("svc", "TouchWatcher", __ex, LogLevel.Debug); }</c> 是**故意**的 —— 异常抛出去会连累整条系统输入链。
 ///
 /// ✅ Win7 移植说明：<c>SetWindowsHookEx(WH_MOUSE_LL, …)</c> 最低 Win2000，Win7 完整可用；
 /// 触摸被合成成鼠标消息、并带 <c>MI_WP_SIGNATURE</c> 的机制从 Vista/Win7 起就成立。

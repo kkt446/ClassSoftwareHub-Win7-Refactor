@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
+
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.Services;
 
@@ -156,7 +158,7 @@ public static class TopmostGuard
     public static void Untrack(Avalonia.Controls.Window window)
     {
         try { Untrack(Backdrop.TryGetHwnd(window)); }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "TopmostGuard", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -194,7 +196,7 @@ public static class TopmostGuard
 
         if (_timer is not null)
         {
-            try { _timer.Stop(); } catch { }
+            try { _timer.Stop(); } catch (Exception __ex) { AppLog.Catch("svc", "TopmostGuard", __ex, LogLevel.Debug); }
             _timer = null;
         }
     }

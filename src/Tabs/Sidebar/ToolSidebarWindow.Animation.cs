@@ -3,6 +3,8 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -201,7 +203,7 @@ public sealed partial class ToolSidebarWindow
             StopFade();
             Panel.Opacity = value;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Animation", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

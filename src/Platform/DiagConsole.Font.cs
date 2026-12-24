@@ -2,6 +2,8 @@
 using System;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 internal static partial class DiagConsole
@@ -74,7 +76,7 @@ internal static partial class DiagConsole
                     if (Console.BufferWidth < 140) Console.BufferWidth = 140;
                     if (Console.WindowWidth < 130) Console.WindowWidth = 130;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "DiagConsole.Font", __ex, LogLevel.Debug); }
 
                 // 判据：**只按招牌需要的列数（118）开窗口**，然后量窗口像素宽。
                 //   · 排得下 ⇒ 窗口宽 ≈ 118×字宽，明显小于屏幕宽；

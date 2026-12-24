@@ -5,6 +5,8 @@ using System.IO;
 using System.Text.Json;
 using ClassSoftwareHub.Desktop.SlideSync;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services
 {
     public sealed partial class SlideSyncApi : IDisposable
@@ -69,7 +71,7 @@ namespace ClassSoftwareHub.Desktop.Services
                 if (!string.IsNullOrWhiteSpace(source) && File.Exists(source))
                     return IsoDateTime(File.GetLastWriteTime(source));
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt svc", "SlideSyncApi.Time", __ex, LogLevel.Debug); }
             return null;
         }
 

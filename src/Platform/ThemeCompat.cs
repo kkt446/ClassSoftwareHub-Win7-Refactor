@@ -4,6 +4,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -99,7 +101,7 @@ public static class ThemeCompat
                     alive.Add(r);
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "ThemeCompat", __ex, LogLevel.Debug); }
         }
 
         lock (Gate)

@@ -67,7 +67,7 @@ public sealed partial class TypedownWindow : Window
 
             await File.WriteAllTextAsync(target, html);
 
-            try { FileStatusText.Text = "已导出 HTML（PDF 需要打印内核，本机不可用）"; } catch { }
+            try { FileStatusText.Text = "已导出 HTML（PDF 需要打印内核，本机不可用）"; } catch (Exception __ex) { AppLog.Catch("ui", "TypedownWindow.Export", __ex, LogLevel.Debug); }
         }
         catch (Exception ex)
         {

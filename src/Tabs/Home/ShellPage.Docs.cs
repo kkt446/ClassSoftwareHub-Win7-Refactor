@@ -61,6 +61,6 @@ public sealed partial class ShellPage : PageBase
             if (TitleBarArea is not null)
                 TitleBarArea.Background = on ? brush : null;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ShellPage.Docs", __ex, LogLevel.Debug); }
     }
 }

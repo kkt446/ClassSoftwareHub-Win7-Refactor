@@ -267,7 +267,7 @@ public sealed partial class ToolSidebarWindow
         foreach (var w in _pool.Values)
         {
             try { w.SnapToSetting(); }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Topmost", __ex, LogLevel.Debug); }
         }
     }
 
@@ -288,7 +288,7 @@ public sealed partial class ToolSidebarWindow
                 if (!w._expanded) continue;
                 w.SnapToSetting();
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.Topmost", __ex, LogLevel.Debug); }
         }
     }
 }

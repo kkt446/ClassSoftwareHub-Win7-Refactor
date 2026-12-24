@@ -246,7 +246,7 @@ public sealed partial class ShellPage : PageBase
             Nav.SelectedItem = null;
             SelectTag(CurrentTag);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "ShellPage.axaml", __ex, LogLevel.Debug); }
     }
 
     /// <summary>页型 → 导航 tag（返回键同步高亮用）。返回 null = 这页不在导航体系里（不动作）。</summary>
@@ -581,7 +581,7 @@ public sealed partial class ShellPage : PageBase
                             Nav.SelectedItem = target;
                         }
                     }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("ui", "ShellPage.axaml", __ex, LogLevel.Debug); }
                 }, DispatcherPriority.Background);
                 return;
             }

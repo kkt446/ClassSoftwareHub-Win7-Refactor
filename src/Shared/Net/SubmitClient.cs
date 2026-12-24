@@ -86,7 +86,7 @@ internal static class SubmitClient
             catch (Exception ex)
             {
                 // 连不上 / 超时 / 响应不是 JSON（路由还没上）→ 换下一个入口。
-                // ⛔ 这里以前是**裸的 `catch {}`** —— 于是"提交失败"在日志里一个字都没有，
+                // ⛔ 这里以前是**裸的 `catch (Exception __ex) { AppLog.Catch("net", "SubmitClient", __ex, LogLevel.Debug); }`** —— 于是"提交失败"在日志里一个字都没有，
                 //    正是一次代码审计里数出的 269 个静默 catch 之一。
                 Core.AppLog.Warn("submit",
                     $"提交入口失败｜入口={baseUrl}｜原因={ex.GetType().Name}: {ex.Message}｜处置=试下一个");

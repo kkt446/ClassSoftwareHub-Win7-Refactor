@@ -1,5 +1,7 @@
 using System;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -22,7 +24,7 @@ internal static class PortLog
     /// <summary>记一步。stage 建议写成「模块: 动作」，方便扫。</summary>
     public static void Step(string stage)
     {
-        try { Core.AppLog.Debug("port", stage); } catch { }
+        try { Core.AppLog.Debug("port", stage); } catch (Exception __ex) { AppLog.Catch("ui", "PortLog", __ex, LogLevel.Debug); }
     }
 
     /// <summary>「这一步炸了」——带异常类型、HResult、消息与完整堆栈。</summary>
@@ -33,6 +35,6 @@ internal static class PortLog
             if (ex is null) Core.AppLog.Warn("port", stage);
             else Core.AppLog.Exception("port", ex, stage);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "PortLog", __ex, LogLevel.Debug); }
     }
 }

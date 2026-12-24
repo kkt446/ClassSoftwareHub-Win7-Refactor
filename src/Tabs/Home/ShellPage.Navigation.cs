@@ -145,7 +145,7 @@ public sealed partial class ShellPage
             LogNavFailure(tag, ex);
             if (tag != "home")
             {
-                try { NavigateTagCore("home"); } catch { }
+                try { NavigateTagCore("home"); } catch (Exception __ex) { AppLog.Catch("ui", "ShellPage.Navigation", __ex, LogLevel.Debug); }
             }
         }
     }

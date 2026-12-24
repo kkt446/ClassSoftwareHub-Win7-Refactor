@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui
 {
     // 从 NativeOverlayCard.cs 抽出的面板分组/筛选/分页与面板开关段落。
@@ -272,7 +274,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 }
                 Wake(WM_APP_HIDE);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "NativeOverlayCard.Panels", __ex, LogLevel.Debug); }
         }
 
         /// <summary>
@@ -299,7 +301,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 // 课件刚打开、本该弹小窗，却还缩在边上（同样是被丢消息的后果）。
                 if (want && !expanded && !expandedForDeck) Wake(WM_APP_APPLY);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "NativeOverlayCard.Panels", __ex, LogLevel.Debug); }
         }
     }
 }

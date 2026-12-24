@@ -163,6 +163,6 @@ public sealed partial class MainWindow
     {
         _balloonAction = onClick;
         try { _tray?.ShowBalloon(title, text); }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Updates", __ex, LogLevel.Debug); }
     }
 }

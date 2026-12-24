@@ -314,6 +314,6 @@ public sealed partial class MainWindow
 
             Core.AppLog.Info("startup", $"主窗口越界修正｜原位置={r.Left},{r.Top},{r.Right},{r.Bottom}｜结果=回拉到工作区｜新位置={nx},{ny}");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.Lifecycle", __ex, LogLevel.Debug); }
     }
 }

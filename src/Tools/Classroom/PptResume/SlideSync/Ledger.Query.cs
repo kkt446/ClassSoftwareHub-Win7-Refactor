@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class Ledger
@@ -348,7 +350,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     string k = Key(one);
                     if (k.Length > 0) wanted.Add(k);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "Ledger.Query", __ex, LogLevel.Debug); }
             }
             if (wanted.Count == 0) return 0;
 
@@ -403,7 +405,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     Log("history: removed " + removed + " record(s) by hand");
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "Ledger.Query", __ex, LogLevel.Debug); }
             return removed;
         }
     }

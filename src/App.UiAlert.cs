@@ -3,6 +3,8 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 public partial class App : Application
@@ -43,7 +45,7 @@ public partial class App : Application
             {
                 owner = MainWindow?.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("app", "App.UiAlert", __ex, LogLevel.Debug); }
             MessageBoxW(owner, message, "ClassSoftwareHub",
                 MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
         }

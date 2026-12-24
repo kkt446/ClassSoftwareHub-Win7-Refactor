@@ -2,6 +2,8 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Controls;
 
 /// <summary>
@@ -17,7 +19,7 @@ internal static class ChipLook
     {
         void Set(string key, IBrush brush)
         {
-            try { button.Resources[key] = brush; } catch { }
+            try { button.Resources[key] = brush; } catch (Exception __ex) { AppLog.Catch("ui", "ChipLook", __ex, LogLevel.Debug); }
         }
 
         var none = new SolidColorBrush(Avalonia.Media.Colors.Transparent);

@@ -11,6 +11,8 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Avalonia.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -503,6 +505,6 @@ public static class MemoryTrimmer
             //    归到调试级别，日志页把「调试」滤掉即可，需要深挖时再勾回来。
             Core.AppLog.Debug("memory", message);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "MemoryTrimmer", __ex, LogLevel.Debug); }
     }
 }

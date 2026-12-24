@@ -421,7 +421,7 @@ public static class ChatSessionStore
         finally
         {
             // 成功时 tmp 已被消耗；失败时清掉残留，避免脏临时文件堆积
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception __ex) { AppLog.Catch("svc", "ChatSession", __ex, LogLevel.Debug); }
         }
     }
 

@@ -98,12 +98,12 @@ public static partial class PptTouch
                     PptTouchNative.GetWindowRect(hwnd, out var r);
                     list.Add($"{cls}（{r.Right - r.Left}×{r.Bottom - r.Top}）");
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PptTouch.Discovery", __ex, LogLevel.Debug); }
 
                 return true;
             }, IntPtr.Zero);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "PptTouch.Discovery", __ex, LogLevel.Debug); }
 
         AppLog.Info("ppttouch", list.Count == 0
             ? "未检测到放映：当前没有可见的 PowerPoint 窗口"

@@ -75,7 +75,7 @@ public sealed partial class DetailPage : PageBase
         // ⚠️ 离开/换软件时把上一轮解出来的图释放掉（教学机内存小）；先 ClosePreviewLightbox 断开引用再 Dispose。
         foreach (var old in _previewBitmaps.Values)
         {
-            try { old.Dispose(); } catch { }
+            try { old.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "DetailPage.Preview", __ex, LogLevel.Debug); }
         }
         _previewBitmaps.Clear();
 

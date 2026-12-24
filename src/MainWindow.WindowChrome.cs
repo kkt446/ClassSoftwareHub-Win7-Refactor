@@ -54,7 +54,7 @@ public sealed partial class MainWindow
                 scale
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.WindowChrome", __ex, LogLevel.Debug); }
     }
 
     private void RequestTitlebarRegions()
@@ -224,7 +224,7 @@ public sealed partial class MainWindow
             if (hwnd != IntPtr.Zero)
                 WindowChrome.SetDarkMode(hwnd, RootGrid.ActualThemeVariant == ThemeVariant.Dark);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "MainWindow.WindowChrome", __ex, LogLevel.Debug); }
     }
 
     private Color FallbackSolidColor()
@@ -277,7 +277,7 @@ public sealed partial class MainWindow
     public void SetTitleBarColor(string? hex)
     {
         if (string.IsNullOrWhiteSpace(hex)) return;
-        try { _settings.Current.TitleBarTint = hex.Trim(); } catch { }
+        try { _settings.Current.TitleBarTint = hex.Trim(); } catch (Exception __ex) { AppLog.Catch("app", "MainWindow.WindowChrome", __ex, LogLevel.Debug); }
     }
 
     public void SetWebZoom(double zoom)

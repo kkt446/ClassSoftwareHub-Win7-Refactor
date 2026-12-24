@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Data;
 using ClassSoftwareHub.Desktop.SlideSync;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 public sealed partial class PptResumeService
@@ -28,10 +30,10 @@ public sealed partial class PptResumeService
         {
             Dispatcher.UIThread.Post(() =>
             {
-                try { Changed?.Invoke(); } catch { }
+                try { Changed?.Invoke(); } catch (Exception __ex) { AppLog.Catch("ppt", "PptResumeService.Status", __ex, LogLevel.Debug); }
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "PptResumeService.Status", __ex, LogLevel.Debug); }
     }
 
     private bool IsInTimetableLocked(string subject)

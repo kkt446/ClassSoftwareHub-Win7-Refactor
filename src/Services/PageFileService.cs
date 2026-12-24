@@ -371,8 +371,8 @@ public static class PageFileService
         }
         finally
         {
-            try { if (File.Exists(manifest)) File.Delete(manifest); } catch { }
-            try { if (File.Exists(outcome)) File.Delete(outcome); } catch { }
+            try { if (File.Exists(manifest)) File.Delete(manifest); } catch (Exception __ex) { AppLog.Catch("svc", "PageFileService", __ex, LogLevel.Debug); }
+            try { if (File.Exists(outcome)) File.Delete(outcome); } catch (Exception __ex) { AppLog.Catch("svc", "PageFileService", __ex, LogLevel.Debug); }
         }
     }
 

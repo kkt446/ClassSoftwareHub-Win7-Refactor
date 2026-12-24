@@ -232,7 +232,7 @@ public sealed partial class VolumeMixerWindow : Window
 
             _chrome.MoveResize(final, w, h);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "VolumeMixerWindow.axaml", __ex, LogLevel.Debug); }
     }
 
     // ── 轮询 / 刷新 ────────────────────────────────────────────────────────

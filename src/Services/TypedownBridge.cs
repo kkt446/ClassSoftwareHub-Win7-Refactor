@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -407,7 +407,7 @@ public sealed class TypedownBridge
                 if (window is Avalonia.Controls.TopLevel tl && tl.Clipboard is not null) return tl;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "TypedownBridge", __ex, LogLevel.Debug); }
         return null;
     }
 }

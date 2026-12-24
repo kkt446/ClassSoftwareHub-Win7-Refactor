@@ -461,7 +461,7 @@ public sealed partial class ToolSidebarWindow : Window
         Closed += (_, _) =>
         {
             Core.AppLog.Info("window", $"窗口已关闭｜窗口=工具侧边栏｜贴边={_edge}");
-            try { _hitPad?.Dispose(); } catch { }
+            try { _hitPad?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ui", "ToolSidebarWindow.axaml", __ex, LogLevel.Debug); }
             _hitPad = null;
         };
     }

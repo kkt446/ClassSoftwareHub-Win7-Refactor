@@ -80,7 +80,7 @@ public sealed partial class ChangelogWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "ChangelogWindow.axaml", __ex, LogLevel.Debug); }
         AppLog.Info("exit", "更新日志窗口实例已请求 Close");
     }
 

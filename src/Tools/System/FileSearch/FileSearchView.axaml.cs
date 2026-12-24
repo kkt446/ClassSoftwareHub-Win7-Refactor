@@ -46,7 +46,7 @@ public sealed partial class FileSearchView : UserControl
             QueryBox.Focus();
             QueryBox.SelectAll();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("app", "FileSearchView.axaml", __ex, LogLevel.Debug); }
     }
 
     /// <summary>当前结果条数（页面状态栏用）。</summary>
@@ -72,7 +72,7 @@ public sealed partial class FileSearchView : UserControl
         _attached = false;
         FileSearchService.Current.Changed -= OnIndexChanged;
 
-        try { _queryCts?.Cancel(); } catch { }
+        try { _queryCts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("app", "FileSearchView.axaml", __ex, LogLevel.Debug); }
         _queryCts = null;
         _debounce.Stop();
     }
@@ -101,7 +101,7 @@ public sealed partial class FileSearchView : UserControl
     {
         var query = QueryBox.Text ?? "";
 
-        try { _queryCts?.Cancel(); } catch { }
+        try { _queryCts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("app", "FileSearchView.axaml", __ex, LogLevel.Debug); }
         var cts = new CancellationTokenSource();
         _queryCts = cts;
 

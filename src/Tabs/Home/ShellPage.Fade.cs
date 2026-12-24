@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Pages;
 
 public sealed partial class ShellPage : PageBase
@@ -75,7 +77,7 @@ public sealed partial class ShellPage : PageBase
         catch
         {
             // 动画出岔子不值得影响导航：直接显示出来
-            try { ContentFrame.Opacity = 1; } catch { }
+            try { ContentFrame.Opacity = 1; } catch (Exception __ex) { AppLog.Catch("ui", "ShellPage.Fade", __ex, LogLevel.Debug); }
         }
     }
 

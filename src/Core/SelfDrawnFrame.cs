@@ -8,6 +8,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 /// <summary>
@@ -243,7 +245,7 @@ public sealed partial class SelfDrawnFrame
     {
         if (!_attached) return;
         _attached = false;
-        try { Win32Properties.RemoveWndProcHookCallback(_window, _hook); } catch { }
+        try { Win32Properties.RemoveWndProcHookCallback(_window, _hook); } catch (Exception __ex) { AppLog.Catch("core", "SelfDrawnFrame", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

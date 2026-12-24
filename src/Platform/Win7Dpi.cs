@@ -199,7 +199,7 @@ internal static class Win7Dpi
         {
             if (hdc != IntPtr.Zero)
             {
-                try { NativeMethods.ReleaseDC(IntPtr.Zero, hdc); } catch { }
+                try { NativeMethods.ReleaseDC(IntPtr.Zero, hdc); } catch (Exception __ex) { AppLog.Catch("ui", "Win7Dpi", __ex, LogLevel.Debug); }
             }
         }
     }

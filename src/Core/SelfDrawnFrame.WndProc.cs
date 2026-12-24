@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Core;
 
 public sealed partial class SelfDrawnFrame
@@ -47,7 +49,7 @@ public sealed partial class SelfDrawnFrame
 
             case NativeMethodsEx.WM_EXITSIZEMOVE:
                 InSizeMove = false;
-                try { SizeMoveFinished?.Invoke(this, EventArgs.Empty); } catch { }
+                try { SizeMoveFinished?.Invoke(this, EventArgs.Empty); } catch (Exception __ex) { AppLog.Catch("core", "SelfDrawnFrame.WndProc", __ex, LogLevel.Debug); }
 
                 // ⚠️ 2026-10-03（用户第 16 轮「常用工具窗口会时不时出现黑边」）：
                 //    调完大小补一次整窗重画。窗口类的 CS_HREDRAW|CS_VREDRAW 被我们剥掉了

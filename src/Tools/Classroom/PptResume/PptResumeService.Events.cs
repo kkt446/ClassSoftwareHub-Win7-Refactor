@@ -100,7 +100,7 @@ public sealed partial class PptResumeService
                 return (name.Length > 0 ? name : "演示软件") + "已打开，当前没有在放映。";
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "PptResumeService.Events", __ex, LogLevel.Debug); }
 
         return "尚未检测到正在放映的课件。";
     }

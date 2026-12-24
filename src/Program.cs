@@ -5,6 +5,8 @@ using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 using Avalonia.Styling;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop;
 
 /// <summary>
@@ -200,8 +202,8 @@ internal static class Program
     /// </summary>
     private static void ShutdownOffscreen()
     {
-        try { Services.LogHome.MarkCleanExit(); } catch { }
-        try { Core.AppLog.Shutdown(); } catch { }
+        try { Services.LogHome.MarkCleanExit(); } catch (Exception __ex) { AppLog.Catch("app", "Program", __ex, LogLevel.Debug); }
+        try { Core.AppLog.Shutdown(); } catch (Exception __ex) { AppLog.Catch("app", "Program", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
