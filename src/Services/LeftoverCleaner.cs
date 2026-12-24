@@ -102,7 +102,6 @@ public static partial class LeftoverCleaner
     //  主流程
     // ══════════════════════════════════════════════════════════════════════════
 
-
     private sealed class ManifestEntry
     {
         public int Kind { get; set; }

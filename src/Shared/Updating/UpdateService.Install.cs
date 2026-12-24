@@ -60,7 +60,7 @@ public sealed partial class UpdateService
     ///    直接 Process.Start 非 PE 文件时调用本身不抛异常，
     ///    应用会照常退出且未安装任何内容。
     /// </summary>
-    public static void RunInstaller(string installerPath)
+    public static void RunInstaller(string installerPath, bool quiet = false)
     {
         if (string.IsNullOrWhiteSpace(installerPath))
             throw new ArgumentException("安装包路径为空。", nameof(installerPath));
@@ -107,7 +107,8 @@ public sealed partial class UpdateService
             ? " /MERGETASKS=\"desktopicon\""
             : " /MERGETASKS=\"!desktopicon\"";
         var innoArgs =
-            "/SP- /SILENT /NORESTART /CLOSEAPPLICATIONS /SUPPRESSMSGBOXES" + tasksArg;
+            (quiet ? "/SP- /VERYSILENT" : "/SP- /SILENT")
+            + " /NORESTART /CLOSEAPPLICATIONS /SUPPRESSMSGBOXES" + tasksArg;
 
         if (ext == ".msi")
         {

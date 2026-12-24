@@ -21,6 +21,9 @@ public sealed partial class PptResumeService
     public bool Armed => _armed;
     public string ArmReason => _armReason;
 
+    /// <summary>侧边栏续页卡此刻是否显示在屏幕上（给侧边栏点完记日志用）。</summary>
+    public bool CardVisible => _card != null && _card.IsPanelVisible;
+
     /// <summary>课表里的科目名单（给控制面板每行的下拉用）。</summary>
     public IReadOnlyList<string> SubjectNames()
     {
@@ -133,7 +136,7 @@ public sealed partial class PptResumeService
     public void Shutdown()
     {
         SyncSettings? settings;
-        NativeOverlayCard? card;
+        SidebarCardSink? card;
         SessionEngine? engine;
         ControlPanel? panel;
 

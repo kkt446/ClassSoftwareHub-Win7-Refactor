@@ -334,6 +334,17 @@ public sealed partial class MainWindow : Window
 
         Opened += (_, _) => EnsureStartMaximized();
 
+        // 更新日志（自上游 dv1.2.5-insider1.1 移植，2026-12-19）：升级后首次真正打开界面时自动弹。
+        // App 启动时置位 PendingChangelog；这里在第一次显示后补弹一次（托盘唤回用 ShowFromTray）。
+        // 静默 / 自动更新的托盘启动（--minimized / --palette / RelaunchToTray）先不弹，
+        // 等用户从托盘唤回主界面时由 ShowFromTray 里的 FlushPendingChangelogNow 补弹。
+        Opened += (_, _) =>
+        {
+            if (_startMinimized || _startPalette || App.RelaunchToTray) return;
+            try { FlushPendingChangelogNow(); }
+            catch (Exception ex) { Core.AppLog.Catch("changelog", "弹出更新日志", ex, Core.LogLevel.Debug); }
+        };
+
         Closing += (_, _) =>
         {
             Core.AppLog.Info("exit", "主窗 Closing｜阶段=保存窗口状态");

@@ -22,6 +22,18 @@ public sealed partial class ToolSidebarWindow : Window
         ApplyTopmostSetting();
     }
 
+    /// <summary>
+    /// 课件续页卡片出现时把侧边栏展开（卡片贴靠时侧边栏跟着撑开，见 SidebarResumePanel.AnchorFor）。
+    /// 展开期间由 VolumeFlyoutGroup.HoldSidebar() 持续压住自动收起，直到卡片隐藏。
+    /// </summary>
+    public static void ExpandForCard()
+    {
+        foreach (var w in _pool.Values)
+        {
+            try { if (w._visible) w.Expand(); }
+            catch (Exception ex) { Core.AppLog.Catch("sidebar", "为课件续页卡展开侧边栏", ex, Core.LogLevel.Debug); }
+        }
+    }
     /// <summary>隐藏：连同侧边栏里点开的附属悬浮窗一起收起；启用状态不变，下次启动仍会自动打开。</summary>
     public static void HideSidebar()
     {

@@ -99,6 +99,19 @@ public sealed partial class AppSettings
     /// </summary>
     public int OobeState { get; set; }
 
+    // ── 初次配置草稿 / 断点（自上游 dv1.2.5-insider1.1 移植，2026-12-19）──
+
+    /// <summary>
+    /// 向导中途关闭时保留下来的已填内容（JSON）。空串 = 没有草稿。
+    /// <para>
+    /// 下次打开向导时取回来，不丢已选项；完成后由向导清空。
+    /// </para>
+    /// </summary>
+    public string OobeDraftJson { get; set; } = "";
+
+    /// <summary>向导中断时停在的步骤序号；0 = 没有断点（从头开始）。</summary>
+    public int OobePendingStep { get; set; }
+
     // ── 文件快搜（insider1.4）──────────────────────────────
 
     /// <summary>
@@ -203,6 +216,12 @@ public sealed partial class AppSettings
     /// 手动点「收起」照样能收。
     /// </summary>
     public bool SidebarPinned { get; set; }
+
+    /// <summary>
+    /// 快捷应用在侧边栏里的摆放位置（自上游 dv1.2.5-insider1.1 移植）：
+    /// <c>left</c> = 独立一栏贯穿工具区左侧；<c>top</c> = 排在工具按钮上方。
+    /// </summary>
+    public string SidebarPinnedPosition { get; set; } = "left";
 
     /// <summary>
     /// 侧边栏按钮上写**长名**（最多四个字，便于辨认）而不是两三个字的短名。

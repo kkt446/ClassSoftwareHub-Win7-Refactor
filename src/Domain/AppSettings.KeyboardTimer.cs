@@ -139,6 +139,18 @@ public sealed partial class AppSettings
     public string UpdatePendingMd5 { get; set; } = "";
     public string UpdatePendingSha256 { get; set; } = "";
 
+    // ── 更新日志「已看过」版本 / WebView2 缺失选择（自上游 dv1.2.5-insider1.1 移植，2026-12-19）──
+
+    /// <summary>
+    /// 上次弹过更新日志窗时的版本号。启动时版本变了且向导未在待完成状态 → 弹更新日志并写回。
+    /// </summary>
+    public string LastChangelogVersion { get; set; } = "";
+
+    /// <summary>
+    /// 缺 WebView2 时的选择（记忆「不再提示」）；空 = 还没选过。
+    /// </summary>
+    public string WebView2MissingChoice { get; set; } = "";
+
     /// <summary>
     /// 素材缓存保留数量（1~10，默认 3）：启动时自动清理 <c>cache</c> 下「按版本分的子目录」，
     /// 按目录名里的时间从新到旧留 N 个、其余删掉。**当前正在用的那个版本目录永不删**。

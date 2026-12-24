@@ -158,6 +158,9 @@ public sealed partial class ShellPage : PageBase
         TitleLeading.Margin = canGoBack ? new Thickness(8, 0, 0, 0) : new Thickness(14, 0, 0, 0);
     }
 
+    private void DownloadsButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => NavigateTo("downloads");
+
+    private void FeedbackButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => NavigateTo("feedback");
     private void BackButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (ContentFrame.CanGoBack) ContentFrame.GoBack();

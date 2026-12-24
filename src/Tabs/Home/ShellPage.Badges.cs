@@ -285,7 +285,8 @@ public sealed partial class ShellPage
         try
         {
             var active = Services.DownloadManager.Current.ActiveCount;
-            DownloadsNav.InfoBadge = active > 0 ? new InfoBadge { Value = active } : null;
+            DownloadsBadge.Value = active;
+            DownloadsBadge.IsVisible = active > 0;
         }
         catch
         {

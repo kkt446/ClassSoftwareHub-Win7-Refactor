@@ -61,6 +61,10 @@ public sealed partial class TypedownWindow : Window
         menu.Items.Add(expText);
         var expHtml = new MenuItem { Header = "导出 HTML" };
         expHtml.Click += (_, _) => ExportHtml_Click(sender, e);
+        // 与上游「导出 PDF」同位（本机降级为 HTML，提示见 ExportPdf_Click）。
+        var expPdf = new MenuItem { Header = "导出 PDF（本机为 HTML）" };
+        expPdf.Click += (_, _) => ExportPdf_Click(sender, e);
+        menu.Items.Add(expPdf);
         menu.Items.Add(expHtml);
         menu.Items.Add(new Avalonia.Controls.Separator());
         var openExt = new MenuItem { Header = "用默认程序打开" };

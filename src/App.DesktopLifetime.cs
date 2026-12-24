@@ -290,6 +290,29 @@ public partial class App
             }
         }
 
+        // 更新日志（自上游 dv1.2.5-insider1.1 移植，2026-12-19）：升级后首次真正打开主界面时自动弹。
+        // 全新安装 / 首次配置不弹，只记下当前版本，免得新装也报「本次更新」；
+        // 静默 / 自动更新后的托盘启动先不弹，等用户唤回主界面（MainWindow.ShowFromTray）时再补。
+        try
+        {
+            var changelogPending = hadSettingsFile
+                && !_oobePending
+                && !string.Equals(Settings.Current.LastChangelogVersion, Core.ShellConfig.ShellVersion, StringComparison.Ordinal);
+
+            if (!hadSettingsFile || _oobePending)
+            {
+                Settings.Current.LastChangelogVersion = Core.ShellConfig.ShellVersion;
+                Settings.Save();
+            }
+            else if (changelogPending && MainWindow is not null)
+            {
+                MainWindow.PendingChangelog = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Core.AppLog.Catch("changelog", "记录更新日志已读版本", ex, Core.LogLevel.Debug);
+        }
         // 应用链接（csh://，需求 1:18）：
         //  ① 把协议指向当前 exe（已指对就只读一下，不写注册表）；
         //  ② 记住本次启动带的链接，等首帧之后由 MainWindow 执行。

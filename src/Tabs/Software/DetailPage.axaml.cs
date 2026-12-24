@@ -1,12 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ClassSoftwareHub.Desktop.Core;
@@ -18,20 +23,44 @@ namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
 /// 软件详情页（原生）。版式照站点 DownloadDetailPage.vue：
-/// 头部（图标 / 名称 / 标语 / 分类徽标）→ 应用介绍 → 详细信息（版本·体积·系统·官网·GitHub）
+/// 头部（图标 / 名称 / 标语 / 分类徽标）→ 应用介绍 → 屏幕截图 → 分享 → 详细信息（版本·体积·系统·官网·GitHub）
 /// → 小提示 → 下载（应用商店卡 + 下载项：平台·备注·体积·校验值 + 下载 + GitHub 加速）。
 /// 所有链接都交给系统（浏览器 / 下载工具）。
 /// </summary>
 public sealed partial class DetailPage : PageBase
 {
     private string _storeUrl = "";
+    private string _shareLink = "";
     private Button? _lastCopyButton;
     private DispatcherTimer? _copyTimer;
     private SoftwareApp? _app;
 
+    /// <summary>
+    /// 屏幕截图（2026-12-19 自上游 T32 移植）：已经过校验的预览图地址，和放大层当前停在第几张。
+    /// ⚠️ 图是异步下载+解码的（Avalonia 的 Bitmap 不能像 WinUI 的 BitmapImage 那样直接给个 Uri 自己加载），
+    ///     所以用 _previewEpoch 认「这一轮是不是还是当前这个软件的」—— 切页/重进后迟到的解码结果必须丢弃。
+    /// </summary>
+    private readonly List<string> _previewUrls = new();
+    private readonly List<Border> _previewZoomBadges = new();
+    private int _previewIndex = -1;
+    private int _previewEpoch;
+
+    /// <summary>翻页按钮一次挪多远：一张卡 380 + 间隔 12。</summary>
+    private const double PreviewStep = 392;
+
     public DetailPage()
     {
         InitializeComponent();
+
+        // 截图条的箭头可用性跟着滚动位置/视口走（2026-12-19 自上游 T32 移植；
+        // WinUI ViewChanged + SizeChanged → Avalonia ScrollChanged，视口变化也走它）。
+        PreviewScroller.ScrollChanged += (_, _) => UpdatePreviewArrows();
+
+        // 放大角标跟着指针走：进到图片条就显形，离开就收起（与上游一致）。
+        PreviewScroller.PointerEntered += (_, _) => SetPreviewZoomBadges(true);
+        PreviewScroller.PointerMoved += (_, _) => SetPreviewZoomBadges(true);
+        PreviewScroller.PointerExited += (_, _) => SetPreviewZoomBadges(false);
+
         Unloaded += (_, _) =>
         {
             // 离开页面把「已复制」提示定时器停掉
@@ -56,6 +85,14 @@ public sealed partial class DetailPage : PageBase
         if (_app is null) return;
         _app.PropertyChanged -= App_PropertyChanged;
         _app = null;
+        _previewEpoch++;   // 迟到的截图解码不许再动已经离开的页面
+        ClosePreviewLightbox();
+        PreviewStrip.Children.Clear();   // 先把控件对 Bitmap 的引用断开，再 Dispose
+        foreach (var old in _previewBitmaps.Values)
+        {
+            try { old.Dispose(); } catch { }
+        }
+        _previewBitmaps.Clear();
     }
 
     public override void OnNavigatedFrom()
@@ -91,6 +128,18 @@ public sealed partial class DetailPage : PageBase
             HeroMeta.IsVisible = false;
             IntroTitle.IsVisible = false;
             AppDescription.IsVisible = false;
+            PreviewSection.IsVisible = false;
+            ShareCard.IsVisible = false;
+            // 截图可能还在后台解码：提高纪元让迟到的结果直接丢弃，同时收掉灯箱并释放上一轮的图
+            _previewEpoch++;
+            ClosePreviewLightbox();
+            PreviewStrip.Children.Clear();
+            foreach (var old in _previewBitmaps.Values)
+            {
+                try { old.Dispose(); } catch { }
+            }
+            _previewBitmaps.Clear();
+            _previewUrls.Clear();
             OssBar.IsOpen = false;
             OssBar.IsVisible = false;
             InfoTitle.IsVisible = false;
@@ -123,6 +172,16 @@ public sealed partial class DetailPage : PageBase
         AppDescription.Text = app.Description;
         AppDescription.IsVisible = app.Description.Length > 0;
         IntroTitle.IsVisible = AppDescription.IsVisible;
+
+        // ── 屏幕截图（2026-12-19 自上游 T32 移植）──
+        BuildPreviewStrip(app, ui);
+
+        // ── 分享（2026-12-19 自上游 T33 移植）──
+        ShareTitle.Text = ui.T("detail.share-title", "分享这个软件");
+        ShareButtonText.Text = ui.T("detail.share", "分享");
+        _shareLink = ShareLinkFor(app.Id);
+        ShareUrlText.Text = _shareLink;
+        ShareCard.IsVisible = _shareLink.Length > 0;
 
         // ── 来源说明（文件存在本站对象存储时）──
         // 只有 `oss://` 那种「文件真的在咱们机器上」的才需要：其余都是官方直链或网盘跳转，

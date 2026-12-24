@@ -291,11 +291,41 @@ public sealed partial class MainWindow
             + "\n\n这次已改为最小化，程序仍在运行；再点一次关闭才会真正退出。");
     }
 
+    /// <summary>
+    /// 由 App 启动时置位；弹出后记下 LastChangelogVersion，避免下次重复弹。
+    /// </summary>
+    public bool PendingChangelog { get; set; }
+
+    /// <summary>
+    /// 真正把主界面显示给用户时调一次：升级后首次打开界面就弹更新日志窗，并记下「已看到该版本」。
+    /// 普通启动在 Opened 事件里调；静默 / 自动更新后的托盘启动，等用户从托盘唤回时（ShowFromTray）再调。
+    /// </summary>
+    public void FlushPendingChangelogNow()
+    {
+        if (!PendingChangelog) return;
+        PendingChangelog = false;
+
+        try
+        {
+            _settings.Current.LastChangelogVersion = ShellConfig.ShellVersion;
+            _settings.Save();
+        }
+        catch { /* 记不下就下次再弹，不影响本次 */ }
+
+        // 让主界面先把首帧画出来，再把更新日志窗叠上去（否则两个窗口同时抢前台）。
+        Dispatcher.UIThread.Post(() =>
+        {
+            try { Views.ChangelogWindow.Show(); }
+            catch (Exception ex) { Core.AppLog.Catch("changelog", "弹出更新日志", ex); }
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
     /// <summary>从托盘把主窗口叫回来。</summary>
     public void ShowFromTray()
     {
         try
         {
+            // 静默 / 自动更新后的托盘启动：用户第一次把主界面唤出来时，再补弹更新日志
+            FlushPendingChangelogNow();
             _hiddenToTray = false;
 
             // 2026-11-28（用户：从侧栏「打开应用」叫主窗口会先抖一下）：

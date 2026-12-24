@@ -154,4 +154,21 @@ public sealed partial class SettingsPage
         App.Settings.Save();
         Core.AppLog.Info("classisland", "联动方式已改｜方式=" + mode);
     }
+
+    private void SidebarPinnedPosition_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        if (SidebarPinnedPositionCombo.SelectedItem is not ComboBoxItem item
+            || item.Tag is not string value) return;
+        if (value is not ("left" or "top")) value = "left";
+
+        var s = App.Settings.Current;
+        if (string.Equals(s.SidebarPinnedPosition, value, StringComparison.Ordinal)) return;
+
+        s.SidebarPinnedPosition = value;
+        App.Settings.Save();
+        // 与 SidebarLookPage 同口径：立刻让侧边栏重建，不等重开。
+        try { ToolSidebarWindow.ApplyModules(); }
+        catch (Exception ex) { Core.AppLog.Catch("sidebar", "按快捷应用位置重建侧边栏", ex, Core.LogLevel.Debug); }
+    }
 }

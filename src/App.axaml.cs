@@ -102,6 +102,14 @@ public partial class App : Application
             // 卸载残留清理的提权补刀
             if (argv[i].Equals(Services.LeftoverCleaner.ApplySwitch, StringComparison.OrdinalIgnoreCase))
             {
+                // 自上游 2026-12-11 security hardening 移植（2026-12-19）：先验清单签名与时效，
+                // 不通过直接退出，不进 ApplyElevated（防普通进程在 UAC 前把清单换掉）。
+                if (!Core.ElevationGuard.Verify(argv[i + 1], out var cleanupWhy))
+                {
+                    Core.AppLog.Warning("elevate", "拒绝未签名清单：" + cleanupWhy);
+                    Environment.Exit(0);
+                    return;
+                }
                 Services.LeftoverCleaner.ApplyManifestElevated(argv[i + 1]);
                 Environment.Exit(0);
                 return;
@@ -110,6 +118,12 @@ public partial class App : Application
             // 系统修复的提权执行
             if (argv[i].Equals(Services.SystemRepair.AdminSwitch, StringComparison.OrdinalIgnoreCase))
             {
+                if (!Core.ElevationGuard.Verify(argv[i + 1], out var repairWhy))
+                {
+                    Core.AppLog.Warning("elevate", "拒绝未签名清单：" + repairWhy);
+                    Environment.Exit(0);
+                    return;
+                }
                 Services.SystemRepair.RunElevated(argv[i + 1]);
                 Environment.Exit(0);
                 return;
@@ -124,6 +138,12 @@ public partial class App : Application
             if (!argv[i].Equals(Services.StartupItems.AdminSwitch, StringComparison.OrdinalIgnoreCase))
                 continue;
 
+            if (!Core.ElevationGuard.Verify(argv[i + 1], out var startupWhy))
+            {
+                Core.AppLog.Warning("elevate", "拒绝未签名清单：" + startupWhy);
+                Environment.Exit(0);
+                return;
+            }
             Services.StartupItems.ApplyElevated(argv[i + 1]);
             Environment.Exit(0);
             return;
@@ -136,6 +156,12 @@ public partial class App : Application
             if (!argv[i].Equals(Services.PageFileService.AdminSwitch, StringComparison.OrdinalIgnoreCase))
                 continue;
 
+            if (!Core.ElevationGuard.Verify(argv[i + 1], out var pageFileWhy))
+            {
+                Core.AppLog.Warning("elevate", "拒绝未签名清单：" + pageFileWhy);
+                Environment.Exit(0);
+                return;
+            }
             Services.PageFileService.ApplyElevated(argv[i + 1]);
             Environment.Exit(0);
             return;
@@ -322,14 +348,13 @@ public partial class App : Application
     /// </summary>
     private static bool _startupLinkHandedOff;
 
-
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
         InitializeDesktopLifetime();
-    }
 
 
 
 }
+    }

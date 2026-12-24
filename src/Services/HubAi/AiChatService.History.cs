@@ -195,7 +195,7 @@ public sealed partial class AiChatService
         "search_software_library" => "正在检索软件库",
         "list_installed_apps" => "正在核对已安装的软件",
         "list_startup_items" => "正在读取开机启动项",
-        "list_documents" => "正在浏览文档库",
+        "list_documents" => "正在浏览电教指南库",
         "read_document" => "正在阅读文档正文",
         _ => "正在处理",
     };
@@ -208,7 +208,7 @@ public sealed partial class AiChatService
         "search_software_library" => "已检索软件库",
         "list_installed_apps" => "已核对已安装软件",
         "list_startup_items" => "已读取开机启动项",
-        "list_documents" => "已浏览文档库",
+        "list_documents" => "已浏览电教指南库",
         "read_document" => "已阅读文档正文",
         _ => "已完成一次工具调用",
     };

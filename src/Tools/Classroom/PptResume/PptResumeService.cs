@@ -107,7 +107,7 @@ public sealed partial class PptResumeService
     private SyncSettings _settings = new();
     private AppTheme? _theme;
     private CardAppearance? _appearance;
-    private NativeOverlayCard? _card;
+    private SidebarCardSink? _card;
     private ControlPanel? _panel;
     private SlideSyncApi? _api;
     private volatile CardState? _lastState;

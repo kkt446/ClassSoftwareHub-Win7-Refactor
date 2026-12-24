@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using ClassSoftwareHub.Desktop.Core;
 using ClassSoftwareHub.Desktop.SlideSync;
 using ClassSoftwareHub.Desktop.SlideSync.Ui;
 
@@ -11,19 +12,47 @@ public sealed partial class PptResumeService
 
     private void BuildCardLocked()
     {
-        var c = new NativeOverlayCard();
+        // 2026-12-20：原来是 Win32 的 NativeOverlayCard（贴屏幕边、GDI 自绘）；现在卡片是
+        // 侧边栏旁的 Avalonia 面板 SidebarResumePanel，显示策略仍在 SidebarCardSink 里
+        // （有课件才出现 / 每份课件只展开一次 / 无人操作收成窄条 / 课件关掉就藏）。
+        var c = new SidebarCardSink();
+        // 关键：Start() 之前先把用户设置灌进去。sink 的 Start()/Evaluate() 会拿这些值建面板；
+        // 少了这一步，AutoShowOverlay / AutoHide / AutoHideSeconds / 齿轮开关 / 外观全用默认值，
+        // 直到用户动一下设置控件（PropertyChanged）才生效。
         c.Configure(_appearance ?? new CardAppearance(),
             _settings.AutoShowOverlay, _settings.AutoHide, _settings.AutoHideSeconds,
             _settings.EnableControlPanel);
         c.JumpRequested += OnCardJumpRequested;
         c.HistoryJumpRequested += OnCardHistoryJumpRequested;
-        c.PositionChanged += OnCardPositionChanged;
         c.PanelRequested += OpenPanel;
         c.OpenDeckRequested += OnCardOpenDeckRequested;
         c.SwitchToSuiteRequested += OnCardSwitchToSuiteRequested;
         c.Log = m => { try { _ledger?.Log("card: " + m); } catch { } };
         c.Start();
         _card = c;
+    }
+
+    /// <summary>
+    /// 侧边栏「课件续页」模块被点：把卡片打开 / 收起（没有课件也显示，直到再点一次或点卡片上的收起）。
+    /// </summary>
+    public void ToggleCardFromSidebar()
+    {
+        EnsureStarted();
+        try
+        {
+            _card?.ToggleFromSidebar();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Catch("ppt-resume", "从侧边栏切换续页卡", ex, LogLevel.Debug);
+        }
+    }
+
+    /// <summary>侧边栏隐藏时把卡片一起收起来（见 <see cref="FloatingWindowCoordinator"/>）。</summary>
+    public void HideCardForSidebar()
+    {
+        try { _card?.HideForSidebar(); }
+        catch (Exception ex) { AppLog.Catch("ppt-resume", "随侧边栏收起续页卡", ex, LogLevel.Debug); }
     }
 
     private void OnCardJumpRequested()
@@ -34,12 +63,6 @@ public sealed partial class PptResumeService
     }
 
     private void OnCardHistoryJumpRequested(string filePath, int slide) => RequestJump(filePath, slide);
-
-    private void OnCardPositionChanged(bool onRight, int verticalPercent)
-    {
-        _settings.CardOnLeft = !onRight;
-        _settings.CardVerticalPercent = verticalPercent;
-    }
 
     private void OnCardOpenDeckRequested(string filePath, int slide)
     {
