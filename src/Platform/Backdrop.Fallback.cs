@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 public static partial class Backdrop
@@ -100,7 +102,7 @@ public static partial class Backdrop
                     : Color.FromArgb(255, 243, 243, 243));
                 if (root is not null) root.Background = null;
                 // 换画刷后主动标脏重绘（Background 变更本身也会触发失效，这里确保立刻刷新一帧）
-                try { win.InvalidateVisual(); } catch { }
+                try { win.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "背景材质降级", __ex, LogLevel.Debug); }
             }
             catch
             {
@@ -183,7 +185,7 @@ public static partial class Backdrop
             if (root is not null) root.Background = null;
             PortLog.Step($"材质: {kind} → 半透明底色（透明级别显示后复核已兑现）");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "背景材质降级", __ex, LogLevel.Debug); }
     }
 
     /// <summary>纯色兜底：与原版同一套色值（深 32,32,32 / 浅 243,243,243）。</summary>
@@ -208,7 +210,7 @@ public static partial class Backdrop
 
             if (root is not null) root.Background = brush;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "背景材质降级", __ex, LogLevel.Debug); }
     }
 
     /// <summary>读设置里主窗口选的那个背景（读不到按亚克力）。</summary>

@@ -5,6 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Shared.Backend;
 
 /// <summary>
@@ -100,7 +102,7 @@ public static class DeviceIdentity
     /// </summary>
     public static void WarmUp()
     {
-        try { _ = Value; } catch { }
+        try { _ = Value; } catch (Exception __ex) { AppLog.Catch("net", "设备标识", __ex, LogLevel.Debug); }
     }
 
     private static void Resolve()
@@ -123,8 +125,8 @@ public static class DeviceIdentity
         string? machineGuid = null;
         string? volumeSerial = null;
 
-        try { machineGuid = ReadMachineGuid(); } catch { }
-        try { volumeSerial = ReadSystemVolumeSerial(); } catch { }
+        try { machineGuid = ReadMachineGuid(); } catch (Exception __ex) { AppLog.Catch("net", "设备标识", __ex, LogLevel.Debug); }
+        try { volumeSerial = ReadSystemVolumeSerial(); } catch (Exception __ex) { AppLog.Catch("net", "设备标识", __ex, LogLevel.Debug); }
 
         if (machineGuid is null && volumeSerial is null)
         {
@@ -204,7 +206,7 @@ public static class DeviceIdentity
 
     private static void SafeLog(string message)
     {
-        try { SharedHost.Current.Info("device", message); } catch { }
+        try { SharedHost.Current.Info("device", message); } catch (Exception __ex) { AppLog.Catch("net", "设备标识", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

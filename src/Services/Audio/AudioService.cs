@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services.Audio;
 
 /// <summary>音量合成器里的一行 = 一个正在使用音频的应用。</summary>
@@ -206,7 +208,7 @@ public static class AudioService
                 var ctx = Guid.Empty;
                 if (v.SetMasterVolume(ToScalar(percent), ref ctx) >= 0) ok = true;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "音频服务", __ex, LogLevel.Debug); }
         }
         return ok;
     }
@@ -222,7 +224,7 @@ public static class AudioService
                 var ctx = Guid.Empty;
                 if (v.SetMute(muted, ref ctx) >= 0) ok = true;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "音频服务", __ex, LogLevel.Debug); }
         }
         return ok;
     }
@@ -356,6 +358,6 @@ public static class AudioService
         {
             if (Marshal.IsComObject(o)) Marshal.ReleaseComObject(o);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "音频服务", __ex, LogLevel.Debug); }
     }
 }

@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -410,7 +412,7 @@ public static partial class Backdrop
                     };
                     timer.Tick += (_, _) =>
                     {
-                        try { timer.Stop(); } catch { }
+                        try { timer.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "背景材质", __ex, LogLevel.Debug); }
                         Check();
                     };
                     timer.Start();
@@ -431,7 +433,7 @@ public static partial class Backdrop
 
         void OnOpened(object? sender, EventArgs e)
         {
-            try { win.Opened -= OnOpened; } catch { }
+            try { win.Opened -= OnOpened; } catch (Exception __ex) { AppLog.Catch("ui", "背景材质", __ex, LogLevel.Debug); }
             Avalonia.Threading.Dispatcher.UIThread.Post(
                 Check, Avalonia.Threading.DispatcherPriority.Background);
         }
@@ -444,7 +446,7 @@ public static partial class Backdrop
             else
                 win.Opened += OnOpened;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "背景材质", __ex, LogLevel.Debug); }
     }
 
     /// <summary>

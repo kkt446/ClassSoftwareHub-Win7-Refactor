@@ -19,6 +19,8 @@ using ClassSoftwareHub.Desktop.Services;
 using ClassSoftwareHub.Desktop.Views;
 using FluentAvalonia.UI.Controls;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Pages;
 
 /// <summary>
@@ -96,7 +98,7 @@ public sealed partial class SidebarAppsPage : PageBase
         var ordered = QuickCandidates().Select(c => c.Id).Where(set.Contains).ToList();
         App.Settings.Current.SidebarQuickButtons = string.Join(",", ordered.Distinct());
         App.Settings.Save();
-        try { Views.ToolSidebarWindow.ApplySetting(); } catch { }
+        try { Views.ToolSidebarWindow.ApplySetting(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏应用页", __ex, LogLevel.Debug); }
         BuildQuickChoices();
     }
     private void BuildQuickChoices()
@@ -119,7 +121,7 @@ public sealed partial class SidebarAppsPage : PageBase
             });
             QuickSummaryText.Text = $"当前显示 {ids.Count} 个：" + string.Join("、", names);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏应用页", __ex, LogLevel.Debug); }
     }
     private static string QuickNameOf(string id)
         => id switch
@@ -198,7 +200,7 @@ public sealed partial class SidebarAppsPage : PageBase
                 var ordered = QuickCandidates().Select(c => c.Id).Where(picked.Contains).ToList();
                 App.Settings.Current.SidebarQuickButtons = string.Join(",", ordered.Distinct());
                 App.Settings.Save();
-                try { Views.ToolSidebarWindow.ApplySetting(); } catch { }
+                try { Views.ToolSidebarWindow.ApplySetting(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏应用页", __ex, LogLevel.Debug); }
                 win.Close();
             };
 
@@ -274,7 +276,7 @@ public sealed partial class SidebarAppsPage : PageBase
         var ordered = QuickCandidates().Select(c => c.Id).Where(set.Contains).ToList();
         App.Settings.Current.SidebarQuickButtons = string.Join(",", ordered.Distinct());
         App.Settings.Save();
-        try { Views.ToolSidebarWindow.ApplySetting(); } catch { }
+        try { Views.ToolSidebarWindow.ApplySetting(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏应用页", __ex, LogLevel.Debug); }
         BuildQuickChoices();
     }
     private static string QuickGlyphFor(string id)

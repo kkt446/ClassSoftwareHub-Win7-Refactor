@@ -96,7 +96,7 @@ public sealed partial class ToolSidebarWindow : Window
                 ToolTip.SetIsOpen(CollapsedView, false);
                 ToolTip.SetTip(CollapsedView, null);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "侧栏拖动", __ex, LogLevel.Debug); }
             e.Handled = true;
         }
         catch (Exception ex)
@@ -111,11 +111,11 @@ public sealed partial class ToolSidebarWindow : Window
         _pressed = false;
         var wasDragging = _dragging;
         _dragging = false;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏拖动", __ex, LogLevel.Debug); }
 
         if (wasDragging)
         {
-            try { ToolTip.SetTip(CollapsedView, CollapsedTip); } catch { }
+            try { ToolTip.SetTip(CollapsedView, CollapsedTip); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏拖动", __ex, LogLevel.Debug); }
             DockToNearestEdge();
             e.Handled = true;
             return;
@@ -133,7 +133,7 @@ public sealed partial class ToolSidebarWindow : Window
         if (_dragging)
         {
             _dragging = false;
-            try { ToolTip.SetTip(CollapsedView, CollapsedTip); } catch { }
+            try { ToolTip.SetTip(CollapsedView, CollapsedTip); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏拖动", __ex, LogLevel.Debug); }
             DockToNearestEdge();
             return;
         }

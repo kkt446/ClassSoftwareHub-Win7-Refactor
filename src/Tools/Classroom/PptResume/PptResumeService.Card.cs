@@ -27,7 +27,7 @@ public sealed partial class PptResumeService
         c.PanelRequested += OpenPanel;
         c.OpenDeckRequested += OnCardOpenDeckRequested;
         c.SwitchToSuiteRequested += OnCardSwitchToSuiteRequested;
-        c.Log = m => { try { _ledger?.Log("card: " + m); } catch { } };
+        c.Log = m => { try { _ledger?.Log("card: " + m); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页卡片", __ex, LogLevel.Debug); } };
         c.Start();
         _card = c;
     }
@@ -80,7 +80,7 @@ public sealed partial class PptResumeService
 
         try
         {
-            DeckLauncher.Open(filePath, m => { try { _ledger?.Log(m); } catch { } });
+            DeckLauncher.Open(filePath, m => { try { _ledger?.Log(m); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页卡片", __ex, LogLevel.Debug); } });
             _engine?.RequestJumpOnOpen(filePath, slide);
             _card?.ShowStatus("正在打开课件…");
         }
@@ -93,7 +93,7 @@ public sealed partial class PptResumeService
 
     private void OnCardSwitchToSuiteRequested()
     {
-        try { PptBridge.ForegroundSuiteWindow(); } catch { }
+        try { PptBridge.ForegroundSuiteWindow(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页卡片", __ex, LogLevel.Debug); }
     }
 
     private void OnPanelJumpRequested(string filePath, int slide) => RequestJump(filePath, slide, true);

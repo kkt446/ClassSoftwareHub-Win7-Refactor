@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -160,7 +162,7 @@ public static partial class TeachingActions
                     {
                         if (p.CloseMainWindow()) ok++;
                     }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("svc", "教学操作", __ex, LogLevel.Debug); }
                     finally { p.Dispose(); }
                 }
                 Log($"系统放大镜｜动作=关闭｜已处理窗口={ok}/{running.Length}");
@@ -189,7 +191,7 @@ public static partial class TeachingActions
                     Log($"系统放大镜｜阶段=切镜头模式 SendInput｜事件数={sent}"
                 + (sent == 0 ? "｜结果=被拦截" : "｜结果=已下发"));
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("svc", "教学操作", __ex, LogLevel.Debug); }
             };
             timer.Start();
         }
@@ -247,7 +249,7 @@ public static partial class TeachingActions
             {
                 if (NativeMethodsShell.PostMessage(h, WM_CLOSE, IntPtr.Zero, IntPtr.Zero)) ok++;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("svc", "教学操作", __ex, LogLevel.Debug); }
         }
 
         Log($"关闭全部窗口｜阶段=发送关闭消息｜已发={ok}/{list.Count}");

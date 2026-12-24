@@ -12,6 +12,8 @@ using Avalonia.Controls.Shapes;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -197,7 +199,7 @@ public sealed partial class SnipOverlayWindow : Window
             }
 
             w.Reset();
-            try { w.KeyCatcher.Focus(); } catch { }
+            try { w.KeyCatcher.Focus(); } catch (Exception __ex) { AppLog.Catch("ui", "截图覆盖层", __ex, LogLevel.Debug); }
 
             Log($"框选层已开: 虚拟屏={vx},{vy} {vw}x{vh} 缩放={w._scale:0.##}");
         }
@@ -264,7 +266,7 @@ public sealed partial class SnipOverlayWindow : Window
                 ? new Cursor(StandardCursorType.Cross)
                 : null);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图覆盖层", __ex, LogLevel.Debug); }
 
         Highlight(ModeRect, mode == SnipMode.Rect);
         Highlight(ModeWindow, mode == SnipMode.Window);
@@ -272,7 +274,7 @@ public sealed partial class SnipOverlayWindow : Window
         Highlight(ModeScroll, mode == SnipMode.Scroll);
 
         // 长截屏模式下这颗按钮是「开始」，点了才进入滚动截取
-        try { DoneText.Text = mode == SnipMode.Scroll ? "开始" : "完成"; } catch { }
+        try { DoneText.Text = mode == SnipMode.Scroll ? "开始" : "完成"; } catch (Exception __ex) { AppLog.Catch("ui", "截图覆盖层", __ex, LogLevel.Debug); }
 
         Redraw();
     }
@@ -294,7 +296,7 @@ public sealed partial class SnipOverlayWindow : Window
                 b.BorderThickness = new Thickness(1);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图覆盖层", __ex, LogLevel.Debug); }
     }
 
 

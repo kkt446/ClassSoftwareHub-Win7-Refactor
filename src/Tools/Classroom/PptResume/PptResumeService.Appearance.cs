@@ -43,7 +43,7 @@ public sealed partial class PptResumeService
                 }
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
     }
 
     private System.Threading.Timer? _saveTimer;
@@ -53,7 +53,7 @@ public sealed partial class PptResumeService
         // 滑块一拖就是几十次变更，攒 600 ms 写一次盘。
         _saveTimer ??= new System.Threading.Timer(_ => SaveSettings(), null,
             System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
-        try { _saveTimer.Change(600, System.Threading.Timeout.Infinite); } catch { }
+        try { _saveTimer.Change(600, System.Threading.Timeout.Infinite); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
 
         if (e.PropertyName == nameof(SyncSettings.ApiEnabled)
             || e.PropertyName == nameof(SyncSettings.ApiPort)
@@ -176,7 +176,7 @@ public sealed partial class PptResumeService
                 return true;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "课件续页外观", __ex, LogLevel.Debug); }
         return false;
     }
 }

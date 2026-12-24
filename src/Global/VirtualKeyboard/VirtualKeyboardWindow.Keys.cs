@@ -143,7 +143,7 @@ public sealed partial class VirtualKeyboardWindow : Window
                 && button.TranslatePoint(new Point(0, 0), this) is { } p)
                 list.Add(new Rect(p.X, p.Y, button.Bounds.Width, button.Bounds.Height));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘按键", __ex, LogLevel.Debug); }
     }
 
     /// <summary>拖动/缩放中会连续触发 —— 防抖，停下来 400ms 再落盘一次。</summary>
@@ -154,7 +154,7 @@ public sealed partial class VirtualKeyboardWindow : Window
             _persistTimer?.Stop();
             _persistTimer?.Start();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘按键", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -249,12 +249,12 @@ public sealed partial class VirtualKeyboardWindow : Window
                 WindowChrome.RemoveBorder(hwndAfter, rounded: true,
                     dark: Root.ActualThemeVariant == ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘按键", __ex, LogLevel.Debug); }
             _corners?.Refresh();
             _ = NativeMethods.SetWindowPos(hwndAfter, NativeMethodsUtil.HWND_TOPMOST, 0, 0, 0, 0,
                 NativeMethodsUtil.SWP_NOMOVE | NativeMethodsUtil.SWP_NOSIZE | NativeMethodsUtil.SWP_NOACTIVATE);
         }
-        try { Root.InvalidateVisual(); } catch { }
+        try { Root.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘按键", __ex, LogLevel.Debug); }
         RefreshToolbar();
     }
 

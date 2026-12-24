@@ -10,6 +10,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SeewoBridge
@@ -95,7 +97,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 };
                 // 同样用局部 url：这一步是 best-effort，baseUrl 被清空时直接跳过，
                 // 不要再制造一条"InvalidOperationException"的假错误日志。
-                try { if (url.Length > 0) Post(url, JsonSerializer.Serialize(note), true); } catch { }
+                try { if (url.Length > 0) Post(url, JsonSerializer.Serialize(note), true); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接 RPC", __ex, LogLevel.Debug); }
 
                 LoadTools();
                 return true;
@@ -287,7 +289,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
 
                         if (body.Length > MaxBodyBytes) body = body.Substring(0, MaxBodyBytes);
                         string mediaType = "";
-                        try { mediaType = resp.Content?.Headers.ContentType?.MediaType ?? ""; } catch { }
+                        try { mediaType = resp.Content?.Headers.ContentType?.MediaType ?? ""; } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接 RPC", __ex, LogLevel.Debug); }
 
                         var result = new RpcResult
                         {
@@ -313,7 +315,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             }
             finally
             {
-                if (req != null) { try { req.Dispose(); } catch { } }
+                if (req != null) { try { req.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接 RPC", __ex, LogLevel.Debug); } }
             }
         }
 

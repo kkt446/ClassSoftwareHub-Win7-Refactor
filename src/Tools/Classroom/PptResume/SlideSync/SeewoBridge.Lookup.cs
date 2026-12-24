@@ -5,6 +5,8 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SeewoBridge : IDisposable
@@ -77,7 +79,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         }
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接查找", __ex, LogLevel.Debug); }
             }
 
             var fallback = new Dictionary<string, object> { ["page"] = index };
@@ -90,7 +92,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         void Log(string msg)
         {
             if (ledger == null) return;
-            try { ledger.Log(msg); } catch { }
+            try { ledger.Log(msg); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接查找", __ex, LogLevel.Debug); }
         }
 
         void LogDiag(string msg)
@@ -126,8 +128,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         {
             if (disposedFlag) return;
             disposedFlag = true;
-            try { disposed.Cancel(); } catch { }
-            try { disposed.Dispose(); } catch { }
+            try { disposed.Cancel(); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接查找", __ex, LogLevel.Debug); }
+            try { disposed.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接查找", __ex, LogLevel.Debug); }
         }
 
         sealed class ToolDef

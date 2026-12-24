@@ -116,7 +116,7 @@ public sealed partial class MainWindow
 
         if (action is not null)
         {
-            try { action(); } catch { }
+            try { action(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口托盘", __ex, LogLevel.Debug); }
             return;
         }
 
@@ -241,8 +241,8 @@ public sealed partial class MainWindow
     public void HideToTray()
     {
         _hiddenToTray = true;
-        try { Hide(); } catch { }
-        try { _sheetHost?.Hide(); } catch { }
+        try { Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口托盘", __ex, LogLevel.Debug); }
+        try { _sheetHost?.Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口托盘", __ex, LogLevel.Debug); }
         // 藏起来没人看的时候把内存还给系统（教学机 8G，不能白白占着）
         Services.MemoryTrimmer.TrimLater(1200);
     }
@@ -259,7 +259,7 @@ public sealed partial class MainWindow
         if (_settings.Current.TrayHideHintShown) return;
 
         _settings.Current.TrayHideHintShown = true;
-        try { _settings.Save(); } catch { }
+        try { _settings.Save(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口托盘", __ex, LogLevel.Debug); }
 
         ShowBalloon("程序仍在后台运行",
             "点「×」是把窗口收进托盘，程序并没有退出。点托盘图标或桌面图标都可以重新打开主界面。",

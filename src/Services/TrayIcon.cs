@@ -4,6 +4,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>托盘右键菜单里的一项。</summary>
@@ -103,7 +105,7 @@ public sealed class TrayIcon : IDisposable
         {
             Core.AppLog.Write("tray", level, message);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "托盘图标", __ex, LogLevel.Debug); }
     }
 
     /// <summary>建窗口 + 把图标挂上托盘。失败返回 false（不会抛）。</summary>
@@ -424,7 +426,7 @@ public sealed class TrayIcon : IDisposable
             };
             NativeMethodsShell.Shell_NotifyIcon(NativeMethodsShell.NIM_MODIFY, ref data);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "托盘图标", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -634,7 +636,7 @@ public sealed class TrayIcon : IDisposable
             // ⚠️ 只销毁自己创建的图标；LoadIcon 拿回来的是系统共享句柄，删了会影响别的程序
             if (_hIcon != IntPtr.Zero && _ownsIcon) NativeMethods.DestroyIcon(_hIcon);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "托盘图标", __ex, LogLevel.Debug); }
         _hwnd = IntPtr.Zero;
         _hIcon = IntPtr.Zero;
     }

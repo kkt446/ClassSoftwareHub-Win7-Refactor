@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Avalonia;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -159,7 +161,7 @@ internal sealed class SidebarHitPad : IDisposable
             if (_hovering) { _hovering = false; _onHover(false); }
             NativeMethods.ShowWindow(_hwnd, 0 /* SW_HIDE */);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏热区", __ex, LogLevel.Debug); }
     }
 
     public void Dispose()
@@ -169,7 +171,7 @@ internal sealed class SidebarHitPad : IDisposable
             _byHwnd.Remove(_hwnd);
             NativeMethods.DestroyWindow(_hwnd);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏热区", __ex, LogLevel.Debug); }
     }
 
     // ── 窗口过程 ────────────────────────────────────────────────
@@ -215,7 +217,7 @@ internal sealed class SidebarHitPad : IDisposable
             if (_byHwnd.TryGetValue(hwnd, out var pad) && pad is not null)
                 return pad.HandleMessage(hwnd, msg, wParam, lParam);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "侧栏热区", __ex, LogLevel.Debug); }
 
         return NativeMethods.DefWindowProc(hwnd, msg, wParam, lParam);
     }
@@ -327,7 +329,7 @@ internal sealed class SidebarHitPad : IDisposable
     private void Fire()
     {
         _fired = true;
-        try { NativeMethods.ReleaseCapture(); } catch { }
+        try { NativeMethods.ReleaseCapture(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏热区", __ex, LogLevel.Debug); }
         try { _onExpand(); } catch (Exception ex) { Core.AppLog.Catch("sidebar", "边缘热区展开回调", ex, Core.LogLevel.Debug); }
     }
 }

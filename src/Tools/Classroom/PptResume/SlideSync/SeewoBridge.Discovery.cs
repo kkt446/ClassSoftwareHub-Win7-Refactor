@@ -10,6 +10,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     public sealed partial class SeewoBridge
@@ -251,11 +253,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                                 if (!p.HasExited) return true;
                             }
                         }
-                        catch { }
+                        catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接发现", __ex, LogLevel.Debug); }
                     }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接发现", __ex, LogLevel.Debug); }
 
             string[] names = { "EasiNote", "EasiNote5", "SeewoEasiNote", "SeewoWhiteboard", "ENB5", "ENBoard" };
             for (int i = 0; i < names.Length; i++)
@@ -272,10 +274,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                     finally
                     {
-                        for (int j = 0; j < procs.Length; j++) { try { procs[j].Dispose(); } catch { } }
+                        for (int j = 0; j < procs.Length; j++) { try { procs[j].Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接发现", __ex, LogLevel.Debug); } }
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "希沃桥接发现", __ex, LogLevel.Debug); }
             }
             return false;
         }

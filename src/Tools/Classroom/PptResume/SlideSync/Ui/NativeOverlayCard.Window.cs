@@ -2,6 +2,8 @@ using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui
 {
     // 从 NativeOverlayCard.cs 抽出的窗口过程 + GDI 绘制 + interop（2026-12-11）。
@@ -170,7 +172,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     return IntPtr.Zero;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "悬浮卡片窗口", __ex, LogLevel.Debug); }
             return DefWindowProc(hWnd, msg, wParam, lParam);
         }
 
@@ -247,7 +249,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 if (log != null)
                 {
                     try { log("show=" + shouldShow + " deck=" + hasDeck + " preview=" + preview + " file=" + st.FileName); }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("ui", "悬浮卡片窗口", __ex, LogLevel.Debug); }
                 }
             }
             if (!shouldShow)
@@ -350,7 +352,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 var handler = PositionChanged;
                 if (handler != null) handler(onRight, pct);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "悬浮卡片窗口", __ex, LogLevel.Debug); }
         }
 
         void OnClick(int x, int y)
@@ -614,7 +616,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 if (hwnd != IntPtr.Zero) PostMessage(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
                 else if (pumpHwnd != IntPtr.Zero) PostMessage(pumpHwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "悬浮卡片窗口", __ex, LogLevel.Debug); }
         }
 
     }

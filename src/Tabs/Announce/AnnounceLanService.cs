@@ -240,11 +240,11 @@ public static partial class AnnounceLanService
         {
             if (!IsRunning && _cts is null) return;
 
-            try { _cts?.Cancel(); } catch { }
+            try { _cts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("net", "局域网公告服务", __ex, LogLevel.Debug); }
 
-            try { _udp?.Dispose(); } catch { }
-            try { _sender?.Dispose(); } catch { }
-            try { _socket?.Close(); } catch { }
+            try { _udp?.Dispose(); } catch (Exception __ex) { AppLog.Catch("net", "局域网公告服务", __ex, LogLevel.Debug); }
+            try { _sender?.Dispose(); } catch (Exception __ex) { AppLog.Catch("net", "局域网公告服务", __ex, LogLevel.Debug); }
+            try { _socket?.Close(); } catch (Exception __ex) { AppLog.Catch("net", "局域网公告服务", __ex, LogLevel.Debug); }
 
             _udp = null;
             _sender = null;

@@ -142,7 +142,7 @@ public sealed partial class MessageWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "消息窗口", __ex, LogLevel.Debug); }
     }
 
     // ══════════ 显示流程 ══════════
@@ -171,7 +171,7 @@ public sealed partial class MessageWindow : Window
                 Height = h / scale;
                 Position = pos;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "消息窗口", __ex, LogLevel.Debug); }
 
             Show();
         }
@@ -518,7 +518,7 @@ public sealed partial class MessageWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "消息窗口", __ex, LogLevel.Debug); }
 
         var vx = NativeMethods.GetSystemMetrics(NativeMethods.SM_XVIRTUALSCREEN);
         var vy = NativeMethods.GetSystemMetrics(NativeMethods.SM_YVIRTUALSCREEN);
@@ -588,7 +588,7 @@ public sealed partial class MessageWindow : Window
             cfg.PosVersion = MessageConfig.CurrentPosVersion;
             cfg.Save();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "消息窗口", __ex, LogLevel.Debug); }
     }
 
     // ══════════ 小工具 ══════════
