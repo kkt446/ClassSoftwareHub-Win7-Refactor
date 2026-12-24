@@ -353,8 +353,5 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         InitializeDesktopLifetime();
-
-
-
-}
     }
+}

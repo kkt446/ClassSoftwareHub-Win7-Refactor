@@ -12,7 +12,6 @@ public partial class App
 {
     private void InitializeDesktopLifetime()
     {
-    {
         // 初次配置（OOBE）到底该不该弹，**必须在 Load 之前**取这个事实。
         // ⛔ 不要改成 Load 之后再 File.Exists：Load 里的数据整备（新用户补侧边栏模块等）会 Save，
         //    一 Save 文件就存在了，"这是新装"这个事实当场丢失，OOBE 永远弹不出来。
@@ -496,6 +495,5 @@ public partial class App
         }
 
         base.OnFrameworkInitializationCompleted();
-    }
     }
 }
