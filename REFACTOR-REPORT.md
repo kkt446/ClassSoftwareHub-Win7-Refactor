@@ -161,7 +161,7 @@ PluginRegistry.RegisterTool(new ToolDef
 | `tools/check-nav-tree.ps1` | 校验目录归属与 ToolCatalog 声明一致（33 条） |
 | `tools/split-features*.ps1` | 功能拆分脚本 |
 | `tools/check-file-size.ps1` | 行数护栏：src 下 .cs > 800 行即非零退出；已挂进 build-check.yml |
-| `tools/check-catch-ratchet.ps1` | 空吞 catch 棘轮：基线 `tools/catch-ratchet.txt`=703，只减不增，新增即红；已挂进 build-check.yml |
+| `tools/check-catch-ratchet.ps1` | 空吞 catch 棘轮：基线 `tools/catch-ratchet.txt`=7，只减不增，新增即红；已挂进 build-check.yml |
 | `hide_desktop.ps1` | 隐藏桌面冒烟（**已修 `-Exe` 参数缺失的 bug**） |
 
 ## 四、构建验证三铁律
@@ -199,11 +199,13 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-17 catch 棘轮 | `tools/check-catch-ratchet.ps1`：空吞 catch 基线 703 只减不增，超限即红（本地验证：基线=703 通过；把基线临时压到 700 时正确报"超 3 处"退出码 1）；已挂进 build-check.yml |
 | 2026-12-18 B6 真解耦 | 第一刀 `CardGeometry`（卡片进度比例/进度条/药丸几何，18 断言，commit `96c6840`）；第二刀 `FileSearchMatcher`（`SplitTerms`/`Score`/`FormatSize`，17 断言，commit `5bc6093`），并抓出 `FormatSize` 既有 off-by-one（1024 B 显示 "1.00 MB"）已修；第三刀 `ComputeTopIcons`/`RailRect` 搬进 `CardGeometry`（`Rect32` 提为命名空间级、常量收进 `CardMetrics`，12 断言，commit `7b78886`）；SelfCheck 107→154；期间补回 SelfCheck 链入缺口（`using ...SlideSync.Ui` + AppSettings 4 个 partial），此前 SelfCheck 工程其实编不过、CI 只打印未判退出码的旧病已被 2026-12-17 加固揪出 |
 
+| 2026-12-24 空 catch 收口 | 八批共 748 处无参空吞 catch 改为 `AppLog.Catch(..., LogLevel.Debug)`（	ools/catch-ratchet.txt 703 → 7，剩余 7 处均为带类型 catch）；每批验证 build 0/0、SelfCheck 154/154、resource-check 70/70、隐藏桌面冒烟无异常 |
+
 ## 六、还没做
 
 | 项 | 规模 | 说明 |
 |---|---|---|
-| 空 catch 收口 | **703 处 / 2721 catch**（2026-12-17 实测） | 棘轮已落地（只减不增，CI 强制），存量清理仍按用户定的"与重写一起做"；新 catch 必须留注释说明为何可以不记 |
+| 空 catch 收口 | **7 处带类型空 catch**（2026-12-24 实测；无参空吞 0） | 2026-12-24 八批收口：755 → 7，全部改为 `AppLog.Catch(..., LogLevel.Debug)`（日志系统自身 5 处改为带注释空 catch 避免递归）；棘轮基线同步下调到 7，只减不增，CI 强制 |
 | partial → 真解耦 | `ToolSidebarWindow` 15 片 / `MainWindow` 13 片 / `SettingsPage` 11 片 | 见桌面《代码评审与后续方向》B 组：沿已拆边界抽类型（SidebarDragController / TrayManager / ApiHost），让编译器守边界。**已起步**：纯函数 `CardGeometry`、`FileSearchMatcher` 已抽型并纳入 SelfCheck；其余按 B 组顺序推进 |
 | 运行时升级 | net6.0 已 EOL | spike 分支验证 .NET 8（官方仍支持 Win7 SP1 x64）全链路后再迁 |
 | XAML 大文件 | `SettingsPage.axaml` 1050 / `ControlPanel.axaml` 991 | 本轮只治理了 .cs；XAML 按页签抽 UserControl |
