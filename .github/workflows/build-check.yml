@@ -10,6 +10,7 @@ on:
       - 'refactor*'
       - 'refactor/**'
       - 'sync-1.2.4'
+      - 'sync-*'
 
 permissions:
   contents: read
