@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
@@ -74,7 +74,7 @@ public sealed partial class FileSearchWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=文件快搜｜触发=程序化 Close");
     }
 
@@ -94,7 +94,7 @@ public sealed partial class FileSearchWindow : Window
             ExtendClientAreaToDecorationsHint = false;
             AttachSelfDrawnFrame();
 
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
 
             ThemeCompat.Apply(Root);
             ClientSize = new Size(DefaultWidthDip, DefaultHeightDip);
@@ -152,7 +152,7 @@ public sealed partial class FileSearchWindow : Window
                     list.Add(new Rect(p.X, p.Y, button.Bounds.Width, button.Bounds.Height));
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
     }
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e) => Collapse();
@@ -168,7 +168,7 @@ public sealed partial class FileSearchWindow : Window
 
     private void UpdatePinVisual()
     {
-        try { PinButton.Opacity = App.Settings.Current.FileSearchOnTop ? 0.95 : 0.45; } catch { }
+        try { PinButton.Opacity = App.Settings.Current.FileSearchOnTop ? 0.95 : 0.45; } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
     }
 
     private void OpenPage_Click(object? sender, RoutedEventArgs e)
@@ -206,8 +206,8 @@ public sealed partial class FileSearchWindow : Window
             else
             {
                 var hwnd = Backdrop.TryGetHwnd(this);
-                try { NativeMethods.ShowWindow(hwnd, SW_SHOW); } catch { }
-                try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+                try { NativeMethods.ShowWindow(hwnd, SW_SHOW); } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
+                try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
                 Activate();
             }
 
@@ -230,10 +230,10 @@ public sealed partial class FileSearchWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
             _frame?.NudgeSurface("文件快搜窗显示");
             _frame?.RefreshFrame("文件快搜窗显示");
-            try { Root.InvalidateVisual(); } catch { }
+            try { Root.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "文件快搜窗口", __ex, LogLevel.Debug); }
 
             _visible = true;
             UpdatePinVisual();

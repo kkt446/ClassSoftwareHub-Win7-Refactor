@@ -233,7 +233,7 @@ public sealed partial class AnnounceWindow : Window
         if (_exiting) return false;
 
         _msg = msg;   // 「固定到桌面」要拿到最新的这一条，不是最初打开时的
-        try { _typeTimer?.Stop(); } catch { }
+        try { _typeTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
         _typeTimer = null;
         _lineTexts.Clear();
 
@@ -407,9 +407,9 @@ public sealed partial class AnnounceWindow : Window
         if (_exiting) return;
         _exiting = true;
 
-        try { _countdown.Stop(); } catch { }
-        try { _typeTimer?.Stop(); } catch { }
-        try { AnnounceSound.Stop(); } catch { }
+        try { _countdown.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
+        try { _typeTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
+        try { AnnounceSound.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
 
         Fade(BodyHost, BodyHost.Opacity, 0, 260);
         Fade(FromText, FromText.Opacity, 0, 220);
@@ -672,12 +672,12 @@ public sealed partial class AnnounceWindow : Window
     private void OnClosed(object? sender, EventArgs args)
     {
         _countdown.Stop();
-        try { _typeTimer?.Stop(); } catch { }
+        try { _typeTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
         if (ReferenceEquals(_current, this)) _current = null;
 
         // 声音必须收干净：提示音停、朗读掐掉（Tts.Cancel 只清排队，COM 实例留给下次复用）
-        try { AnnounceSound.Stop(); } catch { }
-        try { Tts.Cancel(); } catch { }
+        try { AnnounceSound.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
+        try { Tts.Cancel(); } catch (Exception __ex) { AppLog.Catch("ui", "公告窗口", __ex, LogLevel.Debug); }
 
         var played = Math.Max(0, _durationSec - Math.Max(0, _remainSec));
         AppLog.Done("announce", $"喊话展示结束｜时长={played}s", TimeSpan.FromSeconds(played));

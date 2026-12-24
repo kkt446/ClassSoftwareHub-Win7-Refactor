@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -58,9 +60,7 @@ public static class VolumeFlyoutGroup
             _watch.Stop();
             _watch.Start();
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
     }
 
     /// <summary>有浮窗开着了：把边条按住（持续续期，别让它自动缩回去）。</summary>
@@ -77,16 +77,14 @@ public static class VolumeFlyoutGroup
             }
             _holdTimer.Start();
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
     }
 
     /// <summary>浮窗都关了：放开边条（之后它会照常走自己的自动收起）。</summary>
     public static void ReleaseSidebar()
     {
-        try { _holdTimer?.Stop(); } catch { }
-        try { ToolSidebarWindow.SuppressAutoCollapse = false; } catch { }
+        try { _holdTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
+        try { ToolSidebarWindow.SuppressAutoCollapse = false; } catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
     }
 
     /// <summary>某个浮窗收完了叫一声：两个都收干净了才放开边条（滑出动画还得靠边条的位置），
@@ -147,14 +145,12 @@ public static class VolumeFlyoutGroup
             Core.AppLog.Debug("ui", $"音量浮窗自动收起计时｜离开计数={_awayTicks}｜光标位置=不在浮窗与边条上");
             if (_awayTicks * TickMs >= CloseAfterMs) CloseAll();
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
     }
 
     private static void StopWatch()
     {
-        try { _watch?.Stop(); } catch { }
+        try { _watch?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "音量浮窗组", __ex, LogLevel.Debug); }
         _awayTicks = 0;
     }
 

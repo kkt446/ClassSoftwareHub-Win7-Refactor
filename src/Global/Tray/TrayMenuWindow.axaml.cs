@@ -104,7 +104,7 @@ public sealed partial class TrayMenuWindow : Window
         catch (Exception ex)
         {
             AppLog.Fail("tray", ex, "显示自绘托盘菜单");
-            try { _open?.Close(); } catch { }
+            try { _open?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
             _open = null;
             return false;
         }
@@ -289,7 +289,7 @@ public sealed partial class TrayMenuWindow : Window
                 _ = NativeMethods.AttachThreadInput(myThread, fgThread, false);
             }
 
-            try { Activate(); } catch { }
+            try { Activate(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
             return NativeMethods.GetForegroundWindow() == hwnd;
         }
         catch
@@ -307,7 +307,7 @@ public sealed partial class TrayMenuWindow : Window
         if (hwnd == IntPtr.Zero) return;
 
         var dark = Root.ActualThemeVariant == ThemeVariant.Dark;
-        try { WindowChrome.RemoveBorder(hwnd, rounded: true, dark: dark); } catch { }
+        try { WindowChrome.RemoveBorder(hwnd, rounded: true, dark: dark); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
 
         // 无边框浮窗在 Win11 上 DWM 也不给圆角，只能区域裁剪 → force
         _corners ??= RoundedCorners.Attach(this, RoundedCorners.DefaultCornerRadiusDip, force: true);
@@ -385,18 +385,18 @@ public sealed partial class TrayMenuWindow : Window
         if (_closing) return;
         _closing = true;
         StopWatch();
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
     }
 
     private void StopWatch()
     {
-        try { _foregroundWatch?.Stop(); } catch { }
+        try { _foregroundWatch?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
     }
 
     private void OnClosed(object? sender, EventArgs e)
     {
         StopWatch();
-        try { _corners?.Detach(); } catch { }
+        try { _corners?.Detach(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
         _corners = null;
         if (ReferenceEquals(_open, this)) _open = null;
     }
@@ -412,7 +412,7 @@ public sealed partial class TrayMenuWindow : Window
         StopWatch();
 
         var cb = _picked;
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "托盘菜单窗口", __ex, LogLevel.Debug); }
 
         try { cb?.Invoke(item); }
         catch (Exception ex) { AppLog.Fail("tray", ex, $"执行托盘菜单命令｜命令={item.Command}"); }

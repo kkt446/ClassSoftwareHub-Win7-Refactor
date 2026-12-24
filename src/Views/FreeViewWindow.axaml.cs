@@ -124,7 +124,7 @@ public sealed partial class FreeViewWindow : Window
         Closed += (_, _) =>
         {
             StopIntro();
-            try { _hintTimer?.Stop(); } catch { }
+            try { _hintTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
 
             if (ReferenceEquals(_instance, this)) _instance = null;
             AppLog.Info("window", "窗口已关闭｜窗口=自由视角");
@@ -138,7 +138,7 @@ public sealed partial class FreeViewWindow : Window
     {
         if (_instance is not null)
         {
-            try { _instance.Activate(); } catch { }
+            try { _instance.Activate(); } catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
             return;
         }
         _ = BeginAsync();
@@ -149,7 +149,7 @@ public sealed partial class FreeViewWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
     }
 
     private static async Task BeginAsync()
@@ -209,7 +209,7 @@ public sealed partial class FreeViewWindow : Window
             var screen = screens?.ScreenFromWindow(App.MainWindow!) ?? screens?.Primary;
             if (screen is not null) return (screen.Bounds.X, screen.Bounds.Y, screen.Bounds.Width, screen.Bounds.Height);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
 
         // 退回虚拟屏幕整体（与截屏服务同口径）
         var virtualScreen = ScreenCapture.VirtualScreen();
@@ -398,7 +398,7 @@ public sealed partial class FreeViewWindow : Window
             _hintTimer.Tick += HintHideTick;
             _hintTimer.Start();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
     }
 
     private void HintHideTick(object? sender, EventArgs e)
@@ -574,7 +574,7 @@ public sealed partial class FreeViewWindow : Window
         if (ReferenceEquals(_dragPointer, pointer))
         {
             _dragPointer = null;
-            try { pointer.Capture(null); } catch { }
+            try { pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "自由视图窗口", __ex, LogLevel.Debug); }
         }
     }
 

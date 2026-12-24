@@ -86,7 +86,7 @@ public sealed partial class QrShareWindow : Window
     {
         var window = _instance;
         _instance = null;
-        try { window?.Close(); } catch { }
+        try { window?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=二维码分享｜触发=程序化 Close");
     }
 
@@ -106,7 +106,7 @@ public sealed partial class QrShareWindow : Window
             ExtendClientAreaToDecorationsHint = false;
             AttachSelfDrawnFrame();
 
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
 
             ThemeCompat.Apply(Root);
 
@@ -170,14 +170,14 @@ public sealed partial class QrShareWindow : Window
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
     }
 
     private void Root_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key is not Key.Escape) return;
 
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
         e.Handled = true;
     }
 
@@ -240,10 +240,10 @@ public sealed partial class QrShareWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
 
             var hwnd = Backdrop.TryGetHwnd(this);
-            try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+            try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "二维码分享窗口", __ex, LogLevel.Debug); }
             Activate();
         }
         catch (Exception ex)

@@ -157,7 +157,7 @@ public sealed partial class LogDetailWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=日志详细视图｜触发=程序化 Close");
     }
 
@@ -229,7 +229,7 @@ public sealed partial class LogDetailWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
         return default;
     }
 
@@ -296,10 +296,10 @@ public sealed partial class LogDetailWindow : Window
                     var info = new FileInfo(path);
                     list.Add(new LogFile { Path = path, Name = info.Name, Size = info.Length, Modified = info.LastWriteTime });
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
 
         return list
             .OrderByDescending(f => f.Name.Equals("app.log", StringComparison.OrdinalIgnoreCase))
@@ -373,7 +373,7 @@ public sealed partial class LogDetailWindow : Window
 
         // ⚠️ 先量长度、再读内容（理由同主页面：顺序反了会把"读的这一刻新增的行"永久漏掉）
         long size = 0;
-        try { size = new FileInfo(f.Path).Length; } catch { }
+        try { size = new FileInfo(f.Path).Length; } catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
 
         var (text, truncated) = LogReader.ReadTail(f.Path, LogReader.DetailMaxBytes, LogReader.DetailMaxLines);
         _loadedSize = size;
@@ -481,7 +481,7 @@ public sealed partial class LogDetailWindow : Window
             LogList.UpdateLayout();
             LogList.ScrollIntoView(_view[^1]);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -623,7 +623,7 @@ public sealed partial class LogDetailWindow : Window
                 UseShellExecute = true,
             });
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
     }
 
     /// <summary>把全部会话打成一个 zip 放到桌面（跟主页面那个导出同一套做法）。</summary>
@@ -656,7 +656,7 @@ public sealed partial class LogDetailWindow : Window
                             src.CopyTo(dst);
                             count++;
                         }
-                        catch { }
+                        catch (Exception __ex) { AppLog.Catch("ui", "日志详情窗口", __ex, LogLevel.Debug); }
                     }
                 }
             }

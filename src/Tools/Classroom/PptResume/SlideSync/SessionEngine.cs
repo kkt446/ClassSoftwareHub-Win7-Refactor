@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
     /// <summary>One row in the card's history panel: where a lesson stopped, and when.</summary>
@@ -170,7 +172,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         /// </summary>
         public void PushCheapState()
         {
-            try { Push(showing, lastSlide, slideCount); } catch { }
+            try { Push(showing, lastSlide, slideCount); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
         }
 
         /// <summary>
@@ -195,7 +197,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     return;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
         }
 
         /// <summary>记一次 COM 调用的耗时；超过 4000ms（对象模型被占住的典型表现）就熔断 6 秒。</summary>
@@ -203,7 +205,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
         {
             if (ms < 4000) return;
             lastSlowCom = DateTime.UtcNow;
-            try { ledger.Log("slow COM: " + what + " took " + ms + " ms -- 暂停发 COM 6 秒"); } catch { }
+            try { ledger.Log("slow COM: " + what + " took " + ms + " ms -- 暂停发 COM 6 秒"); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
         }
 
         public void Start()
@@ -215,7 +217,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             LastStepUtc = DateTime.UtcNow;
             thread = new Thread(Loop) { IsBackground = true, Name = "ClassSlideSync-com" };
             // Office 自动化按 STA 调用最稳；CSH 原来的续播线程也是 STA。
-            try { thread.SetApartmentState(ApartmentState.STA); } catch { }
+            try { thread.SetApartmentState(ApartmentState.STA); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
             thread.Start();
         }
 
@@ -356,14 +358,14 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                             // 是同一病灶：应用级 RCW 不释放，演示软件就退不出去。
                             var old = bridge;
                             bridge = fresh;
-                            try { old?.Dispose(); } catch { }
+                            try { old?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
                             ledger.Log("reattached: " + fresh.Label + " via " + fresh.ProgId + " [mode=" + fresh.AttachMode + "] (score " + mine + "→" + theirs + ")");
                         }
                         else
                         {
                             // fresh 不比现在好：它同样是 CreateInstance/GetActiveObject 出来的 RCW，
                             // 不 Dispose 一样会拖住演示软件进程。
-                            if (fresh != null) { try { fresh.Dispose(); } catch { } }
+                            if (fresh != null) { try { fresh.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); } }
                             if (Diag)
                             {
                                 ledger.Log("verified: " + bridge.Label + " score=" + mine
@@ -506,7 +508,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                             int edit = bridge.EditingSlide();
                             if (edit > pendingEndSlide && (slideCount <= 0 || edit <= slideCount)) pendingEndSlide = edit;
                         }
-                        catch { }
+                        catch (Exception __ex) { AppLog.Catch("ppt", "课件续页会话引擎", __ex, LogLevel.Debug); }
 
                         if ((DateTime.UtcNow - pendingEnd.Value).TotalSeconds >= 2)
                         {

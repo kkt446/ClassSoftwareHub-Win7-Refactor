@@ -135,7 +135,7 @@ public sealed class FileSearchService
         lock (_gate)
         {
             _started = true;
-            try { _cts?.Cancel(); } catch { }
+            try { _cts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
         }
 
         _ = Task.Factory.StartNew(() =>
@@ -148,7 +148,7 @@ public sealed class FileSearchService
     /// <summary>按当前设置的范围重建（磁盘勾选变了之后调用）。</summary>
     public void RebuildForScopeChange()
     {
-        try { File.Delete(CachePath); } catch { }
+        try { File.Delete(CachePath); } catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
         Rebuild();
     }
 
@@ -308,7 +308,7 @@ public sealed class FileSearchService
         CancellationTokenSource cts;
         lock (_gate)
         {
-            try { _cts?.Cancel(); } catch { }
+            try { _cts?.Cancel(); } catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
             cts = new CancellationTokenSource();
             _cts = cts;
         }
@@ -504,7 +504,7 @@ public sealed class FileSearchService
 
                     roots.Add(root);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
             }
         }
         catch (Exception ex)
@@ -535,10 +535,10 @@ public sealed class FileSearchService
                     if (drive.DriveType != DriveType.Fixed && drive.DriveType != DriveType.Removable) continue;
                     list.Add(drive.RootDirectory.FullName.TrimEnd('\\'));
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "文件快搜服务", __ex, LogLevel.Debug); }
         return list;
     }
 

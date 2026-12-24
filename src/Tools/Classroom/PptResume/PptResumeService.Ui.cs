@@ -82,7 +82,7 @@ public sealed partial class PptResumeService
     public void ReleasePanel(ControlPanel panel)
     {
         if (panel is null) return;
-        try { panel.JumpRequested -= OnPanelJumpRequested; } catch { }
+        try { panel.JumpRequested -= OnPanelJumpRequested; } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         if (ReferenceEquals(_panel, panel)) _panel = null;
     }
 
@@ -167,28 +167,28 @@ public sealed partial class PptResumeService
             _ciWidgetTried = false;
         }
 
-        try { settings.PropertyChanged -= OnSettingsPropertyChanged; } catch { }
+        try { settings.PropertyChanged -= OnSettingsPropertyChanged; } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         try
         {
             if (Avalonia.Application.Current is not null)
                 Avalonia.Application.Current.ActualThemeVariantChanged -= OnAppThemeVariantChanged;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         StopApiLocked();
-        try { _saveTimer?.Dispose(); } catch { }
+        try { _saveTimer?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         _saveTimer = null;
 
         if (engine is not null)
         {
-            try { engine.StateChanged -= OnEngineState; } catch { }
-            try { engine.Dispose(); } catch { }
+            try { engine.StateChanged -= OnEngineState; } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
+            try { engine.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         }
 
         if (panel is not null)
         {
-            try { panel.JumpRequested -= OnPanelJumpRequested; } catch { }
+            try { panel.JumpRequested -= OnPanelJumpRequested; } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
         }
-        try { card?.Dispose(); } catch { }
+        try { card?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "课件续页界面", __ex, LogLevel.Debug); }
 
         SaveSettings();
     }

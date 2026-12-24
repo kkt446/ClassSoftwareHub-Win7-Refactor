@@ -10,6 +10,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 public sealed class QrFileShareServer : IDisposable
@@ -100,7 +102,7 @@ public sealed class QrFileShareServer : IDisposable
                 if (Interlocked.Increment(ref _activeClients) > MaxClients)
                 {
                     Interlocked.Decrement(ref _activeClients);
-                    try { client.Dispose(); } catch { }
+                    try { client.Dispose(); } catch (Exception __ex) { AppLog.Catch("net", "二维码文件分享服务", __ex, LogLevel.Debug); }
                     continue;
                 }
 
@@ -339,8 +341,8 @@ public sealed class QrFileShareServer : IDisposable
 
     public void Dispose()
     {
-        try { _cts.Cancel(); } catch { }
-        try { _listener.Stop(); } catch { }
+        try { _cts.Cancel(); } catch (Exception __ex) { AppLog.Catch("net", "二维码文件分享服务", __ex, LogLevel.Debug); }
+        try { _listener.Stop(); } catch (Exception __ex) { AppLog.Catch("net", "二维码文件分享服务", __ex, LogLevel.Debug); }
         _cts.Dispose();
     }
 }

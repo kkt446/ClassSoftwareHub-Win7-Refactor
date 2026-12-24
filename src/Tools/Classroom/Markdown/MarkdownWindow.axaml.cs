@@ -85,7 +85,7 @@ public sealed partial class MarkdownWindow : Window
     {
         var window = _instance;
         _instance = null;
-        try { window?.Close(); } catch { }
+        try { window?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=Markdown 写作｜触发=程序化 Close");
     }
 
@@ -104,7 +104,7 @@ public sealed partial class MarkdownWindow : Window
             ExtendClientAreaToDecorationsHint = false;
             AttachSelfDrawnFrame();
 
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
 
             ThemeCompat.Apply(Root);
 
@@ -174,7 +174,7 @@ public sealed partial class MarkdownWindow : Window
 
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
     }
 
     private void Root_KeyDown(object? sender, KeyEventArgs e)
@@ -182,7 +182,7 @@ public sealed partial class MarkdownWindow : Window
         if (e.Key is not Key.Escape) return;
 
         // Esc 先收查找条；没有查找条才关窗
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
         e.Handled = true;
     }
 
@@ -281,10 +281,10 @@ public sealed partial class MarkdownWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
 
             var hwnd = Backdrop.TryGetHwnd(this);
-            try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+            try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "Markdown 窗口", __ex, LogLevel.Debug); }
             Activate();
         }
         catch (Exception ex)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -131,7 +131,7 @@ public sealed partial class SubjectToolsWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
         AppLog.Info("window", "窗口关闭请求｜窗口=学科工具｜触发=程序化 Close");
     }
 
@@ -307,7 +307,7 @@ public sealed partial class SubjectToolsWindow : Window
     /// <summary>自绘的关闭键。学科窗没有"收起来"的语义，× = 真关闭（销毁实例）。</summary>
     private void CaptionClose_Click(object? sender, RoutedEventArgs e)
     {
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
     }
 
     // ── 尺寸 / 定位 ──────────────────────────────────────────────────────
@@ -375,8 +375,8 @@ public sealed partial class SubjectToolsWindow : Window
             else
             {
                 var hwnd = Backdrop.TryGetHwnd(this);
-                try { NativeMethods.ShowWindow(hwnd, SW_SHOW); } catch { }
-                try { NativeMethods.SetForegroundWindow(hwnd); } catch { }
+                try { NativeMethods.ShowWindow(hwnd, SW_SHOW); } catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
+                try { NativeMethods.SetForegroundWindow(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
                 Activate();
             }
 
@@ -396,8 +396,8 @@ public sealed partial class SubjectToolsWindow : Window
                 WindowChrome.RemoveBorder(frameHwnd, rounded: true,
                     dark: Root.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
             }
-            catch { }
-            try { Root.InvalidateVisual(); } catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
+            try { Root.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
 
             // ⚠️ 2026-11-01（真机反馈「学科工具窗口有黑边，拖动一下才消失」）：
             //    首次 Show 时 Avalonia 的 surface 尺寸还是按"没被吃掉边框"的客户区算的，
@@ -421,7 +421,7 @@ public sealed partial class SubjectToolsWindow : Window
                         _frame?.NudgeSurface("学科工具窗首帧");
                         _frame?.RefreshFrame("学科工具窗首帧补画");
                     }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("ui", "学科工具窗口", __ex, LogLevel.Debug); }
                 },
                 DispatcherPriority.Loaded);
 
