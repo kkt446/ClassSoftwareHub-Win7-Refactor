@@ -194,12 +194,14 @@ PluginRegistry.RegisterTool(new ToolDef
 | 2026-12-14 同步正式版 dv1.2.4 | 已合入 `e4e1a71` 全部 65 个文件改动并映射到重构目录（含关于页、网页遮挡、协议跳转修复及性能/审计优化）；版本号 1.2.4 |
 | 2026-12-15 继续拆分 | 共拆 28 个大文件，新增 54 个 partial（累计 92 个）；`MainWindow` / `ToolSidebarWindow` / `ShellPage` / `SettingsPage` / `App` 等再拆一层；Windows CI run #17 通过（0 错误 / 0 警告，SelfCheck 退出码 0） |
 | 2026-12-15 夜 PR 基线续拆 | 在 `6ef5b2d` 之上继续拆到 `.cs` 全量 <800 行（最大 799 行 `ShellPage.axaml.cs`）；新增 40+ 个 partial/独立类型文件；build 0 errors/0 warnings、SelfCheck 全过、resource-check 70/70、隐藏桌面冒烟无异常 |
-| 2026-12-16 续拆 | `MainWindow`(911→579) / `App`(835→335) / `GhostFile` / `FormulaEditor` / `UpdateService` / `PptResumeService` / `Ledger` / `QuickLookupWindow` / `AnnounceWindow` / `SelfDrawnFrame` / `ToolSidebarWindow` / `TypedownWindow` 等再拆，`.cs` 全量稳定 <800（当前最大 **678** `SlideSyncApi.cs`）；本分支累计 95 个提交（至 `7e98b1d`） |
+| 2026-12-16 续拆 | `MainWindow`(911→579) / `App`(835→335) / `GhostFile` / `FormulaEditor` / `UpdateService` / `PptResumeService` / `Ledger` / `QuickLookupWindow` / `AnnounceWindow` / `SelfDrawnFrame` / `ToolSidebarWindow` / `TypedownWindow` 等再拆，`.cs` 全量稳定 <800（当前最大 **715** `SidebarResumePanel.axaml.cs`）；本分支累计 95 个提交（至 `7e98b1d`） |
 | 2026-12-17 CI 加固 | 评审文档落地 A 组：`build-check.yml` 的 SelfCheck 步骤补 `exit $code`（以前只打印、挂了不红，CI"通过"名不副实）；新增 `tools/check-file-size.ps1` 行数护栏并入 CI；修触发分支 `refactor/**`→加 `refactor*`（连字符分支此前根本不触发） |
 | 2026-12-17 catch 棘轮 | `tools/check-catch-ratchet.ps1`：空吞 catch 基线 703 只减不增，超限即红（本地验证：基线=703 通过；把基线临时压到 700 时正确报"超 3 处"退出码 1）；已挂进 build-check.yml |
 | 2026-12-18 B6 真解耦 | 第一刀 `CardGeometry`（卡片进度比例/进度条/药丸几何，18 断言，commit `96c6840`）；第二刀 `FileSearchMatcher`（`SplitTerms`/`Score`/`FormatSize`，17 断言，commit `5bc6093`），并抓出 `FormatSize` 既有 off-by-one（1024 B 显示 "1.00 MB"）已修；第三刀 `ComputeTopIcons`/`RailRect` 搬进 `CardGeometry`（`Rect32` 提为命名空间级、常量收进 `CardMetrics`，12 断言，commit `7b78886`）；SelfCheck 107→154；期间补回 SelfCheck 链入缺口（`using ...SlideSync.Ui` + AppSettings 4 个 partial），此前 SelfCheck 工程其实编不过、CI 只打印未判退出码的旧病已被 2026-12-17 加固揪出 |
 
 | 2026-12-24 空 catch 收口 | 八批共 748 处无参空吞 catch 改为 `AppLog.Catch(..., LogLevel.Debug)`（	ools/catch-ratchet.txt 703 → 7，剩余 7 处均为带类型 catch）；每批验证 build 0/0、SelfCheck 154/154、resource-check 70/70、隐藏桌面冒烟无异常 |
+
+| 2026-12-24 续拆 | AnnouncePage(794→668) / DocLibraryPage(784→560) / UpdateFlow(780→637) / TypedownWindow(748→582) 再拆；.cs 最大 715 行（`SidebarResumePanel.axaml.cs`），护栏阈值 800 仍通过 |
 
 ## 六、还没做
 
