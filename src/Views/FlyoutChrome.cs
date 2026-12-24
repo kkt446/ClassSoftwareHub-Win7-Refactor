@@ -84,14 +84,14 @@ public sealed class FlyoutChrome
         //    在某些路径下第一次按下会被激活流程搅掉。悬停时先把激活补好，就绕开了这条路径。
         root.PointerEntered += (_, _) =>
         {
-            try { _window.Activate(); } catch { }
+            try { _window.Activate(); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             EnsureForeground();
         };
 
         root.ActualThemeVariantChanged += (_, _) =>
         {
             ApplyMaterial();
-            try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch { }
+            try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
         };
     }
 
@@ -118,7 +118,7 @@ public sealed class FlyoutChrome
                 ? Color.FromRgb(0x20, 0x20, 0x20)
                 : Color.FromRgb(0xFC, 0xFC, 0xFC));
         }
-        catch { }
+        catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
     }
 
     /// <summary>窗口所在显示器的缩放比（96dpi = 1.0）。</summary>
@@ -193,18 +193,18 @@ public sealed class FlyoutChrome
                 _window.Height = height / scale;
                 _window.Position = start;
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             _window.Show();
 
             // 构造函数里那次 ApplyMaterial 读到的还是尚未传播的默认浅色变体 → 白面板，
             //    而窗口里的文字/图标资源却按深色渲染（白底白字）。窗口进了视觉树之后
             //    主题才真正传播到位 —— 这里立刻补刷材质 + 窗口框，再 Dispatcher 补一拍兜底。
             ApplyMaterial();
-            try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch { }
+            try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
                 ApplyMaterial();
-                try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch { }
+                try { Finish(_root.ActualThemeVariant == ThemeVariant.Dark); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             }, Avalonia.Threading.DispatcherPriority.Loaded);
         }
 
@@ -219,7 +219,7 @@ public sealed class FlyoutChrome
             _backdropApplied = true;
             // alphaCorners: Win10 默认 GPU 渲染的浮窗带 WS_EX_NOREDIRECTIONBITMAP，
             //    区域裁剪无效 —— 圆角改由面板自身的 alpha 抠（见 Platform.BackdropTheme）。
-            try { BackdropTheme.Apply(_window, null, "acrylic", alphaCorners: true); } catch { }
+            try { BackdropTheme.Apply(_window, null, "acrylic", alphaCorners: true); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
         }
     }
 
@@ -251,10 +251,10 @@ public sealed class FlyoutChrome
                 _ = NativeMethods.AttachThreadInput(myThread, fgThread, false);
             }
 
-            try { _window.Activate(); } catch { }
+            try { _window.Activate(); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             Core.AppLog.Step("ui", $"浮窗置前台｜方式=线程输入桥接｜结果={(NativeMethods.GetForegroundWindow() == Hwnd ? "成功" : "失败")}");
         }
-        catch { }
+        catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
     }
 
     /// <summary>外观收尾（去白边 + 圆角 + 深浅色）。**必须在窗口显示之后调**。</summary>
@@ -277,7 +277,7 @@ public sealed class FlyoutChrome
         EnsureHwnd();
         try { _window.Hide(); } catch
         {
-            try { if (Hwnd != IntPtr.Zero) _ = NativeMethods.ShowWindow(Hwnd, SW_HIDE); } catch { }
+            try { if (Hwnd != IntPtr.Zero) _ = NativeMethods.ShowWindow(Hwnd, SW_HIDE); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
         }
     }
 
@@ -406,7 +406,7 @@ public sealed class FlyoutChrome
             //    BeginMoveDrag 在 Windows 上就是 ReleaseCapture + WM_NCLBUTTONDOWN(HTCAPTION)，
             //    阻塞到用户松手为止；期间消息循环照常转（监视器 / 动画不受影响）。
             IsDragging = true;
-            try { DragStarted?.Invoke(this, EventArgs.Empty); } catch { }
+            try { DragStarted?.Invoke(this, EventArgs.Empty); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
 
             _window.BeginMoveDrag(e);                // ← 阻塞：直到松手
         }
@@ -420,7 +420,7 @@ public sealed class FlyoutChrome
             IsDragging = false;
             if (wasDragging)
             {
-                try { DragEnded?.Invoke(this, EventArgs.Empty); } catch { }
+                try { DragEnded?.Invoke(this, EventArgs.Empty); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             }
         }
     }
@@ -538,7 +538,7 @@ public static class FlyoutFade
     /// <summary>把内容压到透明（不播动画）。用在"窗口露脸之前"——先压透明再淡入，免得先闪一帧再淡。</summary>
     public static void Prepare(Control? element)
     {
-        try { if (element is not null) element.Opacity = 0f; } catch { }
+        try { if (element is not null) element.Opacity = 0f; } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
     }
 
     public static void In(Control element, double ms)
@@ -566,7 +566,7 @@ public static class FlyoutFade
         }
         catch
         {
-            try { element.Opacity = 1.0; } catch { }
+            try { element.Opacity = 1.0; } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
         }
     }
 
@@ -592,7 +592,7 @@ public static class FlyoutFade
         }
         catch
         {
-            try { element.Opacity = 0.0; } catch { }
+            try { element.Opacity = 0.0; } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             done?.Invoke();
         }
     }
@@ -602,7 +602,7 @@ public static class FlyoutFade
         if (element is null) return;
         if (Timers.TryGetValue(element, out var timer))
         {
-            try { timer.Stop(); } catch { }
+            try { timer.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "浮窗外观操作", ex, LogLevel.Debug); }
             Timers.Remove(element);
         }
     }

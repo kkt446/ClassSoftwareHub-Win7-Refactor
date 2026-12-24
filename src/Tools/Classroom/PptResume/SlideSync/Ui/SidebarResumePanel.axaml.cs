@@ -251,7 +251,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                         Height = m.H / m.Scale;
                         Position = start;
                     }
-                    catch { }
+                    catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                     Show();
                 }
 
@@ -265,7 +265,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡去边框", ex, LogLevel.Debug); }
                     ApplyNoActivateStyles();
                     try { _corners ??= RoundedCorners.Attach(this, CornerRadiusDip, force: true); }
-                    catch { }
+                    catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                     _corners?.Refresh();
                 }
 
@@ -274,15 +274,15 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 _corners?.Refresh();
 
                 _visible = true;
-                try { VolumeFlyoutGroup.HoldSidebar(); } catch { }
+                try { VolumeFlyoutGroup.HoldSidebar(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                 SlideTo(start, final, 220, easeIn: false, done: null);
             }
             catch (Exception ex)
             {
                 AppLog.Catch("ui", "显示侧栏续页卡", ex);
-                try { if (IsVisible) Hide(); } catch { }
+                try { if (IsVisible) Hide(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
                 _visible = false;
-                try { VolumeFlyoutGroup.ReleaseSidebar(); } catch { }
+                try { VolumeFlyoutGroup.ReleaseSidebar(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
             }
         }
 
@@ -297,7 +297,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             {
                 if (!_slideRunning)
                 {
-                    try { if (IsVisible) Hide(); } catch { }
+                    try { if (IsVisible) Hide(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
                 }
                 return;
             }
@@ -321,7 +321,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 var size = _sizePx;
                 if (size.Width <= 0 || size.Height <= 0)
                 {
-                    try { if (NativeMethods.GetWindowRect(hwnd, out var r)) size = new PixelSize(r.Width, r.Height); } catch { }
+                    try { if (NativeMethods.GetWindowRect(hwnd, out var r)) size = new PixelSize(r.Width, r.Height); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                 }
                 var edge = string.IsNullOrEmpty(_lastEdge) ? EdgeNow() : _lastEdge;
                 var to = EdgeGeometry.FullyOut(from, edge, EdgeGeometry.Thickness(edge, size.Width, size.Height));
@@ -368,7 +368,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     _visible = false;
                     StopSlide();
                     _hwnd = IntPtr.Zero;
-                    try { VolumeFlyoutGroup.ReleaseSidebar(); } catch { }
+                    try { VolumeFlyoutGroup.ReleaseSidebar(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
                 };
             }
             catch (Exception ex)
@@ -418,14 +418,14 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
                     NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
         }
 
         private void FinishHide()
         {
-            try { if (IsVisible) Hide(); } catch { }
+            try { if (IsVisible) Hide(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
             _lastPlaced = null;
-            try { VolumeFlyoutGroup.ReleaseSidebar(); } catch { }
+            try { VolumeFlyoutGroup.ReleaseSidebar(); } catch (Exception ex2) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex2, LogLevel.Debug); }
         }
 
         private void OnThemeVariantChanged()
@@ -439,7 +439,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     var hwnd = EnsureHwnd();
                     if (hwnd != IntPtr.Zero)
                     {
-                        try { WindowChrome.RemoveBorder(hwnd, rounded: true, dark: IsDarkTheme()); } catch { }
+                        try { WindowChrome.RemoveBorder(hwnd, rounded: true, dark: IsDarkTheme()); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                         ApplyNoActivateStyles();
                         RaiseTopmost();
                         _corners?.Refresh();
@@ -464,7 +464,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 Background = brush;
                 Panel.Background = brush;
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
         }
 
         private bool IsDarkTheme()
@@ -475,7 +475,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 if (v == ThemeVariant.Dark) return true;
                 if (v == ThemeVariant.Light) return false;
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             try { return ThemeBrush.IsDark(this); } catch { return false; }
         }
 
@@ -502,7 +502,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     if (wa.Width > 0 && wa.Height > 0) return wa;
                 }
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             return new PixelRect(0, 0, 1920, 1040);
         }
 
@@ -513,7 +513,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 var e = ToolSidebarWindow.CurrentEdge;
                 if (e is "left" or "top" or "bottom" or "right") return e;
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             return "right";
         }
 
@@ -528,7 +528,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             var hwnd = EnsureHwnd();
             if (hwnd != IntPtr.Zero)
             {
-                try { if (NativeMethods.GetWindowRect(hwnd, out var r)) return new PixelPoint(r.Left, r.Top); } catch { }
+                try { if (NativeMethods.GetWindowRect(hwnd, out var r)) return new PixelPoint(r.Left, r.Top); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             }
             try { return Position; } catch { return default; }
         }
@@ -545,7 +545,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                         NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
                     return;
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             }
             try
             {
@@ -554,7 +554,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                 Width = w / scale;
                 Height = h / scale;
             }
-            catch { }
+            catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
         }
 
         private void RaiseActivity()
@@ -636,8 +636,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
         private void StopSlide()
         {
             _slideEpoch++;
-            try { _slideTimer?.Stop(); } catch { }
-            try { _slideWatchdog?.Stop(); } catch { }
+            try { _slideTimer?.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
+            try { _slideWatchdog?.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
             _slideTimer = null;
             _slideWatchdog = null;
             _slideRunning = false;
@@ -655,8 +655,8 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             void Finish()
             {
                 if (epoch != _slideEpoch) return;
-                try { timer?.Stop(); } catch { }
-                try { _slideWatchdog?.Stop(); } catch { }
+                try { timer?.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
+                try { _slideWatchdog?.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                 _slideTimer = null;
                 _slideWatchdog = null;
                 _slideRunning = false;
@@ -667,7 +667,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                         NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, to.X, to.Y, 0, 0,
                             NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | SWP_NOREDRAW | NativeMethods.SWP_NOACTIVATE);
                     }
-                    catch { }
+                    catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                 }
                 try { done?.Invoke(); }
                 catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡滑动收尾", ex, LogLevel.Debug); }
@@ -682,7 +682,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(8) };
             timer.Tick += (_, _) =>
             {
-                if (epoch != _slideEpoch) { try { timer?.Stop(); } catch { } return; }
+                if (epoch != _slideEpoch) { try { timer?.Stop(); } catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); } return; }
                 var t = Math.Clamp(sw.Elapsed.TotalMilliseconds / ms, 0, 1);
                 var e = easeIn ? t * t * t : 1 - Math.Pow(1 - t, 3);
                 try
@@ -693,7 +693,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                         0, 0,
                         NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | SWP_NOREDRAW | NativeMethods.SWP_NOACTIVATE);
                 }
-                catch { }
+                catch (Exception ex) { AppLog.Catch("ui", "侧栏续页卡窗口操作", ex, LogLevel.Debug); }
                 if (t >= 1) Finish();
             };
             _slideTimer = timer;

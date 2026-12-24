@@ -20,7 +20,7 @@ public sealed partial class MainWindow : Window
     /// </summary>
     public void ExitApp()
     {
-        try { Services.VirtualKeyboard.VirtualKeyboardService.Stop(); } catch { }
+        try { Services.VirtualKeyboard.VirtualKeyboardService.Stop(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
         Core.AppLog.Info("exit", "退出流程开始｜触发=ExitApp()");
         _exitRequested = true;
         // 让工具浮窗 / Q 群反馈窗的 Closing 放行（它们默认是"关掉 = 收起来"）。
@@ -28,16 +28,16 @@ public sealed partial class MainWindow : Window
         //    Avalonia 的 Closing（取决于关闭路径），所以真正保证退干净的是 FinishExit() 里的显式关窗；
         //    这个标记是防御性的 —— 万一某条路径让程序化关闭也走 Closing，它保证那两个窗不会被自己的 args.Cancel 拦下。
         App.IsExiting = true;
-        try { _settings.Save(); } catch { }
-        try { _sheetHost?.Dispose(); } catch { }
+        try { _settings.Save(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
+        try { _sheetHost?.Dispose(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
         _sheetHost = null;
-        try { _tray?.Dispose(); } catch { }
+        try { _tray?.Dispose(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
         _tray = null;
-        try { _trayTools?.Dispose(); } catch { }
+        try { _trayTools?.Dispose(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
         _trayTools = null;
 
         // 同上：全局快捷键必须显式注销，否则退出后那几个组合键仍被算作占用
-        try { _hotkeys?.Dispose(); } catch { }
+        try { _hotkeys?.Dispose(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
         _hotkeys = null;
 
         FinishExit();
@@ -62,20 +62,20 @@ public sealed partial class MainWindow : Window
         //       没关掉的窗口把消息循环撑住，结果就是「主界面没了、托盘图标也没了，
         //       进程却一直挂在任务管理器里」—— 正是用户反馈的"点了退出，任务管理器里还有残留"。
         Core.AppLog.Info("exit", "退出流程｜步骤=显式关闭全部自建窗口");
-        try { Views.ToolPaletteWindow.CloseForExit(); } catch { }
-        try { Views.QqFeedbackGuideWindow.CloseForExit(); } catch { }
-        try { Views.ToolSidebarWindow.CloseForExit(); } catch { }
-        try { Views.MessageWindow.CloseForExit(); } catch { }   // 桌面留言悬浮窗（可拖动、置顶，同样会撑住消息循环）
-        try { Views.LogDetailWindow.CloseForExit(); } catch { }
-        try { Views.SubjectToolsWindow.CloseForExit(); } catch { }   // 学科工具独立窗口（1.3） // 日志详细视图（独立窗口，开发者排障用）
-        try { Views.FileSearchWindow.CloseForExit(); } catch { }     // 文件快搜浮窗（1.4）
-        try { PptResumeService.Current.Shutdown(); } catch { }          // 课件续页（卡片 + 面板 + 引擎）
-        try { Views.QuickLookupWindow.CloseForExit(); } catch { }    // 查阅单词浮窗（1.8）
-        try { Views.HashCheckWindow.CloseForExit(); } catch { }      // 哈希校验浮窗（1.8）
-        try { Views.ImageColorWindow.CloseForExit(); } catch { }     // 图片取色浮窗（1.10）
-        try { Views.PptMenuWindow.CloseForExit(); } catch { }        // PPT 触控长按菜单（1.10）
-        try { Views.TypedownWindow.CloseForExit(); } catch { }       // Typedown 网页编辑器（自上游 insider1.4 移植）
-        try { Views.MarkdownStudioWindow.CloseForExit(); } catch { } // Markdown 工作台（自上游 insider1.4 移植）
+        try { Views.ToolPaletteWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
+        try { Views.QqFeedbackGuideWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
+        try { Views.ToolSidebarWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
+        try { Views.MessageWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }   // 桌面留言悬浮窗（可拖动、置顶，同样会撑住消息循环）
+        try { Views.LogDetailWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
+        try { Views.SubjectToolsWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }   // 学科工具独立窗口（1.3） // 日志详细视图（独立窗口，开发者排障用）
+        try { Views.FileSearchWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }     // 文件快搜浮窗（1.4）
+        try { PptResumeService.Current.Shutdown(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }          // 课件续页（卡片 + 面板 + 引擎）
+        try { Views.QuickLookupWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }    // 查阅单词浮窗（1.8）
+        try { Views.HashCheckWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }      // 哈希校验浮窗（1.8）
+        try { Views.ImageColorWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }     // 图片取色浮窗（1.10）
+        try { Views.PptMenuWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }        // PPT 触控长按菜单（1.10）
+        try { Views.TypedownWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }       // Typedown 网页编辑器（自上游 insider1.4 移植）
+        try { Views.MarkdownStudioWindow.CloseForExit(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); } // Markdown 工作台（自上游 insider1.4 移植）
 
         // 兜底扫一遍：其它自建窗口（贴纸 / 音量 / 截图 / 虚拟键盘…）一并收掉，
         // 谁家窗口忘了自己关，这里统一兜住。App.IsExiting 已经置位，拦关闭的窗口会放行。
@@ -86,11 +86,11 @@ public sealed partial class MainWindow : Window
             {
                 foreach (var w in desktop.Windows.ToList())
                 {
-                    try { w.Close(); } catch { }
+                    try { w.Close(); } catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { AppLog.Catch("app", "退出清理", ex, LogLevel.Debug); }
 
         Core.AppLog.Info("exit", "退出流程｜步骤=全部窗口已请求关闭");
 
