@@ -5,6 +5,8 @@ using ClassSoftwareHub.Desktop.SlideSync;
 using ClassSoftwareHub.Desktop.SlideSync.Ui;
 using ClassSoftwareHub.Desktop.Views;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -142,7 +144,7 @@ public sealed class SidebarCardSink : ICardSink
     {
         var s = text ?? "";
         lock (_gate) _statusText = s;
-        Post(() => { try { _panel?.SetStatus(s); } catch { } });
+        Post(() => { try { _panel?.SetStatus(s); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); } });
     }
 
     /// <summary>设置页「显示卡片（预览）」：不管有没有课件，叫出来看 20 秒。</summary>
@@ -176,8 +178,8 @@ public sealed class SidebarCardSink : ICardSink
         _disposed = true;
         Post(() =>
         {
-            try { _stateTimer?.Stop(); } catch { }
-            try { _followTimer?.Stop(); } catch { }
+            try { _stateTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
+            try { _followTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
             _stateTimer = null;
             _followTimer = null;
 
@@ -185,8 +187,8 @@ public sealed class SidebarCardSink : ICardSink
             _panel = null;
             if (p != null)
             {
-                try { p.HidePanel(); } catch { }
-                try { p.Close(); } catch { }
+                try { p.HidePanel(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
+                try { p.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
             }
         });
     }
@@ -231,7 +233,7 @@ public sealed class SidebarCardSink : ICardSink
         }
         Post(() =>
         {
-            try { _panel?.HidePanel(); } catch { }
+            try { _panel?.HidePanel(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
             _cardVisible = false;
             _cardCompact = false;
             _expandedForDeck = false;
@@ -501,7 +503,7 @@ public sealed class SidebarCardSink : ICardSink
                 // 先让侧边栏展开（卡片贴着展开后的边条；边条没显示时 ExpandForCard 什么也不做，
                 // 面板会退回贴屏幕边）。HoldSidebar 在 ShowBesideSidebar 里调，展开动画期间
                 // FollowSidebar 每 250ms 对一次锚点，卡片会跟着落位。
-                try { if (ToolSidebarWindow.IsSidebarVisible) ToolSidebarWindow.ExpandForCard(); } catch { }
+                try { if (ToolSidebarWindow.IsSidebarVisible) ToolSidebarWindow.ExpandForCard(); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
                 p.SetCompact(compact);
                 p.ShowBesideSidebar();
                 _lastAnchorRect = ToolSidebarWindow.CurrentRect;
@@ -547,7 +549,7 @@ public sealed class SidebarCardSink : ICardSink
         }
         catch (Exception ex)
         {
-            try { Core.AppLog.Catch("ppt-resume", "切换侧边栏续页卡到 UI 线程", ex, Core.LogLevel.Debug); } catch { }
+            try { Core.AppLog.Catch("ppt-resume", "切换侧边栏续页卡到 UI 线程", ex, Core.LogLevel.Debug); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
         }
     }
 
@@ -557,13 +559,13 @@ public sealed class SidebarCardSink : ICardSink
         try { handler(); }
         catch (Exception ex)
         {
-            try { Core.AppLog.Catch("ppt-resume", "侧边栏续页卡事件", ex, Core.LogLevel.Debug); } catch { }
+            try { Core.AppLog.Catch("ppt-resume", "侧边栏续页卡事件", ex, Core.LogLevel.Debug); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
         }
     }
 
     private void Catch(string what, Exception ex)
     {
-        try { Core.AppLog.Catch("ppt-resume", what, ex, Core.LogLevel.Debug); } catch { }
-        try { Log?.Invoke("error: " + what + ": " + ex.Message); } catch { }
+        try { Core.AppLog.Catch("ppt-resume", what, ex, Core.LogLevel.Debug); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
+        try { Log?.Invoke("error: " + what + ": " + ex.Message); } catch (Exception __ex) { AppLog.Catch("ui", "侧栏续页卡接线", __ex, LogLevel.Debug); }
     }
 }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
@@ -199,7 +200,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         using (var p = System.Diagnostics.Process.GetProcessById((int)pid))
                             proc = p.ProcessName;
                     }
-                    catch { }
+                    catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
 
                     bool wps = c == "PP12FrameClass"
                                || proc.Equals("wpp", StringComparison.OrdinalIgnoreCase)
@@ -209,10 +210,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (wps && !ppt) { kind = "WPS"; return false; }
                     if (ppt && !wps) { kind = "PowerPoint"; return false; }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                 return true;
             };
-            try { EnumWindows(cb, IntPtr.Zero); } catch { }
+            try { EnumWindows(cb, IntPtr.Zero); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
             GC.KeepAlive(cb);
             return kind;
         }
@@ -282,7 +283,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (best == null) best = p;
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
             if (best != null) return best;
             try { return P(Com, "ActivePresentation"); } catch { return null; }
         }
@@ -398,7 +399,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                             if (!interesting) continue;
 
                             object? o = null;
-                            try { rot.GetObject(monikers[0], out o); } catch { }
+                            try { rot.GetObject(monikers[0], out o); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                             if (o == null) continue;
 
                             int s = ScoreInstance(o);
@@ -420,17 +421,17 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         {
                             // 每一轮都必须放掉 moniker。以后台每 2 s 重连一次算，漏掉的
                             // moniker 引用计数会一直堆到宿主重启（PPT 退出后 ROT 项还在）。
-                            try { if (monikers[0] != null) Marshal.ReleaseComObject(monikers[0]); } catch { }
+                            try { if (monikers[0] != null) Marshal.ReleaseComObject(monikers[0]); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                             System.Array.Clear(monikers, 0, 1);   // 等价于置 null，只是不写 null 字面量
                         }
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                 finally
                 {
-                    if (en != null) try { Marshal.ReleaseComObject(en); } catch { }
-                    if (rot != null) try { Marshal.ReleaseComObject(rot); } catch { }
-                    if (ctx != null) try { Marshal.ReleaseComObject(ctx); } catch { }
+                    if (en != null) try { Marshal.ReleaseComObject(en); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
+                    if (rot != null) try { Marshal.ReleaseComObject(rot); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
+                    if (ctx != null) try { Marshal.ReleaseComObject(ctx); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                 }
 
             }
@@ -459,7 +460,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         DropCandidate(o, com);
                     }
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
             }
 
             // 一个活实例都没有（ROT 空、GetActiveObject 全失败）→ 调用方按"没挂上"处理。
@@ -502,7 +503,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                     finally
                     {
-                        try { if (monikers[0] != null) Marshal.ReleaseComObject(monikers[0]); } catch { }
+                        try { if (monikers[0] != null) Marshal.ReleaseComObject(monikers[0]); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
                         System.Array.Clear(monikers, 0, 1);   // 等价于置 null，只是不写 null 字面量
                     }
                 }
@@ -511,9 +512,9 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             catch (Exception ex) { sb.AppendLine("ROT dump failed: " + ex.GetType().Name + " " + ex.Message); }
             finally
             {
-                if (en != null) try { Marshal.ReleaseComObject(en); } catch { }
-                if (rot != null) try { Marshal.ReleaseComObject(rot); } catch { }
-                if (ctx != null) try { Marshal.ReleaseComObject(ctx); } catch { }
+                if (en != null) try { Marshal.ReleaseComObject(en); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
+                if (rot != null) try { Marshal.ReleaseComObject(rot); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
+                if (ctx != null) try { Marshal.ReleaseComObject(ctx); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接操作", __ex, LogLevel.Debug); }
             }
             return sb.ToString();
         }

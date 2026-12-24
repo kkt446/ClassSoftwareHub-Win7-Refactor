@@ -9,6 +9,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Platform;
 
 /// <summary>
@@ -72,7 +74,7 @@ internal static partial class DiagConsole
 
     private static void PrepareConsole()
     {
-        try { Console.Title = "ClassSoftwareHub 诊断控制台 · 关闭本窗口＝结束程序"; } catch { }
+        try { Console.Title = "ClassSoftwareHub 诊断控制台 · 关闭本窗口＝结束程序"; } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
         // 中文能否正常显示，Win7 和 Win10 必须分开处理：
         //
@@ -93,7 +95,7 @@ internal static partial class DiagConsole
 
                 var cp = GetConsoleOutputCP();
                 if (cp == 0) cp = 936;                       // 兜底：中文系统默认代码页
-                try { Console.OutputEncoding = Encoding.GetEncoding((int)cp); } catch { }
+                try { Console.OutputEncoding = Encoding.GetEncoding((int)cp); } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
                 SetConsoleOutputCP(cp);                      // 本来就是它，写明以防被上面改歪
             }
             else
@@ -102,7 +104,7 @@ internal static partial class DiagConsole
                 SetConsoleOutputCP(65001);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
         // 缓冲区给宽一点，长路径/长异常不折行折得没法看。
         try
@@ -110,7 +112,7 @@ internal static partial class DiagConsole
             if (Console.BufferWidth < 140) Console.BufferWidth = 140;
             if (Console.WindowWidth < 120) Console.WindowWidth = 120;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
         // 控制台副本：写在日志目录里，但 tail 时会跳过它（否则自己 tail 自己 → 死循环）。
         try
@@ -130,7 +132,7 @@ internal static partial class DiagConsole
             if (Console.BufferWidth < 150) Console.BufferWidth = 150;
             if (Console.WindowWidth < 130) Console.WindowWidth = 130;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
         try
         {
@@ -138,7 +140,7 @@ internal static partial class DiagConsole
                         + $"，窗口 {SafeWidth()} 列"
                         + $"，缓冲 {Safe("缓冲宽度", () => Console.BufferWidth)} 列");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>读一个可能抛的控制台尺寸（没有真实控制台 / 被重定向时 Console.WindowWidth 会抛）。</summary>
@@ -359,7 +361,7 @@ internal static partial class DiagConsole
             if (!string.IsNullOrEmpty(path) && File.Exists(path))
                 return File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
         return "未知";
     }
 
@@ -400,7 +402,7 @@ internal static partial class DiagConsole
             }
             catch { /* 单轮扫描失败无所谓，下一轮继续 */ }
 
-            try { Thread.Sleep(400); } catch { }
+            try { Thread.Sleep(400); } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
         }
     }
 
@@ -484,7 +486,7 @@ internal static partial class DiagConsole
     private static void HookGlobalExceptions()
     {
         // 1) Avalonia 的 LogToTrace 走 Trace —— 接过来就能看到「平台初始化为什么失败」这类关键信息。
-        try { Trace.Listeners.Add(new AvaloniaTraceListener()); } catch { }
+        try { Trace.Listeners.Add(new AvaloniaTraceListener()); } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
         // 2) 任意线程上漏网的异常（Avalonia 的 Dispatcher 异常在 App.axaml.cs 里另有处理）。
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
@@ -504,7 +506,7 @@ internal static partial class DiagConsole
         //       所以退出原因必须靠这条事件补记（同时保证 console.log 里留下痕迹）。
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
-            try { NoteExit("进程结束"); } catch { }
+            try { NoteExit("进程结束"); } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
         };
     }
 
@@ -565,7 +567,7 @@ internal static partial class DiagConsole
             Line(" 主程序已退出。按任意键关闭本窗口…", Kind.Warn);
             if (!Console.IsInputRedirected) Console.ReadKey(intercept: true);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
     }
 
     public static void Shutdown()
@@ -586,7 +588,7 @@ internal static partial class DiagConsole
                 Pause();
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
     }
 
     // ============================================================
@@ -602,11 +604,11 @@ internal static partial class DiagConsole
             try
             {
                 var keep = Console.ForegroundColor;
-                try { Console.ForegroundColor = ColorOf(kind); } catch { }
+                try { Console.ForegroundColor = ColorOf(kind); } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
                 Console.WriteLine(text);
-                try { Console.ForegroundColor = keep; } catch { }
+                try { Console.ForegroundColor = keep; } catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
 
             WriteMirror(text);
         }
@@ -631,7 +633,7 @@ internal static partial class DiagConsole
     {
         if (_mirrorPath is null) return;
         try { File.AppendAllText(_mirrorPath, text + "\r\n", new UTF8Encoding(false)); }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("diag", "诊断控制台操作", __ex, LogLevel.Debug); }
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

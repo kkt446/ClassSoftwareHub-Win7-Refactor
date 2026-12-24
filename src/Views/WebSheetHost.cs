@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using ClassSoftwareHub.Desktop.Core;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 using Microsoft.Web.WebView2.Core;
@@ -112,7 +113,7 @@ internal sealed class WebSheetHost : IDisposable
 
             // ⚠️ 这个属性是 SDK 1.0.1587.40（配 Win7 的 109 运行时）就有的，不是新 API；
             //    调用失败不影响基本显示，所以单独 try。
-            try { controller.AllowExternalDrop = allowExternalDrop; } catch { }
+            try { controller.AllowExternalDrop = allowExternalDrop; } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
 
             host.Wire(controller.CoreWebView2);
             return host;
@@ -151,7 +152,7 @@ internal sealed class WebSheetHost : IDisposable
             core.NavigationCompleted += (_, e) => NavigationCompleted?.Invoke(e.IsSuccess);
             core.DocumentTitleChanged += (_, _) =>
             {
-                try { TitleChanged?.Invoke(core.DocumentTitle); } catch { }
+                try { TitleChanged?.Invoke(core.DocumentTitle); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
             };
 
             core.NewWindowRequested += (_, e) =>
@@ -167,13 +168,13 @@ internal sealed class WebSheetHost : IDisposable
                 try { json = e.WebMessageAsJson; }
                 catch
                 {
-                    try { json = e.TryGetWebMessageAsString(); } catch { }
+                    try { json = e.TryGetWebMessageAsString(); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
                 }
                 if (string.IsNullOrEmpty(json)) return;
                 // 必须传出消息来源：浮层可导航到任意第三方网页，而 shim 在所有文档上执行，
                 // 调用方需校验来源为本家站点才允许桥接。
                 string? source = null;
-                try { source = e.Source; } catch { }
+                try { source = e.Source; } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
                 WebMessageReceived?.Invoke(json!, source);
             };
         }
@@ -210,7 +211,7 @@ internal sealed class WebSheetHost : IDisposable
         // 先藏原生子窗口（不依赖 COM），再关控制器 —— 顺序反过来时，
         // 控制器那句一旦抛异常，子窗口就永远藏着不动了。
         HideChildWindow();
-        try { if (_controller is { } c) c.IsVisible = false; } catch { }
+        try { if (_controller is { } c) c.IsVisible = false; } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -247,7 +248,7 @@ internal sealed class WebSheetHost : IDisposable
             // SW_SHOWNOACTIVATE：显示但不抢前台（网页工具不该把焦点从主界面拿走）
             if (_child != IntPtr.Zero) NativeMethods.ShowWindow(_child, NativeMethodsUtil.SW_SHOWNOACTIVATE);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
     }
 
     // ── 内存回收（自上游 dv1.2.2 移植，2026-11-14）──────────────────────────
@@ -296,13 +297,13 @@ internal sealed class WebSheetHost : IDisposable
             if (core is null) return false;
 
             // ⚠️ 顺序不能反：TrySuspend 要求控制器此刻不可见
-            try { if (_controller is { } c) c.IsVisible = false; } catch { }
+            try { if (_controller is { } c) c.IsVisible = false; } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
 
             // ⚠️ 本地 WebView2 SDK（1.0.1587.40，Win7 上的上限）没有
             //    MemoryUsageTargetLevel 这个属性（较新运行时才引入），只能靠 TrySuspendAsync 冻结。
 
             // 等一轮消息循环，把「不可见」真正传给底层控制器，否则 TrySuspend 会直接抛
-            try { await Task.Delay(150).ConfigureAwait(true); } catch { }
+            try { await Task.Delay(150).ConfigureAwait(true); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
 
             try
             {
@@ -342,7 +343,7 @@ internal sealed class WebSheetHost : IDisposable
             core.Resume();
 
 
-            try { if (_controller is { } c) c.IsVisible = true; } catch { }
+            try { if (_controller is { } c) c.IsVisible = true; } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
 
             // 宿主子窗口同样要放出来（见 HideChildWindow 的说明）
             ShowChildWindow();
@@ -358,7 +359,7 @@ internal sealed class WebSheetHost : IDisposable
 
     public void Navigate(string url)
     {
-        try { Core?.Navigate(url); } catch { }
+        try { Core?.Navigate(url); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
     }
 
     public async Task ExecuteScriptAsync(string script)
@@ -367,7 +368,7 @@ internal sealed class WebSheetHost : IDisposable
         {
             if (Core is { } core) await core.ExecuteScriptAsync(script);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -432,11 +433,11 @@ internal sealed class WebSheetHost : IDisposable
         if (_disposed) return;
         _disposed = true;
 
-        try { _controller?.Close(); } catch { }
+        try { _controller?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
         _controller = null;
 
-        try { if (_child != IntPtr.Zero) NativeMethodsShell.DestroyWindow(_child); } catch { }
+        try { if (_child != IntPtr.Zero) NativeMethodsShell.DestroyWindow(_child); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
         _child = IntPtr.Zero;
-        try { NativeMethodsShell.UnregisterClass(_className, NativeMethodsShell.GetModuleHandle(null)); } catch { }
+        try { NativeMethodsShell.UnregisterClass(_className, NativeMethodsShell.GetModuleHandle(null)); } catch (Exception __ex) { AppLog.Catch("ui", "网页浮层操作", __ex, LogLevel.Debug); }
     }
 }

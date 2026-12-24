@@ -2,6 +2,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
@@ -44,7 +45,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     if (v3 != null) { route = "ActivePresentation.SlideShowWindow.View"; return v3; }
                 }
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
             return null;
         }
 
@@ -209,7 +210,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 var h = FindWindowW("screenClass", null);
                 if (h != IntPtr.Zero) SetForegroundWindow(h);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
         }
 
         static void RaiseShowWindowSoon()
@@ -220,11 +221,11 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 System.Threading.Timer? t = null;
                 t = new System.Threading.Timer(_ =>
                 {
-                    try { RaiseShowWindow(); } catch { }
-                    finally { try { t?.Dispose(); } catch { } }
+                    try { RaiseShowWindow(); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
+                    finally { try { t?.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); } }
                 }, null, 800, System.Threading.Timeout.Infinite);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
         }
 
         /// <summary>Pick the deck the teacher means: the exact file first, then whatever is active.</summary>
@@ -247,7 +248,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if (act != null) return act;
                 if (n > 0) return PIndex(presos, "Item", 1);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
             return null;
         }
 
@@ -424,7 +425,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // 每丢一次桥就漏一组 RCW；而 WPS 退出时要等所有外部客户端放手，于是它自己关不掉。
             Release(ref keepAliveShow);
             Release(ref keepAlive);
-            try { if (Com != null && Marshal.IsComObject(Com)) Marshal.FinalReleaseComObject(Com); } catch { }
+            try { if (Com != null && Marshal.IsComObject(Com)) Marshal.FinalReleaseComObject(Com); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
             Com = null;
 
             // 2026-10-17：这里原来跟着一句 GC.Collect() + WaitForPendingFinalizers() 想催终结器。
@@ -451,7 +452,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 return (hr == 0 && p != IntPtr.Zero) ? (Marshal.PtrToStringUni(p) ?? "") : "";
             }
             catch (Exception) { return ""; }
-            finally { if (p != IntPtr.Zero) { try { Marshal.FreeCoTaskMem(p); } catch { } } }
+            finally { if (p != IntPtr.Zero) { try { Marshal.FreeCoTaskMem(p); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); } } }
         }
 
         static void DropCandidate(object? o, object? keep)
@@ -459,7 +460,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // 平台护栏：ReleaseComObject 只在 Windows 上有意义。
             if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:drop-candidate"); return; }
             if (o == null || ReferenceEquals(o, keep)) return;
-            try { if (Marshal.IsComObject(o)) Marshal.ReleaseComObject(o); } catch { }
+            try { if (Marshal.IsComObject(o)) Marshal.ReleaseComObject(o); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
         }
 
         static void Release(ref object? o)
@@ -467,7 +468,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             // 平台护栏：非 Windows 上不存在 RCW，直接摘掉引用即可（不给 marshaler 机会抛）。
             if (!PlatformGuard.IsWindows) { PlatformGuard.Announce("ppt-bridge:release"); o = null!; return; }
             if (o == null) return;
-            try { if (Marshal.IsComObject(o)) Marshal.FinalReleaseComObject(o); } catch { }
+            try { if (Marshal.IsComObject(o)) Marshal.FinalReleaseComObject(o); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接状态读取", __ex, LogLevel.Debug); }
             o = null;
         }
     }

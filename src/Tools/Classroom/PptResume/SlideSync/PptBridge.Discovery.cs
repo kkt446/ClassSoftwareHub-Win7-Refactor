@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.SlideSync
 {
@@ -95,7 +96,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if (IsSuiteFrame(h)) { found = true; return false; }
                 return true;
             };
-            try { EnumWindows(cb, IntPtr.Zero); } catch { }
+            try { EnumWindows(cb, IntPtr.Zero); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
             GC.KeepAlive(cb);
             return found;
         }
@@ -208,10 +209,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     string doc = DocumentFromTitle(sb.ToString());
                     if (doc.Length > 0 && !list.Contains(doc)) list.Add(doc);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
                 return true;
             };
-            try { EnumWindows(cb, IntPtr.Zero); } catch { }
+            try { EnumWindows(cb, IntPtr.Zero); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
             GC.KeepAlive(cb);
             return list.ToArray();
         }
@@ -308,10 +309,10 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     GetWindowTextW(h, sb, sb.Capacity);
                     found = h; foundTitle = sb.ToString();
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
                 return true;
             };
-            try { EnumWindows(cb, IntPtr.Zero); } catch { }
+            try { EnumWindows(cb, IntPtr.Zero); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
             GC.KeepAlive(cb);
             hwnd = found; title = foundTitle;
             return found != IntPtr.Zero;
@@ -336,7 +337,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 if (ours > 0 && theirs > 0 && ours > theirs)
                     cachedNotice = "ClassSoftwareHub 以管理员运行、Office 是普通权限，Windows 禁止跨权限读课件。关掉「以管理员身份启动」后重启 ClassSoftwareHub 即可恢复读页。";
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
             return cachedNotice;
         }
 
@@ -363,7 +364,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                 var ps = System.Diagnostics.Process.GetProcessesByName(name);
                 if (ps == null || ps.Length == 0) return false;
                 // 同上：这批 Process 句柄要还回去（老的写法只看了长度就丢掉，句柄一直挂着）。
-                for (int i = 0; i < ps.Length; i++) { try { ps[i].Dispose(); } catch { } }
+                for (int i = 0; i < ps.Length; i++) { try { ps[i].Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); } }
                 return true;
             }
             catch { return false; }
@@ -438,7 +439,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                         // 60 秒都没就绪：这个应用对象是刚 CreateInstance 出来、已经被设成 Visible 的
                         // 真实例，放在这里直接 continue 就是漏一组 RCW + 一个空进程（老师会看到
                         // "PowerPoint 打开了却什么都没有"，而且关不掉）。必须走 Dispose 收干净。
-                        try { b.Dispose(); } catch { }
+                        try { b.Dispose(); } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
                         continue;
                     }
 
@@ -455,7 +456,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
                     }
                     return b;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
             }
             return null;
         }
@@ -473,7 +474,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync
             var sw = System.Diagnostics.Stopwatch.StartNew();
             while (sw.ElapsedMilliseconds < timeoutMs)
             {
-                try { if (ready()) return true; } catch { }
+                try { if (ready()) return true; } catch (Exception __ex) { AppLog.Catch("ppt", "PPT 桥接探测", __ex, LogLevel.Debug); }
                 System.Threading.Thread.Sleep(stepMs);
             }
             try { return ready(); } catch { return false; }

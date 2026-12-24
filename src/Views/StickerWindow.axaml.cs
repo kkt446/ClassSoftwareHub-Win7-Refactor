@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using ClassSoftwareHub.Desktop.Core;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
@@ -112,7 +113,7 @@ public sealed partial class StickerWindow : Window
                     break;
                 case Key.D1:
                 case Key.NumPad1:
-                    try { Opacity = 1.0; } catch { }
+                    try { Opacity = 1.0; } catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
                     e.Handled = true;
                     break;
             }
@@ -155,7 +156,7 @@ public sealed partial class StickerWindow : Window
                     var hwnd = w.HwndNow();
                     if (hwnd != IntPtr.Zero) NativeMethodsUtil.UpdateWindow(hwnd);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
             });
 
             ScreenCapture.Log($"贴图创建｜尺寸={pxW}x{pxH}｜位置={screenX},{screenY}｜当前贴图数={Keep.Count}");
@@ -179,7 +180,7 @@ public sealed partial class StickerWindow : Window
                 new IntPtr(ex | WsExNoActivate | WsExToolWindow));
             KillSystemBorder(hwnd);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>置顶但不激活（每次显示 / 摆位后调，别让贴图沉到别的窗口底下）。</summary>
@@ -192,7 +193,7 @@ public sealed partial class StickerWindow : Window
             _ = NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, 0, 0, 0, 0,
                 NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     private async Task LoadAsync(byte[] bmp)
@@ -214,7 +215,7 @@ public sealed partial class StickerWindow : Window
         {
             if (RenderScaling > 0) return RenderScaling;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
         // GetDpiForWindow 是 Win10 1607+ 的入口点，Win7/8 的 user32 无此导出。
         // 先按系统版本挡一道，避免每次取缩放都依赖异常兜底。
         if (Platform.OsInfo.IsWindows10OrLater)
@@ -224,7 +225,7 @@ public sealed partial class StickerWindow : Window
                 var dpi = NativeMethodsUtil.GetDpiForWindow(HwndNow());
                 if (dpi > 0) return dpi / 96.0;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
         }
         return 1.0;
     }
@@ -269,7 +270,7 @@ public sealed partial class StickerWindow : Window
         _mode = _zone == 0 ? Mode.Move : Mode.Resize;
         _startPos = dip;
         _startRect = CurrentRect();
-        try { e.Pointer.Capture(Root); } catch { }
+        try { e.Pointer.Capture(Root); } catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
         _pinchActive = false;                          // 新一轮单指操作把捏合状态作废
         e.Handled = true;
     }
@@ -401,7 +402,7 @@ public sealed partial class StickerWindow : Window
     {
         if (_mode == Mode.None) return;
         _mode = Mode.None;
-        try { e.Pointer.Capture(null); } catch { }
+        try { e.Pointer.Capture(null); } catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
         e.Handled = true;
     }
 
@@ -494,7 +495,7 @@ public sealed partial class StickerWindow : Window
                 _ => null,
             };
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     // ⚠️ Avalonia 的 StandardCursorType 没有 NWSE/NESW 两个对角形状（WinUI 有）：
@@ -521,7 +522,7 @@ public sealed partial class StickerWindow : Window
             StopFlash();
             EdgeLine.Opacity = opacity;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     private void HideEdge()
@@ -531,7 +532,7 @@ public sealed partial class StickerWindow : Window
             StopFlash();
             EdgeLine.Opacity = 0;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>亮一下再淡出：告诉用户"这里有一张贴图"，之后不再打扰。
@@ -563,18 +564,18 @@ public sealed partial class StickerWindow : Window
             };
             _flashTimer.Start();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     private void StopFlash()
     {
-        try { _flashTimer?.Stop(); } catch { }
+        try { _flashTimer?.Stop(); } catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     private void CloseSticker()
     {
         ScreenCapture.Log("贴图关闭｜结果=窗口已销毁");
-        try { Close(); } catch { }
+        try { Close(); } catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>去掉系统给无边框窗画的那 1px 边框（DWMWA_BORDER_COLOR = 34 / DWMWA_COLOR_NONE = 0xFFFFFFFE）。
@@ -586,6 +587,6 @@ public sealed partial class StickerWindow : Window
             var none = unchecked((int)0xFFFFFFFE);
             NativeMethods.DwmSetWindowAttribute(hwnd, 34, ref none, sizeof(int));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "贴纸窗口操作", __ex, LogLevel.Debug); }
     }
 }
