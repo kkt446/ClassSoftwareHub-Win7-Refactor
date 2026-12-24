@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ClassSoftwareHub.Desktop.Platform;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -102,7 +104,7 @@ public static class BrightnessService
 
         _ = Task.Run(async () =>
         {
-            try { await Task.Delay(50).ConfigureAwait(false); } catch { }
+            try { await Task.Delay(50).ConfigureAwait(false); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
 
             int target;
             lock (Gate)
@@ -290,7 +292,7 @@ public static class BrightnessService
             {
                 // ⚠️ dxva2 的物理显示器句柄每取一次都会加引用，必须还：亮度是每几秒轮询一次的，
                 //    不归还迟早把句柄耗尽（审计 P2 #22）。
-                try { NativeMethodsDisplay.DestroyPhysicalMonitor(hMonitor); } catch { }
+                try { NativeMethodsDisplay.DestroyPhysicalMonitor(hMonitor); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
             }
         }
         catch
@@ -314,7 +316,7 @@ public static class BrightnessService
             }
             finally
             {
-                try { NativeMethodsDisplay.DestroyPhysicalMonitor(hMonitor); } catch { }
+                try { NativeMethodsDisplay.DestroyPhysicalMonitor(hMonitor); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
             }
         }
         catch
@@ -356,7 +358,7 @@ public static class BrightnessService
         for (var i = 1; i < arr.Length; i++)
         {
             if (arr[i].hPhysicalMonitor == IntPtr.Zero) continue;
-            try { NativeMethodsDisplay.DestroyPhysicalMonitor(arr[i].hPhysicalMonitor); } catch { }
+            try { NativeMethodsDisplay.DestroyPhysicalMonitor(arr[i].hPhysicalMonitor); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
         }
 
         return hPhysicalMonitor != IntPtr.Zero;
@@ -465,7 +467,7 @@ public static class BrightnessService
         }
         finally
         {
-            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch { } }
+            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); } }
         }
     }
 
@@ -491,7 +493,7 @@ public static class BrightnessService
         }
         finally
         {
-            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch { } }
+            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); } }
         }
     }
 
@@ -514,12 +516,10 @@ public static class BrightnessService
             hdc = NativeMethodsDisplay.CreateDC("DISPLAY", null, null, IntPtr.Zero);
             if (hdc != IntPtr.Zero) NativeMethodsDisplay.SetDeviceGammaRamp(hdc, original);
         }
-        catch
-        {
-        }
+        catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
         finally
         {
-            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch { } }
+            if (hdc != IntPtr.Zero) { try { NativeMethodsDisplay.DeleteDC(hdc); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); } }
         }
     }
 
@@ -622,7 +622,7 @@ public static class BrightnessService
 
             if (!p.WaitForExit(4000))
             {
-                try { p.Kill(true); } catch { }
+                try { p.Kill(true); } catch (Exception __ex) { AppLog.Catch("svc", "亮度调节", __ex, LogLevel.Debug); }
                 return null;
             }
 

@@ -171,7 +171,7 @@ public sealed partial class SnipEditorWindow : Window
                 _statusTimer.Start();
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
     }
 
     private void StickyNoteTick(object? sender, EventArgs e)
@@ -181,7 +181,7 @@ public sealed partial class SnipEditorWindow : Window
             _stickyNote = "";
             if (_statusTimer is not null) _statusTimer.Tick -= StickyNoteTick;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -194,7 +194,7 @@ public sealed partial class SnipEditorWindow : Window
         {
             WindowChrome.SetRounded(Backdrop.TryGetHwnd(this), WindowState != WindowState.Maximized);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -232,7 +232,7 @@ public sealed partial class SnipEditorWindow : Window
                 list.Add(new Rect(p.X, p.Y, CaptionCloseButton.Bounds.Width, CaptionCloseButton.Bounds.Height));
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
         return list;
     }
 
@@ -262,7 +262,7 @@ public sealed partial class SnipEditorWindow : Window
                 if (!string.IsNullOrEmpty(_stickyNote)) return;
                 StatusText.Text = "";
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
         };
 
         _ = LoadAsync();
@@ -298,7 +298,7 @@ public sealed partial class SnipEditorWindow : Window
             // 标题栏整条可拖（原版 SetTitleBar(AppTitleBar) 的等价物）
             AppTitleBar.PointerPressed += (_, e) =>
             {
-                try { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e); } catch { }
+                try { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e); } catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
             };
 
             TitleText.Text = $"截图编辑　{_pxW} × {_pxH}";
@@ -370,7 +370,7 @@ public sealed partial class SnipEditorWindow : Window
                     Status("已自动保存：" + name);
                     ToolTip.SetTip(StatusText, path);   // 悬停看完整路径
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
             });
         }
         catch (Exception ex)
@@ -399,7 +399,7 @@ public sealed partial class SnipEditorWindow : Window
         {
             if (RenderScaling > 0) return RenderScaling;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
         return 1.0;
     }
 
@@ -483,7 +483,7 @@ public sealed partial class SnipEditorWindow : Window
             NumberBadge.BorderBrush = new SolidColorBrush(_color);
             NumberBadgeText.Foreground = new SolidColorBrush(_color);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
     }
 
     private void BuildPalette()
@@ -523,7 +523,7 @@ public sealed partial class SnipEditorWindow : Window
                 {
                     _color = cc;
                     PaintPalette();
-                    try { BtColor.Flyout?.Hide(); } catch { }
+                    try { BtColor.Flyout?.Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "截图编辑器操作", __ex, LogLevel.Debug); }
                 }
             };
             ColorStrip.Children.Add(swatch);

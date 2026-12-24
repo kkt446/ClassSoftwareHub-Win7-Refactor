@@ -231,7 +231,7 @@ public sealed partial class MainWindow : Window
         {
             if (File.Exists(icon)) Icon = new WindowIcon(icon);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
 
         try
         {
@@ -244,7 +244,7 @@ public sealed partial class MainWindow : Window
             _hIconBig = big;
             _hIconSmall = small;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
     }
 
     private void ConfigureWindow()
@@ -262,14 +262,14 @@ public sealed partial class MainWindow : Window
         var hwnd = TryGetHwnd();
         if (hwnd != IntPtr.Zero)
         {
-            try { ApplyWindowIcon(hwnd); } catch { }
+            try { ApplyWindowIcon(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
 
             // 窗口显示之后再补一次：有的环境下窗口一显示图标会被系统重置回默认
             Activated += (_, _) =>
             {
                 if (_iconApplied) return;
                 _iconApplied = true;
-                try { ApplyWindowIcon(hwnd); } catch { }
+                try { ApplyWindowIcon(hwnd); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
             };
         }
 
@@ -320,7 +320,7 @@ public sealed partial class MainWindow : Window
             {
                 _settings.Current.WindowWidth = (int)Width;
                 _settings.Current.WindowHeight = (int)Height;
-                try { _settings.Save(); } catch { }
+                try { _settings.Save(); } catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
             }
 
             // 位置 / 大小 / 最大化：恢复上次的，并按屏幕夹一趟
@@ -330,7 +330,7 @@ public sealed partial class MainWindow : Window
             PositionChanged += (_, _) => ScheduleBoundsSave();
             SizeChanged += (_, _) => ScheduleBoundsSave();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
 
         Opened += (_, _) => EnsureStartMaximized();
 
@@ -381,7 +381,7 @@ public sealed partial class MainWindow : Window
                 {
                     args.Cancel = true;
                     Core.AppLog.Info("exit", "主窗 Closing｜裁决=取消关闭｜原因=托盘不可用（第 1 次）｜处置=最小化并提示");
-                    try { WindowState = WindowState.Minimized; } catch { }
+                    try { WindowState = WindowState.Minimized; } catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
                     ShowTrayUnavailableOnce();
                     return;
                 }
@@ -568,7 +568,7 @@ public sealed partial class MainWindow : Window
             Directory.CreateDirectory(Services.SettingsStore.Dir);
             File.AppendAllText(path, sb.ToString());
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主窗口操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>是否是当前可见的窗口（托盘"显示/收起"切换用）。</summary>

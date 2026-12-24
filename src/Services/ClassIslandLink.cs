@@ -287,7 +287,7 @@ public static class ClassIslandLink
                     desktopHits.Add(dir);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         foreach (var dir in desktopHits) yield return dir;
     }
 
@@ -308,11 +308,11 @@ public static class ClassIslandLink
                     var file = p.MainModule?.FileName;
                     if (!string.IsNullOrEmpty(file)) return Path.GetDirectoryName(file) ?? "";
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
                 finally { p.Dispose(); }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         return "";
     }
 
@@ -347,7 +347,7 @@ public static class ClassIslandLink
                 if (ParseVersion(v) != null) return v;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         return "";
     }
 
@@ -377,7 +377,7 @@ public static class ClassIslandLink
                 return line.Substring(prefix.Length).Trim().Trim('"', '\'');
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         return "";
     }
 
@@ -394,7 +394,7 @@ public static class ClassIslandLink
                 return line.Substring("version:".Length).Trim().Trim('"', '\'');
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         return "";
     }
 
@@ -510,7 +510,7 @@ public static class ClassIslandLink
             if (File.Exists(mainDll))
             {
                 var backup = Path.Combine(ci.PluginDir, PluginId + ".old-" + DateTime.Now.ToString("HHmmss") + ".dll");
-                try { File.Copy(mainDll, backup, true); } catch { }
+                try { File.Copy(mainDll, backup, true); } catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
             }
 
             CopyTree(temp, ci.PluginDir);
@@ -524,7 +524,7 @@ public static class ClassIslandLink
         }
         finally
         {
-            try { Directory.Delete(temp, true); } catch { }
+            try { Directory.Delete(temp, true); } catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
         }
     }
 
@@ -608,7 +608,7 @@ public static class ClassIslandLink
             }
             finally
             {
-                try { Directory.Delete(temp, true); } catch { }
+                try { Directory.Delete(temp, true); } catch (Exception __ex) { AppLog.Catch("svc", "ClassIsland 联动", __ex, LogLevel.Debug); }
             }
 
             message = "精简版插件已安装｜" + pluginDir;

@@ -189,7 +189,7 @@ internal static class CrashDump
             var exe = Environment.ProcessPath;
             if (string.IsNullOrEmpty(exe)) return false;
 
-            try { Directory.CreateDirectory(DumpDir); } catch { }
+            try { Directory.CreateDirectory(DumpDir); } catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
 
             var psi = new ProcessStartInfo(exe)
             {
@@ -364,7 +364,7 @@ internal static class CrashDump
             {
                 var name = Path.GetFileName(path);
                 if (seen.Contains(name)) continue;
-                try { files.Add(new FileInfo(path)); } catch { }
+                try { files.Add(new FileInfo(path)); } catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
             }
 
             if (files.Count == 0) return;
@@ -385,7 +385,7 @@ internal static class CrashDump
             var stale = new List<string>();
             foreach (var n in seen)
             {
-                try { if (!File.Exists(Path.Combine(DumpDir, n))) stale.Add(n); } catch { }
+                try { if (!File.Exists(Path.Combine(DumpDir, n))) stale.Add(n); } catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
             }
             foreach (var n in stale) seen.Remove(n);
 
@@ -409,7 +409,7 @@ internal static class CrashDump
                 if (t.Length > 0) set.Add(t);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
         return set;
     }
 
@@ -421,7 +421,7 @@ internal static class CrashDump
             foreach (var name in set) sb.AppendLine(name);
             File.WriteAllText(ReportedListPath, sb.ToString(), new UTF8Encoding(false));
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
     }
 
     /// <summary>按时间保留最近 <see cref="KeepCount"/> 份，其余删除。老机器磁盘经不起累积。</summary>
@@ -434,7 +434,7 @@ internal static class CrashDump
             var all = new List<FileInfo>();
             foreach (var path in Directory.EnumerateFiles(DumpDir, "*.dmp", SearchOption.TopDirectoryOnly))
             {
-                try { all.Add(new FileInfo(path)); } catch { }
+                try { all.Add(new FileInfo(path)); } catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
             }
 
             if (all.Count <= KeepCount) return;
@@ -447,10 +447,10 @@ internal static class CrashDump
                     all[i].Delete();
                     AppLog.Info("dump", $"清理旧转储｜文件={all[i].Name}");
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("crash", "崩溃转储", __ex, LogLevel.Debug); }
     }
 
     // ════════════════════════════════════════════════════════════════════════

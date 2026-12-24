@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -22,6 +22,8 @@ using ClassSoftwareHub.Desktop.Data;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 using ClassSoftwareHub.Desktop.SlideSync.Ui;
+
+using ClassSoftwareHub.Desktop.Core;
 
 namespace ClassSoftwareHub.Desktop.SlideSync.Ui
 {
@@ -126,7 +128,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
                     var txt = src?.Content as string ?? src?.Content?.ToString() ?? "";
                     Log("click: " + (id.Length > 0 ? id + "/" : "") + txt);
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
             }, RoutingStrategies.Bubble, handledEventsToo: true);
 
             AttachedToVisualTree += OnAttached;
@@ -208,7 +210,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             }
             catch (Exception ex)
             {
-                try { Core.AppLog.Catch("ppt-resume", "关闭课件续页设置页", ex, Core.LogLevel.Debug); } catch { }
+                try { Core.AppLog.Catch("ppt-resume", "关闭课件续页设置页", ex, Core.LogLevel.Debug); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
             }
         }
 
@@ -233,7 +235,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             }
             catch (Exception ex)
             {
-                try { Core.AppLog.Catch("ppt-resume", "打开全局外观设置", ex, Core.LogLevel.Debug); } catch { }
+                try { Core.AppLog.Catch("ppt-resume", "打开全局外观设置", ex, Core.LogLevel.Debug); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
             }
         }
 
@@ -295,7 +297,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             if (DeckCard is not null) DeckCard.Background = brush;
             if (DetailCard is not null) DetailCard.Background = brush;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
         }
 
 
@@ -324,7 +326,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             {
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
-                    try { ApplyPanelBackground(); } catch { }
+                    try { ApplyPanelBackground(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
                 });
                 return;
             }
@@ -478,7 +480,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             if (Tabs.SelectedIndex == 1)
             {
                 RefreshSubjectsSafe();
-                try { Appearance.Refresh(); } catch { }
+                try { Appearance.Refresh(); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
                 // 进设置页时再对一次底色：官方设置页那边改完，这个窗口可能还没收到事件
                 // （比如面板开着、老师在另一个窗口改完回来）。
                 ApplyPanelBackground();
@@ -504,7 +506,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
             try
             {
                 CardState? st = null;
-                try { st = stateProvider != null ? stateProvider() : null; } catch { }
+                try { st = stateProvider != null ? stateProvider() : null; } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
                 string key = "";
                 if (st != null && st.Files != null)
                 {
@@ -670,7 +672,7 @@ namespace ClassSoftwareHub.Desktop.SlideSync.Ui
 
         void Log(string message)
         {
-            try { settings.LogSink?.Invoke("panel: " + message); } catch { }
+            try { settings.LogSink?.Invoke("panel: " + message); } catch (Exception __ex) { AppLog.Catch("ui", "课件续页控制面板", __ex, LogLevel.Debug); }
         }
     }
 

@@ -7,6 +7,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Microsoft.Win32;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Services;
 
 /// <summary>
@@ -86,7 +88,7 @@ public static class ThemeBrush
                 if (SameVariant(mv, ThemeVariant.Light)) return false;
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         try
         {
@@ -95,14 +97,14 @@ public static class ThemeBrush
             if (name == "light") return false;
             if (name == "dark") return true;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         try
         {
             var app = Application.Current;
             if (app is not null && SameVariant(app.ActualThemeVariant, ThemeVariant.Dark)) return true;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         return false;
     }
@@ -138,7 +140,7 @@ public static class ThemeBrush
             sb.Append(" card=#").Append(c.Color.A.ToString("X2")).Append(c.Color.R.ToString("X2")).Append(c.Color.G.ToString("X2")).Append(c.Color.B.ToString("X2"));
             Core.AppLog.Info("theme", "主题解析｜" + sb.ToString());
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
     }
 
     /// <summary>按树主题取笔刷；传的 key 跟 XAML 里那个名字一样（如 "TextFillColorPrimaryBrush"）。</summary>
@@ -162,12 +164,12 @@ public static class ThemeBrush
         {
             if (el is not null && el.TryGetResource(key, variant, out var v) && v is Brush b) return b;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
         try
         {
             if (Application.Current?.TryGetResource(key, variant, out var v2) == true && v2 is Brush b2) return b2;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         return new SolidColorBrush(Colors.Transparent);
     }
@@ -189,7 +191,7 @@ public static class ThemeBrush
             var c = Application.Current?.PlatformSettings?.GetColorValues().AccentColor1;
             if (c is { A: > 0 } v) return v;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         // ② Win7 的 Aero 强调色：HKCU\Software\Microsoft\Windows\DWM\ColorizationColor（0xAARRGGBB）
         try
@@ -201,7 +203,7 @@ public static class ThemeBrush
                 return Color.FromArgb(255, (byte)(u >> 16), (byte)(u >> 8), (byte)u);
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
 
         // ③ 默认的 Windows 蓝
         return Color.FromArgb(255, 0, 120, 212);
@@ -215,7 +217,7 @@ public static class ThemeBrush
             if (Application.Current?.TryGetResource(key, ThemeVariant.Light, out var v2) == true && v2 is Color c2) return c2;
             if (Application.Current?.TryGetResource(key, ThemeVariant.Default, out var v3) == true && v3 is Color c3) return c3;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "主题取色", __ex, LogLevel.Debug); }
         return null;
     }
 

@@ -134,7 +134,7 @@ public sealed partial class VirtualKeyboardWindow : Window
             PositionChanged += (_, _) => QueuePersist();
             Resized += (_, _) => QueuePersist();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
 
         // 诊断（隧道阶段，先于键帽拿到事件）：能区分「窗口根本没收到鼠标」和
         // 「收到了但没触发键」。每轮显示只记一条，正常使用不会刷日志。
@@ -149,10 +149,10 @@ public sealed partial class VirtualKeyboardWindow : Window
                     var p = e.GetPosition(Root);
                     VkbdLog.Write($"收到指针按下｜{p.X:0},{p.Y:0}｜指针={e.Pointer.Type}｜窗口={HwndNow()}");
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
             }, RoutingStrategies.Tunnel);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>当前原生句柄（窗口没 Show 之前也可能拿得到，拿不到给 Zero）。</summary>
@@ -300,7 +300,7 @@ public sealed partial class VirtualKeyboardWindow : Window
         // 逐像素透明：面板底色本身带 alpha（见 ApplyTheme 的 Shell.Background），
         //    窗口得允许"内容 alpha"才能真的透出后面的画面。
         //    Win7 没有透明窗口能力，BackdropTheme 会自己退回实色 —— 不影响可用性。
-        try { BackdropTheme.Apply(this, Root, "acrylic", alphaCorners: true); } catch { }
+        try { BackdropTheme.Apply(this, Root, "acrylic", alphaCorners: true); } catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
         _frame?.RefreshFrame("虚拟键盘显示");
 
         // 显示走 SW_SHOWNOACTIVATE（不激活也不置前），摆位用 SetWindowPos(SWP_NOZORDER)（不动 Z 序），
@@ -315,7 +315,7 @@ public sealed partial class VirtualKeyboardWindow : Window
         // 圆角区域是按当时的窗口尺寸算死的，而键盘宽度/字号在设置里能改 —— 挂上自动重算，
         // 否则改了宽度之后四角会被按旧尺寸裁歪（见 Core/RoundedCorners）。
         // force=true：Win11 上无边框浮窗 DWM 拒绝给圆角（见 Core/RoundedCorners 类注释）。
-        try { _corners ??= RoundedCorners.Attach(this, RoundedCorners.DefaultCornerRadiusDip, force: true); } catch { }
+        try { _corners ??= RoundedCorners.Attach(this, RoundedCorners.DefaultCornerRadiusDip, force: true); } catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
         _corners?.Refresh();
 
         _visible = true;
@@ -353,7 +353,7 @@ public sealed partial class VirtualKeyboardWindow : Window
         ShownByUser = false;
         _targetTimer.Stop();
 
-        try { Hide(); } catch { }
+        try { Hide(); } catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
         VkbdLog.Write("键盘收起");
     }
 
@@ -375,7 +375,7 @@ public sealed partial class VirtualKeyboardWindow : Window
             var baseColor = dark ? Color.FromArgb(255, 0x20, 0x20, 0x20) : Color.FromArgb(255, 0xF3, 0xF3, 0xF3);
             Shell.Background = new SolidColorBrush(baseColor, opacity);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
     }
 
     private void RefreshToolbar()
@@ -540,7 +540,7 @@ public sealed partial class VirtualKeyboardWindow : Window
                          ?? Screens.All.FirstOrDefault();
             if (screen is not null) return screen.WorkingArea;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
 
         var vx = NativeMethods.GetSystemMetrics(NativeMethods.SM_XVIRTUALSCREEN);
         var vy = NativeMethods.GetSystemMetrics(NativeMethods.SM_YVIRTUALSCREEN);
@@ -559,7 +559,7 @@ public sealed partial class VirtualKeyboardWindow : Window
             {
                 if (RenderScaling > 0) return RenderScaling;
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
             // GetDpiForWindow 是 Win10 1607+ 的入口点，Win7/8 的 user32 里**没有这个函数**，
             //    直接调用会抛 EntryPointNotFoundException。必须按系统版本挡一道，
             //    否则虚拟键盘窗在 Win7 上一开就崩。
@@ -570,7 +570,7 @@ public sealed partial class VirtualKeyboardWindow : Window
                     var dpi = NativeMethodsUtil.GetDpiForWindow(HwndNow());
                     if (dpi > 0) return dpi / 96.0;
                 }
-                catch { }
+                catch (Exception __ex) { AppLog.Catch("ui", "虚拟键盘窗口操作", __ex, LogLevel.Debug); }
             }
             return 1.0;
         }

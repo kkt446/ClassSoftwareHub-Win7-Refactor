@@ -93,7 +93,7 @@ public sealed partial class ToolPaletteWindow : Window
 
             case "clock":
                 HidePalette();   // 全屏前面不能挡着浮窗（照 MiniClock 全屏的做法）
-                try { ClockFullscreenWindow.Show(null, Root.ActualThemeVariant == ThemeVariant.Dark); } catch { }
+                try { ClockFullscreenWindow.Show(null, Root.ActualThemeVariant == ThemeVariant.Dark); } catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
                 break;
 
             case "message":
@@ -129,7 +129,7 @@ public sealed partial class ToolPaletteWindow : Window
     {
         var w = _instance;
         _instance = null;
-        try { w?.Close(); } catch { }
+        try { w?.Close(); } catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
         Core.AppLog.Info("window", "窗口关闭请求｜窗口=常用工具浮窗｜触发=程序化 Close");
     }
 
@@ -202,7 +202,7 @@ public sealed partial class ToolPaletteWindow : Window
             // 圆角：Win11 用 DWM 的 CORNER_PREFERENCE，Win7/8/10 那个属性不认，得靠 SetWindowRgn 裁剪。
             // ⚠️ 窗口可缩放：区域只裁掉四角外侧的弧，缩放边（6dip，在窗口矩形内侧）仍能命中；
             //    只有四角最尖上那一小条弧内的角落抓手感会打折 —— 换来的圆角值这个价。
-            try { _corners = RoundedCorners.Attach(this); } catch { }
+            try { _corners = RoundedCorners.Attach(this); } catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
 
             Root.ActualThemeVariantChanged += (_, _) => ApplySelection();   // 换主题时按钮配色跟着变
             ThemeCompat.Apply(Root, external: true);                        // 桌面悬浮件：跟「外部组件外观」（分体关着时跟主界面）
@@ -352,10 +352,10 @@ public sealed partial class ToolPaletteWindow : Window
                 WindowChrome.RemoveBorder(hwnd, rounded: true, dark: Root.ActualThemeVariant == ThemeVariant.Dark);
                 WindowChrome.MarkToolWindow(hwnd);
             }
-            catch { }
+            catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
             _frame?.NudgeSurface("常用工具浮窗显示");
             _frame?.RefreshFrame("常用工具浮窗显示");
-            try { Root.InvalidateVisual(); } catch { }
+            try { Root.InvalidateVisual(); } catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
 
             // 首次显示：主题变体要等一轮布局才传播到位，再补一拍
             if (firstShow)
@@ -374,7 +374,7 @@ public sealed partial class ToolPaletteWindow : Window
 
         _visible = true;
         ApplySelection();
-        try { Root.Focus(); } catch { }     // Esc 收起
+        try { Root.Focus(); } catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }     // Esc 收起
 
         FlyoutFade.In(Root, 150);
 
@@ -390,7 +390,7 @@ public sealed partial class ToolPaletteWindow : Window
             PickView.Resume();
             MessageView.Resume();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -412,7 +412,7 @@ public sealed partial class ToolPaletteWindow : Window
             PickView.Pause();
             MessageView.Pause();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
 
         // 先淡出，播完再藏 —— 别"啪"一下消失（系统 Flyout 收起也是淡出）
         var epoch = ++_fadeEpoch;
@@ -503,7 +503,7 @@ public sealed partial class ToolPaletteWindow : Window
             System.IO.Directory.CreateDirectory(SettingsStore.Dir);
             System.IO.File.AppendAllText(LogPath, $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] {message}\n");
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
     }
 
     private double Scale() => RenderScaling > 0 ? RenderScaling : 1.0;
@@ -579,7 +579,7 @@ public sealed partial class ToolPaletteWindow : Window
             App.Settings.Current.PalettePosVersion = PositionVersion;
             App.Settings.Save();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "工具面板操作", __ex, LogLevel.Debug); }
     }
 
     private const int SW_HIDE = 0;

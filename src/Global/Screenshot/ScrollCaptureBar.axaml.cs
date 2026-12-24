@@ -10,6 +10,8 @@ using Avalonia;
 using ClassSoftwareHub.Desktop.Platform;
 using ClassSoftwareHub.Desktop.Services;
 
+using ClassSoftwareHub.Desktop.Core;
+
 namespace ClassSoftwareHub.Desktop.Views;
 
 /// <summary>
@@ -175,7 +177,7 @@ public sealed partial class ScrollCaptureBar : Window
                 }
             }
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
 
         var (vx, vy, vw, vh) = ScreenCapture.VirtualScreen();
         return new PixelRect(vx, vy, vw, vh);
@@ -185,7 +187,7 @@ public sealed partial class ScrollCaptureBar : Window
 
     private void OnProgress()
     {
-        try { Dispatcher.UIThread.Post(UpdatePreview); } catch { }
+        try { Dispatcher.UIThread.Post(UpdatePreview); } catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
     }
 
     private void UpdatePreview()
@@ -219,7 +221,7 @@ public sealed partial class ScrollCaptureBar : Window
             ThumbEmpty.IsVisible = false;
             Thumb.Source = bmp;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
     }
 
     /// <summary>
@@ -239,7 +241,7 @@ public sealed partial class ScrollCaptureBar : Window
             if (hwnd != IntPtr.Zero) NativeMethods.ShowWindow(hwnd, SwHide);
             Thread.Sleep(45);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
     }
 
     private void OnAfterGrab()
@@ -251,7 +253,7 @@ public sealed partial class ScrollCaptureBar : Window
             var hwnd = HwndNow();
             if (hwnd != IntPtr.Zero) NativeMethods.ShowWindow(hwnd, SwShowNoActivate);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
     }
 
     // ── 收尾 ───────────────────────────────────────────────────
@@ -294,7 +296,7 @@ public sealed partial class ScrollCaptureBar : Window
         {
             _session.Cancel();
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
 
         ScreenCapture.Log("长截屏取消");
         Close();
@@ -306,7 +308,7 @@ public sealed partial class ScrollCaptureBar : Window
         {
             if (RenderScaling > 0) return RenderScaling;
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
         return 1.0;
     }
 
@@ -323,7 +325,7 @@ public sealed partial class ScrollCaptureBar : Window
                 new IntPtr(ex | WsExNoActivate | WsExToolWindow));
             StickerWindow.KillSystemBorder(hwnd);
         }
-        catch { }
+        catch (Exception __ex) { AppLog.Catch("ui", "滚动截图工具条", __ex, LogLevel.Debug); }
     }
 
     /// <summary>窗口句柄没建出来之前是空的（Show 之前），用到时现取。</summary>
