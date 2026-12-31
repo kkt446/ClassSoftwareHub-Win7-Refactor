@@ -33,8 +33,12 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
-const OWNER = 'c1201y';
-const REPO = 'ClassSoftwareHub-windows7';
+// 默认发到正式仓库；在别的仓库（例如重构预览仓库）跑 CI 时，用环境变量 RELEASE_REPO=owner/name
+// 或 --repo owner/name 覆盖，免得拿预览仓库的 token 去动正式仓库。
+const repoOverride = opt('repo') || process.env.RELEASE_REPO || '';
+const [OWNER, REPO] = repoOverride && repoOverride.includes('/')
+  ? repoOverride.split('/', 2)
+  : ['c1201y', 'ClassSoftwareHub-windows7'];
 const TAG_PREFIX = '';             // 独立仓库后留空；填了必须和 ShellConfig.UpdateTagPrefix 一致
 
 // ── 参数 ────────────────────────────────────────────────────────────
@@ -58,6 +62,7 @@ const notesFile = opt('notes');
 const isDraft = args.includes('--draft');
 const updateBody = args.includes('--update-body');
 const dryRun = args.includes('--dry-run');
+const forcePrerelease = args.includes('--prerelease');
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
 if (!version || !installer) {
@@ -177,7 +182,7 @@ const existing = await gh(`${api}/repos/${OWNER}/${REPO}/releases/tags/${encodeU
 let release;
 if (existing) {
   console.log(`   = 已存在 tag ${tag} 的 Release，复用并补传资产（正文保持不变）：${existing.html_url}`);
-  if (existing.prerelease !== (channel === 'insider')) {
+  if (existing.prerelease !== (channel === 'insider' || forcePrerelease)) {
     console.log(`   ⚠️ 现有 Release 的 Pre-release 勾选（${existing.prerelease}）与通道（${channel}）不一致 —— 保留原样，不改。`);
   }
   release = updateBody
@@ -196,7 +201,7 @@ if (existing) {
       name: releaseName,
       body,
       draft: isDraft,
-      prerelease: channel === 'insider',
+      prerelease: channel === 'insider' || forcePrerelease,
     }),
   });
 }

@@ -28,13 +28,13 @@ param(
     [string]$OutRoot = 'dist',
     [switch]$Zip,
 
-    # 官方构建签名（见 tools\make-build-stamp.ps1）。⚠️ 签名是在 publish 阶段编进程序集的，
+    # 官方构建签名（见 tools\make-build-stamp.ps1）。签名是在 publish 阶段编进程序集的，
     # 这里只做**校验**：拿它的 base64 去 ClassSoftwareHub.dll 里找，找不到就报错。
     #
     # -BuildStampB64 直接给 base64（CI 用，不必落盘明文签名）；
     # -BuildStamp    给签名文件路径（本地用）。
-    # 两者都没给时依次找 dist\build-stamp.txt、.secrets\build-stamp.txt；都没有则报错
-    # —— 免得把「社区版」当成正式包发出去。
+    # 两者都没给时依次找 dist\build-stamp.txt、.secrets\build-stamp.txt；都没有则跳过校验
+    # —— 2026-12-31 起客户端自动激活，无签名包可以正常发。
     [string]$BuildStamp,
     [string]$BuildStampB64,
     [switch]$SkipLicenseStamp

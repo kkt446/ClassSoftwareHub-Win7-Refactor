@@ -304,12 +304,17 @@ jobs:
           # 正文首行引用的配图要和 Release 资产同名（dv1.2.png），否则正文顶部是 404 图
           $img = 'Assets/dv1.2.png'
           if (-not (Test-Path -LiteralPath $img)) { throw "缺少 Release 配图：$img" }
+          # 发布目标默认是正式仓库；在预览/重构仓库跑时用当前仓库，并勾 Pre-release
+          $repo = $env:GITHUB_REPOSITORY
+          $extra = @()
+          if ($repo -ne 'c1201y/ClassSoftwareHub-windows7') { $extra += '--prerelease' }
           node tools/publish-release-win7.mjs `
+            --repo $repo `
             --version $v `
             --channel ${{ steps.ver.outputs.channel }} `
             --installer "dist/installer/ClassSoftwareHub-Setup-win7-dv$v.exe" `
             --slim      "dist/installer/ClassSoftwareHub-Setup-win7-dv$v-slim.exe" `
             --portable  "dist/ClassSoftwareHub-Portable-win7-dv$v.zip" `
             --image     $img `
-            --notes     "${{ steps.notes.outputs.path }}"
+            --notes     "${{ steps.notes.outputs.path }}" @extra
           if ($LASTEXITCODE -ne 0) { throw '创建 Release 失败' }
