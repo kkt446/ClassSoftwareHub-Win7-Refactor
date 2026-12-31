@@ -33,14 +33,6 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
-// 默认发到正式仓库；在别的仓库（例如重构预览仓库）跑 CI 时，用环境变量 RELEASE_REPO=owner/name
-// 或 --repo owner/name 覆盖，免得拿预览仓库的 token 去动正式仓库。
-const repoOverride = opt('repo') || process.env.RELEASE_REPO || '';
-const [OWNER, REPO] = repoOverride && repoOverride.includes('/')
-  ? repoOverride.split('/', 2)
-  : ['c1201y', 'ClassSoftwareHub-windows7'];
-const TAG_PREFIX = '';             // 独立仓库后留空；填了必须和 ShellConfig.UpdateTagPrefix 一致
-
 // ── 参数 ────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
 function opt(name, fallback = '') {
@@ -49,6 +41,14 @@ function opt(name, fallback = '') {
   const v = args[i + 1];
   return !v || v.startsWith('--') ? 'true' : v;
 }
+
+// 默认发到正式仓库；在别的仓库（例如重构预览仓库）跑 CI 时，用环境变量 RELEASE_REPO=owner/name
+// 或 --repo owner/name 覆盖，免得拿预览仓库的 token 去动正式仓库。
+const repoOverride = opt('repo') || process.env.RELEASE_REPO || '';
+const [OWNER, REPO] = repoOverride && repoOverride.includes('/')
+  ? repoOverride.split('/', 2)
+  : ['c1201y', 'ClassSoftwareHub-windows7'];
+const TAG_PREFIX = '';             // 独立仓库后留空；填了必须和 ShellConfig.UpdateTagPrefix 一致
 
 const version = opt('version').replace(/^(win7-)?(dv)?/i, '');
 const installer = opt('installer');
@@ -63,10 +63,11 @@ const isDraft = args.includes('--draft');
 const updateBody = args.includes('--update-body');
 const dryRun = args.includes('--dry-run');
 const forcePrerelease = args.includes('--prerelease');
+const targetCommitish = opt('target');
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 
-if (!version || !installer) {
-  console.error('缺参数：--version 和 --installer 是必填。见文件头的用法。');
+if (!version || (!installer && !portable)) {
+  console.error('缺参数：--version 必填；--installer 与 --portable 至少给一个。见文件头的用法。');
   process.exit(2);
 }
 
@@ -118,7 +119,7 @@ async function prepareAsset(file, required) {
   return { path, md5Path, md5, sizeMB: (buf.length / 1024 / 1024).toFixed(1) };
 }
 
-const installerAsset = await prepareAsset(installer, true);
+const installerAsset = installer ? await prepareAsset(installer, true) : null;
 const portableAsset = portable ? await prepareAsset(portable, true) : null;
 const slimAsset = slimInstaller ? await prepareAsset(slimInstaller, true) : null;
 
@@ -144,8 +145,10 @@ console.log(`仓库      : ${OWNER}/${REPO}`);
 console.log(`tag       : ${tag}${isDraft ? ' (草稿)' : ''}`);
 console.log(`通道      : ${channel}${channel === 'insider' ? ' → 勾 Pre-release' : ' → 正式版'}`);
 console.log(`标题      : ${releaseName}`);
-console.log(`安装包    : ${basename(installerAsset.path)}  ${installerAsset.sizeMB} MB`);
-console.log(`           MD5 ${installerAsset.md5}`);
+if (installerAsset) {
+  console.log(`安装包    : ${basename(installerAsset.path)}  ${installerAsset.sizeMB} MB`);
+  console.log(`           MD5 ${installerAsset.md5}`);
+}
 if (portableAsset) {
   console.log(`便携包    : ${basename(portableAsset.path)}  ${portableAsset.sizeMB} MB`);
   console.log(`           MD5 ${portableAsset.md5}`);
@@ -198,6 +201,7 @@ if (existing) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       tag_name: tag,
+      ...(targetCommitish ? { target_commitish: targetCommitish } : {}),
       name: releaseName,
       body,
       draft: isDraft,
@@ -233,7 +237,7 @@ function uploadAssetName(base) {
 
 // 顺序：先传安装包与便携包（客户端认这个），再传配图（正文首行 ![]() 指向它）
 const uploads = [
-  installerAsset.path, installerAsset.md5Path,
+  ...(installerAsset ? [installerAsset.path, installerAsset.md5Path] : []),
   ...(portableAsset ? [portableAsset.path, portableAsset.md5Path] : []),
   ...(slimAsset ? [slimAsset.path, slimAsset.md5Path] : []),
   ...(imagePath ? [imagePath] : []),
