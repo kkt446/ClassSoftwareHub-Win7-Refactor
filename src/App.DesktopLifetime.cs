@@ -144,6 +144,11 @@ public partial class App
         Core.AppLog.Info("net", "出网 TLS｜" + Core.HttpTls.Describe()
             + "｜系统分支=" + (Platform.OsInfo.IsWindows7 ? "Win7" : "Win10+"));
 
+        // Win7 系统 DPI 缩放补齐：Avalonia 11.2.8 在 Win7 上不会读系统 DPI，
+        // RenderScaling 永远 1.0，导致界面字号/尺寸与系统不一致（文字看着发虚）。
+        // 必须在第一扇窗口创建之前挂好，这里正好是位置。
+        Platform.Win7Dpi.Install();
+
         // 弹出层（下拉菜单等）在深色模式下会露白边 —— 在无 DWM 合成的机器上，
         // 弹窗窗口没有逐像素透明度，圆角之外那圈露出的是窗口自己的白底。
         // 修复必须在任何弹窗出现之前挂好（设置页那个主题下拉框首帧就要用到）。
