@@ -96,8 +96,14 @@ jobs:
           Write-Host "通道   : $channel"
           Write-Host "tag    : dv$v"
 
+          # Inno Setup 的 VersionInfoVersion 只接受纯数字 x.y.z.w；
+          # 预览/重构 tag（如 1.2.6-refactor3）的文件名保留原样，版本元信息取前三段数字。
+          $iv = '1.2.6.0'
+          if ($v -match '^(\d+\.\d+\.\d+)') { $iv = "$($Matches[1]).0" }
+
           "version=$v"      >> $env:GITHUB_OUTPUT
           "channel=$channel" >> $env:GITHUB_OUTPUT
+          "installer_version=$iv" >> $env:GITHUB_OUTPUT
 
       # ── 1. 生成构建签名（可选，自动激活后不再强制）──
       #    构建号用 commit 短 SHA 而非时间戳：同一提交重跑得到同一份签名，便于复现与排障。
@@ -237,12 +243,12 @@ jobs:
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path -LiteralPath $iscc)) { throw "找不到 Inno Setup：$iscc" }
-          & $iscc 'installer\ClassSoftwareHub-Win7.iss' "/DDesktopVersion=${{ steps.ver.outputs.version }}"
+          & $iscc 'installer\ClassSoftwareHub-Win7.iss' "/DDesktopVersion=${{ steps.ver.outputs.version }}" "/DInstallerVersion=${{ steps.ver.outputs.installer_version }}"
           if ($LASTEXITCODE -ne 0) { throw '安装包编译失败' }
 
           # 瘦包（不含运行时，自上游双轨包移植，2026-12-18）：负载在 dist/win7/app-slim，
           # /DSlim=1 让 OutputSuffix 带上 -slim（见 .iss 顶部的双轨打包段）。
-          & $iscc 'installer\ClassSoftwareHub-Win7.iss' "/DDesktopVersion=${{ steps.ver.outputs.version }}" '/DPayloadDir=..\dist\win7\app-slim' '/DSlim=1'
+          & $iscc 'installer\ClassSoftwareHub-Win7.iss' "/DDesktopVersion=${{ steps.ver.outputs.version }}" "/DInstallerVersion=${{ steps.ver.outputs.installer_version }}" '/DPayloadDir=..\dist\win7\app-slim' '/DSlim=1'
           if ($LASTEXITCODE -ne 0) { throw '瘦包安装包编译失败' }
           if (-not (Test-Path -LiteralPath "dist/installer/ClassSoftwareHub-Setup-win7-dv${{ steps.ver.outputs.version }}-slim.exe")) {
             throw '找不到瘦包安装包产物（-slim.exe）。'
@@ -318,3 +324,4 @@ jobs:
             --image     $img `
             --notes     "${{ steps.notes.outputs.path }}" @extra
           if ($LASTEXITCODE -ne 0) { throw '创建 Release 失败' }
+

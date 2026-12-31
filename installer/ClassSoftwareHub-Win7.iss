@@ -64,7 +64,10 @@ AppPublisher={#AppName}
 AppPublisherURL={#AppSite}
 AppSupportURL={#AppSite}
 ; 版本元信息随包（自上游 insider1.4 对齐，2026-12-06）：exe 属性页不再是空白
-VersionInfoVersion={#DesktopVersion}.0
+#ifndef InstallerVersion
+  #define InstallerVersion DesktopVersion + ".0"
+#endif
+VersionInfoVersion={#InstallerVersion}
 VersionInfoDescription={#AppName} 桌面客户端（Windows 7 移植版）
 VersionInfoCopyright=Copyright © 2026 椰汁. All rights reserved.
 ; 不弹语言选择窗：直接按系统 UI 语言选（上游同款，中文环境不会再多一步）
