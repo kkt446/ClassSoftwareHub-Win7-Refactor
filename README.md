@@ -40,7 +40,16 @@ ClassSoftwareHub 桌面版 —— **Windows 7 移植版**（代号 `csh-win7`）
 
 ## 下载
 
-到 [Releases](https://github.com/c1201y/ClassSoftwareHub-windows7/releases) 下载，两种形态任选：
+本仓库的测试版可直接下载：
+
+- **预览仓库 Releases**：<https://github.com/kkt446/ClassSoftwareHub-Win7-Refactor/releases>
+  - 便携版 `ClassSoftwareHub-Portable-win7-dv<版本>.zip`（解压即用，双击根目录 `ClassSoftwareHub.exe`）
+  - 安装版 `ClassSoftwareHub-Setup-win7-dv<版本>.exe`（若该次发布提供）
+- **正式版**：<https://github.com/c1201y/ClassSoftwareHub-windows7/releases>
+
+> 自 2026-12-31 起客户端已打开自动激活：不再要求构建签名，也不需要输入激活码，在线服务由服务端统一放行。
+
+两种形态：
 
 | 形态 | 文件 | 说明 |
 | --- | --- | --- |

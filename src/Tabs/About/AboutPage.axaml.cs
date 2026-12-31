@@ -203,10 +203,17 @@ public sealed partial class AboutPage : PageBase
             //    于是**过期之后**仍显示「已激活的样子」，用户既看不到到期、也找不到续期入口。
             //    本地特色保留：已激活仍显示**激活时间**而不是有效期（ActivatedAtText 的产品决策）。
             var official = BuildIdentity.IsOfficial;
+            var auto = BuildIdentity.AutoActivate;
             var state = Services.License.LicenseStore.State;
             LicenseInputButton.Content = state.Kind == Services.License.LicenseStateKind.Active
                 ? "更换激活码" : "输入激活码";
-            LicenseInputButton.IsVisible = !official;
+            LicenseInputButton.IsVisible = !official && !auto;
+
+            if (auto)
+            {
+                LicenseText.Text = "自动激活：在线服务已启用，无需输入激活码";
+                return;
+            }
 
             if (official && state.Kind is Services.License.LicenseStateKind.None
                                              or Services.License.LicenseStateKind.Active)

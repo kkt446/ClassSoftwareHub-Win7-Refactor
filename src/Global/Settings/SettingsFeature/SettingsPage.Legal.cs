@@ -29,8 +29,14 @@ public sealed partial class SettingsPage : PageBase
         //    签名在编译期写进程序集，本来就不需要用户做任何事；摆一个永远点不出东西的
         //    按钮只会让人以为"这版还要激活"。已用激活码激活的自行编译版同理 —
         //    按钮留着也没意义（点开只是再念一遍状态），一并隐藏。
-        var hideAction = Core.BuildIdentity.IsOfficial || Services.License.LicenseStore.IsActivated;
+        var hideAction = Core.BuildIdentity.IsOfficial || Core.BuildIdentity.AutoActivate || Services.License.LicenseStore.IsActivated;
         try { LicenseActionButton.IsVisible = !hideAction; } catch (Exception __ex) { AppLog.Catch("ui", "SettingsPage.Legal", __ex, LogLevel.Debug); }
+
+        if (Core.BuildIdentity.AutoActivate)
+        {
+            LicenseCard.Description = "自动激活：在线服务已启用，无需输入激活码。";
+            return;
+        }
 
         if (Core.BuildIdentity.IsOfficial)
         {
@@ -60,7 +66,7 @@ public sealed partial class SettingsPage : PageBase
         try
         {
             // 官方发布版与已激活的自行编译版都只展示状态，不再要求输入激活码
-            if (Core.BuildIdentity.IsOfficial || Services.License.LicenseStore.IsActivated)
+            if (Core.BuildIdentity.AutoActivate || Core.BuildIdentity.IsOfficial || Services.License.LicenseStore.IsActivated)
             {
                 await new ContentDialog
                 {
@@ -90,6 +96,8 @@ public sealed partial class SettingsPage : PageBase
     private string RefreshLicenseCardText()
     {
         // 官方发布版：签名在编译期写入，无到期时间，也不做设备绑定
+        if (Core.BuildIdentity.AutoActivate)
+            return "自动激活已启用，在线服务全部可用，无需输入激活码。";
         if (Core.BuildIdentity.IsOfficial)
             return "已通过官方激活，永久可用。\n\n在线服务（投稿、反馈、回声洞、教室喊话、下载加速）全部启用。";
 

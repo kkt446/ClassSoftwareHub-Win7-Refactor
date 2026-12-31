@@ -1,4 +1,4 @@
-﻿# ══════════════════════════════════════════════════════════════════════
+# ══════════════════════════════════════════════════════════════════════
 #  pack-win7-portable.ps1 — 组装 Windows 7 便携版（启动器 + app 文件夹）
 #
 #  用法（在工程根目录）：
@@ -127,8 +127,8 @@ function Test-EmbeddedStamp([string]$dllPath, [string]$b64) {
             [System.Text.Encoding]::Unicode.GetString($bytes).Contains($b64))
 }
 
-if ($SkipLicenseStamp) {
-    Say '⚠ 跳过签名校验（产物将被判定为社区版，需要激活）'
+if ($SkipLicenseStamp -or -not $stampB64) {
+    Say 'ℹ 未提供构建签名，按自动激活版本打包（不再要求签名）'
 }
 elseif ($stampB64) {
     $dll = Join-Path $appDirFull 'ClassSoftwareHub.dll'
@@ -148,17 +148,6 @@ elseif ($stampB64) {
 "@
     }
     Say "✓ 构建签名已编入程序集（来源：$stampSource）"
-}
-else {
-    throw @"
-缺少构建签名（-BuildStampB64 / -BuildStamp 都没给，也没找到 build-stamp.txt）。
-
-官方包必须带签名，否则用户装上是「社区版」，在线服务会要求激活。
-先生成：
-  pwsh tools\make-build-stamp.ps1 -Version $Version
-
-确实要打一个不带签名的包（内部自测）时，加 -SkipLicenseStamp。
-"@
 }
 
 # ── 4. 使用说明 ───────────────────────────────────────────────────────

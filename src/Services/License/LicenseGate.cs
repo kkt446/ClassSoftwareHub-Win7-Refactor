@@ -26,7 +26,7 @@ internal static class LicenseGate
     /// <summary>不限入口的调用（服务端直接回绝）共用一个作用域。</summary>
     private const string GlobalScope = "*";
 
-    internal static bool IsActivated => LicenseStore.IsActivated;
+    internal static bool IsActivated => BuildIdentity.AutoActivate || LicenseStore.IsActivated;
 
     /// <summary>已经拿到可用凭证（或本身是官方构建）就返回 true；否则弹窗让用户激活。</summary>
     internal static async Task<bool> EnsureAsync(string? reason = null, string? scope = null)
@@ -34,7 +34,7 @@ internal static class LicenseGate
         // 官方构建由服务端验签后自动签发令牌，本机没有凭证也不需要打扰用户。
         // ⚠️ IsOfficial 只由编译期嵌入程序集的签名决定（见 BuildIdentity），用户可写的
         //    环境变量 / 同目录文件不再影响该判定，故此处可安全用于免激活。
-        if (LicenseStore.IsActivated || BuildIdentity.IsOfficial) return true;
+        if (BuildIdentity.AutoActivate || LicenseStore.IsActivated || BuildIdentity.IsOfficial) return true;
 
         var key = string.IsNullOrEmpty(scope) ? GlobalScope : scope;
         if (IsDismissed(key)) return false;
@@ -44,7 +44,7 @@ internal static class LicenseGate
 
         try
         {
-            if (LicenseStore.IsActivated || BuildIdentity.IsOfficial) return true;
+            if (BuildIdentity.AutoActivate || LicenseStore.IsActivated || BuildIdentity.IsOfficial) return true;
             if (IsDismissed(key)) return false;
 
             var ok = await ShowOnUiThreadAsync(reason).ConfigureAwait(false);

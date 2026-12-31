@@ -15,12 +15,10 @@ name: Windows 7 版 构建与发布
 #  ⚠️ 产物是**正式版**构建：不带 -p:CshConsoleBuild=true，
 #     所以 exe 是 WinExe（Windows 子系统）—— 双击只出界面，不弹控制台黑窗。
 #
-#  ⚠️ 构建签名：官方包必须带签名（见 src/Core/BuildIdentity.cs），否则发出去就是「社区版」，
-#     在线服务会被后端拦。签名在 publish 期由 -p:CshBuildStampB64 编进程序集元数据，
-#     发布目录里**没有**明文的 build-stamp.txt —— 明文文件太容易被顺手拷走。
-#     签名文件只在 RUNNER_TEMP 里存在几秒，读完即删，工作区与产物都不留。
-#     密钥存在仓库 Secret CSH_BUILD_SECRET 里（Settings → Secrets and variables → Actions），
-#     不进仓库。没配这个 Secret 时本工作流会**直接失败**，这是有意的：宁可不出包，也不发错包。
+#  ⚠️ 构建签名（可选）：2026-12-31 起官方不再要求构建签名，客户端打开自动激活，
+#     在线服务由服务端统一放行。若仓库仍配置了 Secret CSH_BUILD_SECRET，
+#     工作流会照旧把签名编进程序集元数据；没有配置也能正常出包，不再因此失败。
+#     发布目录里始终没有明文 build-stamp.txt。
 # ══════════════════════════════════════════════════════════════════════
 
 on:
@@ -101,17 +99,20 @@ jobs:
           "version=$v"      >> $env:GITHUB_OUTPUT
           "channel=$channel" >> $env:GITHUB_OUTPUT
 
-      # ── 1. 生成官方构建签名 ──
+      # ── 1. 生成构建签名（可选，自动激活后不再强制）──
       #    构建号用 commit 短 SHA 而非时间戳：同一提交重跑得到同一份签名，便于复现与排障。
       #    签名必须在 publish **之前**算出 —— 它要作为 -p:CshBuildStampB64 编进程序集元数据。
-      - name: 生成官方构建签名
+      #    没配 Secret 时输出空串，后续步骤按「无签名自动激活版」继续。
+      - name: 生成构建签名（可选）
         id: stamp
         shell: pwsh
         env:
           CSH_BUILD_SECRET: ${{ secrets.CSH_BUILD_SECRET }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:CSH_BUILD_SECRET)) {
-            throw '缺少仓库 Secret CSH_BUILD_SECRET（Settings → Secrets and variables → Actions → New repository secret）。'
+            Write-Host '未配置 CSH_BUILD_SECRET，跳过构建签名（自动激活版本）。'
+            "b64=" >> $env:GITHUB_OUTPUT
+            exit 0
           }
           $v = '${{ steps.ver.outputs.version }}'
           $sha = $env:GITHUB_SHA.Substring(0, 7)
@@ -196,18 +197,13 @@ jobs:
           #    脚本调用看 $? 才对（脚本内部已有 $ErrorActionPreference='Stop' + 关键处 throw）。
           if (-not $?) { throw '便携版组装失败' }
 
-      # ── 5. 校验便携包确实带签名 ──
-      #    打包脚本本身已经会拦，这里再验一遍最终 zip：漏发一次无签名包，
-      #    等于让所有装上去的人在开闸门后瞬间全部被拦，事故量级太大，多一道无损检查值得。
-      #    现在签名在程序集元数据里，所以检查的是 app\ClassSoftwareHub.dll 的字节。
-      - name: 校验便携包带官方签名
+      # ── 5. 校验便携包（有签名时确认签名在程序集里；无签名自动激活版跳过）──
+      - name: 校验便携包
         shell: pwsh
         run: |
           $ProgressPreference = 'SilentlyContinue'   # Expand-Archive 的进度条会把日志刷爆
           $zip = "dist/ClassSoftwareHub-Portable-win7-dv${{ steps.ver.outputs.version }}.zip"
           if (-not (Test-Path -LiteralPath $zip)) { throw "找不到便携包：$zip" }
-          # 用 Expand-Archive 而不是 System.IO.Compression.ZipFile：
-          # 前者在 Windows PowerShell 5.1 与 pwsh 7 上都可用，后者在 5.1 里需要 Add-Type。
           $tmp = Join-Path $env:RUNNER_TEMP 'stamp-check'
           if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
           Expand-Archive -LiteralPath $zip -DestinationPath $tmp -Force
@@ -218,16 +214,21 @@ jobs:
 
           $dll = Get-ChildItem -LiteralPath $tmp -Recurse -Filter 'ClassSoftwareHub.dll' | Select-Object -First 1
           if (-not $dll) { throw '便携包里找不到 ClassSoftwareHub.dll。' }
-          $bytes = [System.IO.File]::ReadAllBytes($dll.FullName)
-          if ($bytes.Length % 2 -ne 0) { $bytes = $bytes[0..($bytes.Length - 2)] }
-          # AssemblyMetadata 的字符串参数在元数据里是 UTF-8（SerString），同时试 UTF-16 兜底
           $b64 = '${{ steps.stamp.outputs.b64 }}'
-          $hit = ([System.Text.Encoding]::UTF8.GetString($bytes).Contains($b64) -or
-                  [System.Text.Encoding]::Unicode.GetString($bytes).Contains($b64))
-          if (-not $hit) {
-            throw '程序集里找不到构建签名 —— 该包会被当成社区版，停止发布。'
+          if ([string]::IsNullOrWhiteSpace($b64)) {
+            Write-Host 'ℹ 无构建签名（自动激活版本），跳过签名嵌入校验'
           }
-          Write-Host "✓ 签名已在程序集元数据内（$($dll.Name)，$([math]::Round($dll.Length / 1MB, 1)) MB）"
+          else {
+            $bytes = [System.IO.File]::ReadAllBytes($dll.FullName)
+            if ($bytes.Length % 2 -ne 0) { $bytes = $bytes[0..($bytes.Length - 2)] }
+            # AssemblyMetadata 的字符串参数在元数据里是 UTF-8（SerString），同时试 UTF-16 兜底
+            $hit = ([System.Text.Encoding]::UTF8.GetString($bytes).Contains($b64) -or
+                    [System.Text.Encoding]::Unicode.GetString($bytes).Contains($b64))
+            if (-not $hit) {
+              throw '程序集里找不到构建签名 —— 签名未编入，停止发布。'
+            }
+            Write-Host "✓ 签名已在程序集元数据内（$($dll.Name)，$([math]::Round($dll.Length / 1MB, 1)) MB）"
+          }
           Remove-Item -LiteralPath $tmp -Recurse -Force
 
       # ── 6. 编译安装版 ──

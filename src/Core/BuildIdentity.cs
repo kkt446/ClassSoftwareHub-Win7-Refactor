@@ -50,6 +50,12 @@ public static class BuildIdentity
     /// <summary>是否为官方发布的构建（签名非空）。</summary>
     public static bool IsOfficial => Signature.Length > 0;
 
+    /// <summary>
+    /// 自动激活：2026-12-31 起官方不再要求构建签名，构建签名与激活码都不再作为使用前提。
+    /// 客户端跳过激活闸门与激活弹窗，在线服务由服务端统一放行。
+    /// </summary>
+    public const bool AutoActivate = true;
+
     static BuildIdentity()
     {
         var (id, sig, issued) = Read();
@@ -59,7 +65,9 @@ public static class BuildIdentity
 
         AppLog.Info("license", IsOfficial
             ? $"构建身份｜通道=官方｜构建={BuildId}｜签发时间={IssuedAt}"
-            : $"构建身份｜通道=社区｜构建={BuildId}｜说明=在线服务需激活后使用");
+            : AutoActivate
+                ? $"构建身份｜通道=社区｜构建={BuildId}｜说明=自动激活已启用"
+                : $"构建身份｜通道=社区｜构建={BuildId}｜说明=在线服务需激活后使用");
     }
 
     private static (string Id, string Sig, string Issued) Read()
